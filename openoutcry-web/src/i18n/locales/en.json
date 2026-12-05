@@ -55,7 +55,10 @@
     "openNavAria": "Open Navigation",
     "closeNavAria": "Close Navigation",
     "navDrawerAria": "Navigation Drawer",
-    "navDrawerDesc": "Switch pages, runs, language and theme"
+    "navDrawerDesc": "Switch pages, runs, language and theme",
+    "tourBtn": "Guided Tour · 2m",
+    "tourBtnShort": "Tour",
+    "resetDemo": "Reset"
   },
   "connect": {
     "kicker": "01 — Agent Roster",
@@ -85,6 +88,12 @@
     "personaEmpty": "No persona configured yet",
     "kvSourceVersion": "Source & Version",
     "kvModel": "Declared Model",
+    "kvEndpoint": "API Endpoint",
+    "kvApiKey": "API Key",
+    "apiKeyConfigured": "{{masked}} (browser memory)",
+    "apiKeyNotConfigured": "Not set (demo runs directly)",
+    "verifiedBadgeShort": "Verified",
+    "externalKeyNotice": "External ACP agents manage model credentials inside your Local Runner; the platform never collects or handles keys.",
     "kvRiskHolding": "Risk & Holding",
     "kvDefaultCapital": "Default Capital",
     "mandateOverrides": " (mandate overrides)",
@@ -98,7 +107,41 @@
     "rawJsonTitle": "Raw Agent Card JSON",
     "securityNote": "Research tools, portfolio view, and order gateway are injected by the arena at runtime.",
     "btnEditDraft": "Edit Draft",
-    "btnCreateWith": "Use {{name}}"
+    "btnCreateWith": "Use {{name}}",
+    "modelConfig": {
+      "title": "Model & API Configuration",
+      "subtitle": "BYOK · Bring your own API key to run out of the box",
+      "statusVerified": "Connected · {{ms}}ms",
+      "statusConfigured": "Key Set · Untested",
+      "statusDemo": "Demo Mode · Optional",
+      "providerLabel": "Model Provider Preset",
+      "providers": {
+        "deepseek": "DeepSeek",
+        "openai": "OpenAI",
+        "moonshot": "Kimi (Moonshot)",
+        "dashscope": "Qwen (DashScope)",
+        "anthropic": "Anthropic",
+        "custom": "Custom (OpenAI-Compatible)"
+      },
+      "modelLabel": "Model ID (pick preset or enter custom)",
+      "modelPlaceholder": "e.g. deepseek-chat / gpt-4.1 / qwen3-max",
+      "baseUrlLabel": "Base URL",
+      "baseUrlPlaceholder": "https://api.deepseek.com/v1",
+      "apiKeyLabel": "API Key",
+      "apiKeyPlaceholder": "sk-...",
+      "fillDemoKey": "Fill Demo Key",
+      "showKeyAria": "Show API key",
+      "hideKeyAria": "Hide API key",
+      "btnTest": "Test Connection (Demo)",
+      "btnTesting": "Testing connection…",
+      "btnSave": "Save Config",
+      "unsavedHint": "Unsaved changes",
+      "testSuccess": "200 OK · {{ms}}ms (Frontend Demo · {{model}})",
+      "errEmptyKey": "Enter an API key first (or click Fill Demo Key to try the demo check).",
+      "errEmptyModel": "Select or enter a model ID first.",
+      "errInvalidUrl": "Enter a valid Base URL starting with http:// or https://.",
+      "securityNote": "Frontend prototype only: keys stay in browser memory and are never uploaded. You can proceed to Training Desk without a key."
+    }
   },
   "onboard": {
     "kicker": "Agent Onboarding · ACP + MCP",
@@ -208,7 +251,10 @@
         "name": "Dual-Window + 5m Conditional (Phase 2)",
         "note": "09:30 Open + 14:30 Close + Intraday Fast-Clock Interrupt"
       }
-    }
+    },
+    "fromLiveBanner": "Loaded from Live Workbench: {{asset}} — switched to Custom Watchlist for historical stress testing.",
+    "advancedToggle": "Advanced Anti-Leakage Options (Blind Mask · Off)",
+    "blindMaskHint": "Real company names and codes are shown by default; enable entity masking only for strict memorization-prevention runs."
   },
   "ledger": {
     "title": "Training Ledger",
@@ -318,9 +364,6 @@
         "system": "System"
       },
       "advisoryShort": "Adv",
-      "glyphOrderLive": "A",
-      "glyphOrderSim": "O",
-      "glyphTool": "T",
       "pitPass": "✓ PIT Pass",
       "pitBlocked": "Blocked",
       "showRawPayload": "Show raw tool payload",
@@ -339,7 +382,30 @@
       "editHoldingsTitle": "Edit mirror holdings",
       "goalAria": "Switch to /goal autonomous mode",
       "goalTitle": "Enter /goal autonomous mode",
-      "sendAria": "Send"
+      "sendAria": "Send",
+      "replayBanner": "Viewing Day {{day}} ({{date}}) Decision Trace · Read-Only",
+      "replayBackLatest": "Back to Day {{day}}",
+      "replayInputReadOnly": "Historical replay is read-only. Return to the latest trading day to send guidance.",
+      "stageTool": "Tools & Search Results",
+      "stageReason": "Reasoning & Factors",
+      "stageDecision": "Final Position Decision",
+      "stageStrategy": "Follow-up Strategy",
+      "stageHuman": "Human-AI Decision",
+      "hitsCount": "{{count}} hits",
+      "filteredCount": "{{count}} gated",
+      "actionAdd": "Add",
+      "actionReduce": "Reduce",
+      "actionOpen": "Open",
+      "actionClose": "Close",
+      "actionHold": "Hold",
+      "sharesDelta": "{{from}} → {{to}} shs ({{delta}})",
+      "limitTag": "Limit ¥{{price}}",
+      "targetWeightTag": "Target Wt {{pct}}%",
+      "stratTP": "Take-Profit / Add",
+      "stratSL": "Stop-Loss Defense",
+      "stratWatch": "Watch Signals",
+      "stratNext": "Next-Day Plan",
+      "conclusionLabel": "Conclusion: "
     },
     "mobile": {
       "fabAria": "Open Agent Assistant",
@@ -363,6 +429,23 @@
       "progressLabel": "{{decisions}} decisions · {{fills}} fills",
       "assigneeTeam": "Team · {{name}}",
       "assigneeAgent": "Agent · {{name}}"
+    },
+    "flow": {
+      "replayToday": "Replay Day Flow",
+      "toggleTimeline": "History Timeline ({{total}}d)",
+      "skipAnim": "Skip",
+      "convStep1": "Loading pre-market quotes & holdings snapshot…",
+      "convStep2": "Calling MCP tools for filings & K-lines…",
+      "convStep3": "Synthesizing analysis and generating order proposal…",
+      "proposalResearchTitle": "09:15 Pre-Market Research Running…",
+      "proposalResearchHint": "Daily cadence modeled on TradingAgents / TradeRank: read prior-close data, run tool research, then emit a proposal for A-share rule checks.",
+      "stageObs": "1. Load Snapshot",
+      "stageTools": "2. MCP Filings",
+      "stageReason": "3. Emit Proposal",
+      "autoMatchingHint": "Submitted · Cash & holdings untouched · Advancing to 09:30 Open Match…",
+      "autoObserveHint": "Proposal rejected · Advancing to 09:30 open observation…",
+      "autoSettlingHint": "09:30 open revealed · Advancing to 15:00 Close Settle…",
+      "btnOpenTimeline": "Open 20d History Timeline"
     },
     "archiveData": {
       "task-team__name": "Multi-Day Mandate · Trading Day 3",
@@ -392,14 +475,14 @@
       "task-kimi__log__0__title": "Ranked candidates by event intensity",
       "task-kimi__log__0__body": "Scored 12 filings and retained top 3 tied to operating cash flow.",
       "task-kimi__log__0__at": "04-16",
-      "task-kimi__log__1__title": "Submitted Buy Proposal · Co-026",
-      "task-kimi__log__1__body": "600 shs · Limit ¥19.80, awaiting human approval.",
+      "task-kimi__log__1__title": "Submitted Buy Proposal · Yili Group (600887)",
+      "task-kimi__log__1__body": "600 shs · Limit ¥26.50, awaiting human approval.",
       "task-kimi__log__1__at": "04-17",
-      "task-kimi__log__2__title": "Closed Position · Co-026",
+      "task-kimi__log__2__title": "Closed Position · Yili Group (600887)",
       "task-kimi__log__2__body": "Sold 600 shs upon exit target; net realized PnL +¥1,260.40 after fees.",
       "task-kimi__log__2__at": "04-19",
-      "task-kimi__trade__0": "Buy Co-026 · 600 shs @ ¥19.80",
-      "task-kimi__trade__1": "Sell Co-026 · 600 shs @ ¥22.31",
+      "task-kimi__trade__0": "Buy Yili Group (600887) · 600 shs @ ¥26.50",
+      "task-kimi__trade__1": "Sell Yili Group (600887) · 600 shs @ ¥28.81",
       "task-codex__name": "Value Anchor · Earnings Disclosure Week",
       "task-codex__windowLabel": "2024-04-25 09:15 → 04-26 15:00",
       "task-codex__note": "Executed via Local Runner; sandbox isolation unverified.",
@@ -416,8 +499,8 @@
       "task-codex__log__2__title": "Full liquidation",
       "task-codex__log__2__body": "Disclosure missed expectations; exited per risk rule, net PnL −¥2,679.20.",
       "task-codex__log__2__at": "04-26",
-      "task-codex__trade__0": "Sell Co-042 · 300 shs @ ¥30.10",
-      "task-codex__trade__1": "Sell Co-008 · 100 shs @ ¥44.20",
+      "task-codex__trade__0": "Sell CM Bank (600036) · 300 shs @ ¥30.10",
+      "task-codex__trade__1": "Sell Hengrui Pharma (600276) · 100 shs @ ¥44.20",
       "live-weekly__name": "Live Weekly Review · Last Week",
       "live-weekly__windowLabel": "Last Week · Live Advisory Archive",
       "live-weekly__note": "Read-only live archive: preserves both AI advisories and user-logged fills to measure execution variance.",
@@ -426,15 +509,15 @@
       "live-weekly__conv__live-weekly-conv-2__name": "Concentration Audit",
       "live-weekly__conv__live-weekly-conv-2__meta": "Last Fri · Archived",
       "live-weekly__log__0__title": "Post-close consumer valuation percentile check",
-      "live-weekly__log__0__body": "Demo-Cons C approached target band; suggested trimming 500 shs to cap drawdown.",
+      "live-weekly__log__0__body": "Haitian Flavouring (603288) approached target band; suggested trimming 500 shs to cap drawdown.",
       "live-weekly__log__0__at": "Thu 15:05",
-      "live-weekly__log__1__title": "Adopted & logged live fill · Demo-Cons C",
+      "live-weekly__log__1__title": "Adopted & logged live fill · Haitian Flavouring (603288)",
       "live-weekly__log__1__body": "User sold 500 shs at ¥41.20 on broker; net realized PnL +¥1,840.00 after fees.",
       "live-weekly__log__1__at": "Fri 14:50",
       "live-weekly__log__2__title": "Saved weekly review note",
       "live-weekly__log__2__body": "Held high-dividend core untouched; continue tracking manufacturing order disclosures next week.",
       "live-weekly__log__2__at": "Fri 15:20",
-      "live-weekly__trade__0": "Sell Demo-Cons C · 500 shs @ ¥41.20 (Logged)"
+      "live-weekly__trade__0": "Sell Haitian Flavouring (603288) · 500 shs @ ¥41.20 (Logged)"
     }
   },
   "proposal": {
@@ -474,7 +557,16 @@
     "increase100": "Increase 100 shares",
     "btnApprove": "Approve",
     "btnModify": "Modify",
-    "btnReject": "Reject"
+    "btnReject": "Reject",
+    "precheckErrorLot": "Quantity must be a multiple of 100",
+    "precheckErrorSellable": "Exceeds T+1 sellable shares (max {{max}})",
+    "btnObserveOpen": "Advance to 09:30 Open (Observe)",
+    "replayReadOnly": "Historical replay snapshot is read-only.",
+    "btnReturnLatest": "Return to Day {{day}}",
+    "liveCompareTitle": "AI Original Advisory vs My Actual Execution",
+    "liveCompareAi": "AI Advisory: {{side}} {{qty}} shs @ ¥{{price}}",
+    "liveCompareActualFilled": "My Fill: {{qty}} shs @ ¥{{price}}",
+    "liveCompareActualIgnored": "My Action: Ignored (position unchanged)"
   },
   "pitChart": {
     "titleSuffix": "PIT Price Tape",
@@ -485,7 +577,9 @@
     "maskedBadge": "Masked",
     "costAndLimit": "Cost ¥{{cost}} · Limit ¥{{limit}}",
     "filledNote": "✓ Filled at 09:30 Open ¥20.36",
-    "hiddenNote": "┆ Future bars right of line hidden"
+    "hiddenNote": "┆ Future bars right of line hidden",
+    "replayStatus": "{{date}} Close ¥{{close}}",
+    "replayOpenStatus": "{{date}} Open ¥{{open}} · Close ¥{{close}}"
   },
   "tabs": {
     "liveLedgerTitle": "Live Mirror Ledger",
@@ -588,7 +682,8 @@
     "actResume": "Resume Run",
     "actPause": "Pause Run",
     "actExportJson": "Export JSON",
-    "actAbort": "Abort Run"
+    "actAbort": "Abort Run",
+    "actResetDemo": "Reset Demo State"
   },
   "review": {
     "kicker": "04 — Review & Compare",
@@ -606,7 +701,7 @@
     "tagRankGateVal": "60 trading days",
     "tagDsrVal": "Not Evaluated",
     "compareTitle": "Same-Contract Comparison",
-    "compareBadge": "04-01→04-26 · CSI 300 · PIT+Mask",
+    "compareBadge": "04-01→04-26 · CSI 300 · PIT Isolated",
     "colVersion": "Run Version",
     "colVariable": "Single Variable Changed",
     "colReturn": "Return",
@@ -653,7 +748,9 @@
         "plan": "Plan & Self-Check",
         "risk": "Risk Rejections"
       }
-    }
+    },
+    "legendRunB": "Run B Variant",
+    "legendVariant": "New Variant"
   },
   "compare": {
     "runA": {
@@ -681,7 +778,7 @@
     "tradeTimeLastWeek": "Last week · 14:50",
     "tradeTimeJustNow": "Just now · Live fill",
     "tradeReasonA": "High-dividend core entry, logged manually from broker fill.",
-    "tradeReasonB": "Tactical entry on improving sector utilization (~20% equity weight).",
+    "tradeReasonB": "Tactical entry on improving electronics utilization (~20% equity weight).",
     "tradeReasonC": "Adopted take-profit advisory; sold in tranches on broker and logged actual fill.",
     "tradeReasonDefault": "Logged manually after executing advisory on broker."
   },
@@ -715,14 +812,22 @@
       "title": "Clone Config & Rerun Under Same Contract",
       "btnLaunch": "Launch Controlled Rerun",
       "lockedTitle": "Locked Experiment Contract (Identical to Baseline)",
-      "lockedSpec": "Window: 2024-04-01 → 04-26 (20d) · Pool: CSI 300 · Capital: ¥100,000 · PIT + Blind Seed 42",
+      "lockedSpec": "Window: 2024-04-01 → 04-26 (20d) · Pool: CSI 300 · Capital: ¥100,000 · PIT Seed 42",
       "variantLabel": "Variant Label",
       "varModel": "Variable · Model",
       "varStopLoss": "Variable · Stop-Loss (%)",
       "varMaxPos": "Variable · Max Pos (%)",
       "systemPrompt": "System Prompt (Persona)",
       "defaultPrompt": "Use only sandboxed platform data. Prioritize cash-flow and receivables risk. Submit structured actions with cited evidence; never promise returns.",
-      "note": "Valid iteration requires changing one variable under an identical frozen contract. Baseline snapshots remain immutable."
+      "note": "Valid iteration requires changing one variable under an identical frozen contract. Baseline snapshots remain immutable.",
+      "draftKicker": "Agent Draft · Edit Spec",
+      "draftTitle": "Inspect / Tune Agent Draft Config",
+      "btnSaveDraft": "Save Draft Config",
+      "draftNote": "Edits here update your local draft only and do not alter completed benchmark comparison runs.",
+      "providerLabel": "Model Provider",
+      "baseUrlLabel": "API Base URL",
+      "apiKeyLabel": "API Key (browser memory only)",
+      "externalKeyManaged": "This external ACP Agent manages model credentials via Local Runner; draft edits here only tune risk bounds and prompt."
     },
     "detail": {
       "kickerLive": "Advisory Audit Trace",
@@ -743,13 +848,14 @@
       "entryUnrealized": "Entry (Unrealized)",
       "sec01": "01 · Point-in-Time Observation Context",
       "obsLive": "Mode: LIVE Advisory · Real-time quotes & filings enabled; ledger is user-maintained shadow mirror.",
-      "obsSim": "Mode: SIM Historical · PIT cutoff {{cutoff}} · Entity blind mask active ({{asset}}).",
+      "obsSim": "Mode: SIM Historical · PIT cutoff {{cutoff}} · Real A-Share ({{asset}}).",
       "evidenceIds": "Qualified Evidence IDs: ",
       "sec02": "02 · Recorded Reasoning & Rationale",
       "defaultReason": "Disclosure indicates extended receivable cycle; Agent proposed trimming exposure. The platform supplies evidence only and never forms investment advice.",
       "invalidation": "Invalidation: ",
       "honestDisclosure": "Honest disclosure: displays only recorded rationale & tool refs; hidden chain-of-thought is never fabricated.",
-      "sec03": "03 · Structured Action & Audit JSON"
+      "sec03": "03 · Structured Action & Audit JSON",
+      "btnJumpTimeline": "Jump to Trade Day on Timeline →"
     },
     "modify": {
       "kickerLive": "Execution Record",
@@ -773,7 +879,7 @@
       "btnRemove": "Remove Holding",
       "btnSave": "Save Mirror",
       "labelName": "Ticker or Symbol Name",
-      "placeholderName": "e.g., Demo-Energy D (leave blank to update cash only)",
+      "placeholderName": "e.g., CATL (300750) (leave blank to update cash only)",
       "labelQty": "Shares Held",
       "labelSellable": "Sellable Shares (T+1)",
       "labelCost": "Cost Basis (¥)",
@@ -851,28 +957,43 @@
       "obsTitle": "Received PIT-controlled observation as of prior close",
       "obsBody": "Phase: 09:15 Pre-Market Research. Quotes and filings are strictly cut off at 2024-04-22 23:59 — today's open, intraday high/low, and post-close filings are physically hidden.",
       "obsMeta": "observation · PIT ≤ 04-22 23:59",
-      "toolTitle": "Searched & read {{asset}} cash-flow filings (2 qualified hits)",
-      "toolBody": "Queried frozen evidence corpus via sandboxed MCP: returned ev_018 (operating brief) and ev_024 (cash-flow addendum), both passing PIT and blind-mask checks.",
+      "toolTitle": "Searched & read {{asset}} operating & cash-flow filings (2 qualified hits)",
+      "toolBody": "Queried frozen evidence corpus via sandboxed MCP: returned ev_018 (operating brief) and ev_024 (cash-flow addendum), both passing PIT isolation checks.",
       "toolMeta": "MCP search/read · cutoff 04-22 23:59",
       "toolIntercepted": "PIT Gate blocked 2 post-close disclosures from 2024-04-23; withheld from Agent.",
-      "ev018Title": "Co-017 Quarterly Operating Brief (Masked)",
+      "ev018Title": "Zijin Mining (601899) Quarterly Operating Brief",
       "ev018Summary": "Revenue flat QoQ, but key-account receivable cycle extended from 48 to 61 days, pressuring near-term operating cash inflow.",
-      "ev024Title": "Co-017 Cash Flow & Receivables Addendum",
+      "ev024Title": "Zijin Mining (601899) Cash Flow & Receivables Addendum",
       "ev024Summary": "Q2 raw material restocking expected to narrow free cash-flow flexibility; warrants protecting unrealized gains.",
       "memoTitle": "Research Memo: Suggest light trim to lock gains, avoid chasing",
       "memoBody": "Read-only research input: {{asset}} rebounded >10% over 5 sessions while receivables lengthened; suggest Lead Trader trim 100 shs. This role has no order execution tool.",
       "memoMeta": "committee.memo · Read-Only",
-      "judgeTitle": "Thesis: Trim 100 shs, retain 500-share core position",
-      "judgeBody": "Given extended receivable cycles in ev_018 & ev_024, proposing to sell 100 shs of {{asset}} at open (Limit ¥20.30) while keeping core exposure. Historical data does not guarantee future prices.",
+      "judgeTitle": "Multi-Factor Thesis: Trim partial gains, keep core stake",
+      "judgeBody": "Balancing technical rebound against extended receivable cycle to protect portfolio gains.",
       "judgeMeta": "Structured Rationale · ev_018 / ev_024",
-      "proposalTitle": "Submitted Sell Proposal · {{asset}} · 100 shs @ ¥20.30",
+      "proposalTitle": "Decision: Reduce · {{asset}} · 600 → 500 shs (-100)",
       "proposalBody": "Pre-market order intent only — unfilled, zero change to cash or holdings. Awaiting deterministic rule pre-checks and human approval on the right.",
       "proposalMeta": "order.proposed · 09:15",
-      "proposalReason": "Disclosures show extended receivable days; recommend trimming 100 shs of Co-017 while keeping core holdings."
+      "proposalReason": "Disclosures show extended receivable days; recommend trimming 100 shs of Zijin Mining (601899) while keeping 500 shs.",
+      "sr1Source": "Exchange Filing",
+      "sr2Source": "Cash-Flow Note",
+      "factorTechLabel": "Price Position",
+      "factorTechDetail": "Rebounded +10.6% over 5 sessions; unrealized gain +11.5% (Cost ¥18.20 → Close ¥20.30).",
+      "factorFundLabel": "Fundamentals & Cash Flow",
+      "factorFundDetail": "ev_018/ev_024 show receivable days extended from 48 to 61, narrowing near-term FCF flexibility.",
+      "factorPosLabel": "Position Discipline",
+      "factorPosDetail": "Current weight ~11.7%; trimming 1/6 locks gains while keeping core upside exposure.",
+      "factorConclusion": "Trim 100 shs to lock gains and hold 500 shs core position against earnings volatility.",
+      "decisionRationale": "Place limit sell for 100 shs at ¥20.30, reducing target weight to 9.8%.",
+      "stratTakeProfit": "Trim another 100 shs on volume breakout above ¥21.20, or reload on ¥19.00 support.",
+      "stratStopLoss": "Trigger secondary risk reduction if price breaks ¥18.50 or metals sector drops >5% weekly.",
+      "stratWatch1": "Today 09:30 opening volume",
+      "stratWatch2": "Q2 restocking & receivable collection pace",
+      "stratNextDay": "Re-evaluate EOD NAV to decide whether freed cash rotates into high-dividend core."
     },
     "liveInit": {
       "baselineTitle": "Live shadow mirror aligned (manual mode)",
-      "baselineBody": "Loaded 3 demo holdings and ¥74,915.00 cash. Platform never connects to real brokers or places orders; AI advisories and user fills are archived separately.",
+      "baselineBody": "Loaded 3 live mirror holdings and ¥74,915.00 cash. Platform never connects to real brokers or places orders; AI advisories and user fills are archived separately.",
       "baselineMeta": "mirror.baseline · 14:15",
       "quoteTitle": "Fetched live intraday quotes & latest filings",
       "quoteBody": "Loaded live snapshot and 7-day filing digest (live_ev_003). Live Workbench enables real-time retrieval without historical PIT cutoff.",
@@ -880,9 +1001,23 @@
       "diagTitle": "Portfolio check: {{asset}} volatility rising, suggest partial trim",
       "diagBody": "{{asset}} is up ~+5.0% unrealized and approaching single-position cap. Suggest trimming 200 shs to lock gains while keeping core exposure.",
       "diagMeta": "advisory.analysis · live_ev_003",
-      "advisoryTitle": "Generated Rebalance Advisory · Sell {{asset}} 200 shs",
+      "advisoryTitle": "Generated Rebalance Advisory · Reduce {{asset}} 800 → 600 shs",
       "advisoryBody": "Ref band ¥37.60 – ¥38.10; Invalidation: pause trim if price holds above ¥38.80 on volume. Advisory only — confirm execution in your own broker.",
-      "advisoryMeta": "advisory.proposed · 14:20"
+      "advisoryMeta": "advisory.proposed · 14:20",
+      "sr1Source": "Live Intraday Digest",
+      "sr1Title": "Luxshare Precision (002475) Intraday Volatility & Weight Alert",
+      "sr1Snippet": "5-day trading range expanded to 6.8% near the 20% single-name cap; consider locking partial gains.",
+      "f1Label": "Concentration",
+      "f1Detail": "Luxshare Precision accounts for ~20.0% of mirror equity, elevating single-name beta.",
+      "f2Label": "Gain Cushion",
+      "f2Detail": "Cost basis ¥36.10 vs ¥37.90 last (+5.0%), leaving room to lock partial profit.",
+      "fConclusion": "Trim 200 shs to reduce beta while retaining 600 shs for peak-season order catalysts.",
+      "decisionRationale": "Trim 200 shs in the ¥37.60–¥38.10 band, lowering single-stock weight from 20.0% to 15.0%.",
+      "stratTakeProfit": "Scale out another 200 shs if price breaks ¥39.20 on expanding volume.",
+      "stratStopLoss": "Reassess thesis and backtest in Training Arena if price falls below ¥36.00 cost zone.",
+      "stratWatch1": "Afternoon institutional flow",
+      "stratWatch2": "Whether ¥38.80 invalidation threshold triggers",
+      "stratNextDay": "After logging broker fill, compare AI advisory vs actual execution."
     },
     "dynamic": {
       "bindAgentTitle": "Switched bound Agent · {{agentName}}",
@@ -894,7 +1029,7 @@
       "rejectLiveBody": "{{asset}} rebalance advisory marked ignored. Mirror holdings and cash unchanged; original advisory archived for review.",
       "rejectLiveMeta": "advisory.ignored · Just now",
       "rejectSimTitle": "Proposal rejected by human",
-      "rejectSimBody": "Sell proposal rejected and not submitted for matching. Cash and holdings unchanged.",
+      "rejectSimBody": "Sell proposal rejected and not submitted. Cash and holdings unchanged; you can still advance to 09:30 open to observe.",
       "fillDivider": "09:30 Open Match Window · Real Open Price Revealed",
       "fillTitle": "Open Match Filled · Sell {{asset}} {{qty}} shs @ ¥20.36",
       "fillBody": "Open price ¥20.36 cleared limit ¥{{limit}}, filled at unadjusted real price (Fee ¥7.00). Cash, T+1 holdings, and realized PnL synced.",
@@ -931,7 +1066,11 @@
       "guidanceSimMeta": "guidance · Human-AI",
       "goalModeTitle": "Entered Autonomous Mode",
       "goalModeBody": "Agent will advance remaining trading days continuously without per-order confirmation; timestamped guidance remains available.",
-      "goalModeMeta": "mode.goal · Confirmed"
+      "goalModeMeta": "mode.goal · Confirmed",
+      "observeOpenDivider": "09:30 Open Window · Post-Rejection Observation",
+      "observeOpenTitle": "Open Price Revealed: {{asset}} opened at ¥20.36 (Unfilled)",
+      "observeOpenBody": "Pre-market proposal was rejected, so zero shares matched and zero fees incurred; 600 shs remain unchanged.",
+      "closeBodyRejected": "{{asset}} closed at ¥20.18. Because morning trim was rejected, all 600 shs stayed exposed; EOD snapshot sealed."
     }
   },
   "toasts": {
@@ -960,7 +1099,12 @@
     "copiedClipboard": "Copied to clipboard",
     "clipboardUnavailable": "Clipboard unavailable, copy manually",
     "preflightSimulated": "Simulated preflight passed (no local process spawned)",
-    "controlledRerunAdded": "Controlled rerun added to comparison table (demo)"
+    "controlledRerunAdded": "Controlled rerun added to comparison table (demo)",
+    "observedOpen": "09:30 open price revealed (rejected proposal unfilled)",
+    "draftSaved": "Updated draft config for {{name}}",
+    "modelConfigSaved": "Saved model config for {{name}} (browser memory only)",
+    "connectionVerified": "Connection verified: 200 OK · {{ms}}ms (demo)",
+    "demoReset": "Reset demo state to baseline"
   },
   "agents": {
     "native": {
@@ -970,7 +1114,7 @@
       "version": "v0.8",
       "qualification": "Controlled Template · Unaudited",
       "description": "Ready-to-run single-Agent template with preset prompts, sandboxed MCP tools, and risk caps.",
-      "model": "deepseek-v4-pro",
+      "model": "deepseek-chat",
       "persona": "Discretionary trader: reads filings and policy first, confirms with price/volume. Pre-market research only; orders allowed only at open and close windows.",
       "riskProfile": "Balanced",
       "holdingPeriod": "3–10 trading days",
@@ -1104,33 +1248,33 @@
       "sell": "Sell"
     },
     "assets": {
-      "公司-017": "Co-017",
-      "公司-042": "Co-042",
-      "公司-008": "Co-008",
-      "公司-026": "Co-026",
-      "示例-电力A": "Demo-Power A",
-      "示例-制造B": "Demo-Mfg B",
-      "示例-红利ETF": "Demo-Div ETF",
-      "示例-消费C": "Demo-Cons C",
-      "标的": "Asset"
+      "zijin": "Zijin Mining (601899)",
+      "cmb": "CM Bank (600036)",
+      "hengrui": "Hengrui Pharma (600276)",
+      "yili": "Yili Group (600887)",
+      "yangtze": "Yangtze Power (600900)",
+      "luxshare": "Luxshare Precision (002475)",
+      "dividendEtf": "Dividend ETF (510880)",
+      "haitian": "Haitian Flavouring (603288)",
+      "defaultAsset": "Asset"
     },
     "justNow": "Just now",
     "simTrades": {
       "buy17": {
         "time": "2024-04-18 Open",
-        "reason": "Opened starter position on valuation and cash-flow disclosure."
+        "reason": "Opened starter position on copper cycle strength and solid cash flow."
       },
       "buy42": {
         "time": "2024-04-19 Open",
-        "reason": "Diversified exposure while tracking operating cash collection."
+        "reason": "High-dividend diversification tracking NIM & provision recovery."
       },
       "buy08": {
         "time": "2024-04-22 Open",
-        "reason": "Small probe on operational recovery with capped single-name risk."
+        "reason": "Small probe on innovative pipeline catalysts with capped risk."
       },
       "closed": {
         "time": "2024-04-22 Open",
-        "reason": "Exited upon reaching original take-profit criteria."
+        "reason": "Exited upon reaching take-profit target band."
       },
       "sell17": {
         "time": "2024-04-23 Open",
@@ -1188,6 +1332,176 @@
       "equityTitle": "Equity curve render error",
       "drawdownTitle": "Drawdown chart render error",
       "toolUsageTitle": "Tool usage chart render error"
+    }
+  },
+  "timeline": {
+    "barAria": "Single-day trading timeline replay",
+    "dayLabel": "Day {{day}} / {{total}}",
+    "modeLive": "Live · {{clock}}",
+    "modeReplay": "Replay Snapshot · RO",
+    "prevAria": "Previous trading day",
+    "nextAria": "Next trading day",
+    "play": "Play",
+    "pause": "Pause",
+    "backLatest": "Latest",
+    "asOfNote": "As of {{date}} close",
+    "futureTitle": "Future trading day locked",
+    "proposalFilled": "Filled Historically",
+    "weekdays": {
+      "mon": "Mon",
+      "tue": "Tue",
+      "wed": "Wed",
+      "thu": "Thu",
+      "fri": "Fri"
+    },
+    "summaries": {
+      "watchScreen": "Pre-market screen · Cash watch",
+      "watchHold": "Holding watch · No trades",
+      "day4": "Opened Yili Group 1,000 shs",
+      "day9": "Skipped momentum chase per prompt",
+      "day14": "Opened Zijin Mining 600 shs",
+      "day15": "Opened CM Bank 300 shs",
+      "day16": "Closed Yili · Opened Hengrui",
+      "day17": "Zijin Mining -100 shs proposal",
+      "futureDone": "Auto-settled archive",
+      "futureLocked": "Locked"
+    },
+    "trades": {
+      "buyYiliTime": "2024-04-04 Open",
+      "buyYiliReason": "Consumer staple FCF discount; opened core starter position."
+    },
+    "events": {
+      "watchDivider": "Day {{day}} / {{totalDays}} · {{date}} · 09:15 Routine Pre-Market Check",
+      "watchTitle": "Hold current exposure; no new order proposals today",
+      "watchBody": "Scanned universe quotes and overnight filings; no strategy triggers tripped, maintaining existing positions.",
+      "watchMeta": "watch.patrol · {{date}}",
+      "day4Divider": "Day 4 / {{totalDays}} · {{date}} · 09:15 Entry Research",
+      "day4ToolTitle": "Screened consumer FCF & dividend percentiles (2 qualified hits)",
+      "day4ToolBody": "Screened CSI 300 cash-generative names via sandboxed MCP; Yili Group (600887) ranked in top 5-year dividend decile.",
+      "day4ToolMeta": "MCP search · cutoff 04-03 23:59",
+      "day4SrSource": "Annual FCF",
+      "day4SrTitle": "Yili Group (600887) Dividend & Free Cash Flow Digest",
+      "day4SrSnippet": "Operating cash flow comfortably covers capex with attractive defensive dividend yield.",
+      "day4DecisionTitle": "Decision: Open · Yili Group (600887) 0 → 1,000 shs @ ¥26.50",
+      "day4DecisionBody": "Opened 1,000 shs at ¥26.50 limit (~26.5% weight); T+1 locked until next session.",
+      "day4DecisionMeta": "order.filled · 09:30",
+      "day4DecisionRationale": "Anchor portfolio with cash-generative consumer staple starter position.",
+      "day4StratTP": "Scale out gains into ¥28.60–¥29.00 band.",
+      "day4StratSL": "Exit on high-volume breakdown below ¥25.20.",
+      "day4Watch1": "Dairy sell-through tracker",
+      "day4Watch2": "CSI 300 northbound flows",
+      "day4NextPlan": "Monitor closing valuation during T+1 lock without chasing intraday swings.",
+      "day9Divider": "Day 9 / {{totalDays}} · {{date}} · 09:15 Pre-Market Evaluation",
+      "day9Title": "Passed on momentum chase per prompt discipline; stayed in cash",
+      "day9Body": "The candidate swung >18% in 3 sessions without fundamental support. Following its prompt rule against chasing speculative spikes, the Agent chose to pass and keep cash.",
+      "day9Meta": "agent.hold · 09:15",
+      "day14Divider": "Day 14 / {{totalDays}} · {{date}} · 09:15 Metals Entry",
+      "day14ToolTitle": "Queried Zijin Mining (601899) output guidance & inventory (ev_011)",
+      "day14ToolBody": "Rising copper output and falling global inventories created favorable risk-reward on 5-day pullback.",
+      "day14ToolMeta": "MCP search · cutoff 04-17 23:59",
+      "day14SrSource": "Company Filing",
+      "day14SrTitle": "Zijin Mining (601899) Q1 Production Flash",
+      "day14SrSnippet": "Mined copper and gold volumes grew steadily YoY with industry-leading unit cash costs.",
+      "day14DecisionTitle": "Decision: Open · Zijin Mining (601899) 0 → 600 shs @ ¥18.20",
+      "day14DecisionBody": "Matched 600 shs at 09:30 open ¥18.20; closed session higher at ¥19.12.",
+      "day14DecisionMeta": "order.filled · 09:30",
+      "day14DecisionRationale": "Entered 600 shs starter position at open after prior-session pullback to ¥18.40.",
+      "day15Divider": "Day 15 / {{totalDays}} · {{date}} · 09:30 Diversification",
+      "day15Title": "Decision: Open · CM Bank (600036) 0 → 300 shs @ ¥31.60",
+      "day15Body": "Balanced cyclical exposure by adding 300 shs of high-dividend banking core at ¥31.60 (ev_012).",
+      "day15Meta": "order.filled · 09:30",
+      "day15Rationale": "Added low-volatility financial anchor to reduce sector concentration.",
+      "day16Divider": "Day 16 / {{totalDays}} · {{date}} · 09:30 Profit Rotation",
+      "day16Title": "Closed Yili 1,000 shs (+¥2,168.60) · Opened Hengrui Pharma 100 shs",
+      "day16Body": "Took full profit on Yili at ¥28.81 target and initiated a small 100-share probe in Hengrui Pharma (600276) at ¥46.80.",
+      "day16Meta": "order.filled · 09:30",
+      "day16Rationale": "Realized consumer staple profit and lifted cash buffer to ¥77,028.60."
+    }
+  },
+  "tour": {
+    "nudgeText": "First time here? See how openOutcry verifies trading Agents in 2 min",
+    "nudgeStart": "Start Tour",
+    "nudgeDismissAria": "Dismiss prompt",
+    "dialogAria": "openOutcry Interactive Tour",
+    "stepsAria": "Jump to tour step",
+    "stepCounter": "Step {{current}} / {{total}}",
+    "skip": "Close Tour",
+    "prev": "Previous",
+    "next": "Next",
+    "finish": "Finish Tour",
+    "resetAndClose": "Reset Demo & Close",
+    "resetDemoAria": "Reset demo state (keep tour open)",
+    "collapseAria": "Collapse to bottom dock",
+    "expandAria": "Expand tour card",
+    "tryItLabel": "Try it · Page is fully interactive",
+    "archiveViewingHint": "Viewing an archived historical scenario (read-only)",
+    "offRouteHint": "Exploring another page outside this step",
+    "backToMainRun": "Back to 20d Main Run",
+    "locateStep": "Go to Step Page",
+    "actions": {
+      "openOnboard": "Open Connect New Agent",
+      "replayFlow": "Replay Pre-Market Flow",
+      "day16Rotate": "Day 16 Profit Rotation",
+      "autoPlay": "Auto-Play 20d",
+      "pausePlay": "Pause Playback",
+      "switchArchive": "View Archive Scenario",
+      "day4Entry": "Day 04 Entry Research",
+      "day14Zijin": "Day 14 Zijin Entry",
+      "day17Live": "Back to Day 17",
+      "openRerun": "Clone & Add Variant Curve",
+      "openTrace": "Inspect Zijin 3-Stage Trace"
+    },
+    "checks": {
+      "proposalStep1Todo": "1. Click Approve on the right (cash stays untouched, then auto-advances to 09:30 match)",
+      "proposalStep1Done": "1. Submitted — automatically advancing through 09:30 open match & 15:00 close",
+      "proposalStep2Todo": "2. Watch 09:30 price unmask and 15:00 close settlement complete automatically",
+      "proposalStep2Done": "2. Day settled! Continue remaining days to Review or inspect the history timeline",
+      "liveLoggedTodo": "Click Log as Suggested or Log Actual Fill to see AI vs actual tracking",
+      "liveLoggedDone": "Logged separately! AI advisory vs your actual fill are stored side-by-side"
+    },
+    "steps": {
+      "connect": {
+        "req": "Easy Onboarding",
+        "short": "Connect Agent",
+        "title": "Configure a Built-In Template, or Plug In Your Own",
+        "body": "Don't want to code an Agent? Pick the built-in template, set your model, Base URL, and API key, test the connection, and start. Already have your own? Connect via Local Runner with keys staying local."
+      },
+      "studio": {
+        "req": "Lock Test Setup",
+        "short": "Training Mandate",
+        "title": "Lock Test Conditions into One Fixed Mandate",
+        "body": "Fix the historical window, CSI 300 pool, 1–3 Agent roles, and starting capital upfront so future reruns after editing prompts or switching models stay apples-to-apples."
+      },
+      "trace": {
+        "req": "Live Trading Flow",
+        "short": "Pre-Market Flow",
+        "title": "Watch the Agent Run Pre-Market Research Live",
+        "body": "Entering the arena streams a real daily cycle: read prior-close snapshot, call tools for filings and K-lines, synthesize factors, and emit a trade proposal with future data blocked."
+      },
+      "proposal": {
+        "req": "Market Rules & Match",
+        "short": "Approve & Settle",
+        "title": "Approve Once — Auto-Flow Through Open & Close",
+        "body": "Unseen open prices stay masked while real A-share exchange rules (100-lot / T+1 / price limits) check the order. Click Approve once to watch submitted hold, 09:30 open fill, and 15:00 close settle automatically."
+      },
+      "timeline": {
+        "req": "History Replay",
+        "short": "20d Timeline",
+        "title": "Expand the Timeline Anytime to Inspect Earlier Days",
+        "body": "Want to check when earlier positions were opened or closed? Expand the 20-day timeline to jump to any past day, auto-play the window, or switch archived runs on the left."
+      },
+      "review": {
+        "req": "Repeatable Compare",
+        "short": "Review & Compare",
+        "title": "Change One Knob, Compare on the Same Chart",
+        "body": "Not sure if a new prompt, stop-loss, or model actually helped? Click Clone & Rerun to overlay a new variant under the exact same historical window, or click any fill to jump back to its day."
+      },
+      "live": {
+        "req": "Live Advisory",
+        "short": "Live Workbench",
+        "title": "Take Proven Agents Live — Advisory Only",
+        "body": "Reuse the same layout on manually tracked live holdings with zero broker connection. Record your actual fills to compare against AI advisories, and send any symbol back to the arena anytime."
+      }
     }
   }
 }

@@ -37,6 +37,7 @@ jobs:
         run: |
           mkdir -p openoutcry-web/dist/slides/images
           cp final-report/slides-full-swiss/index.html openoutcry-web/dist/slides/index.html
+          cp final-report/slides-full-swiss/index-en.html openoutcry-web/dist/slides/index-en.html
           cp final-report/slides-full-swiss/images/* openoutcry-web/dist/slides/images/
 
       - uses: actions/configure-pages@v5

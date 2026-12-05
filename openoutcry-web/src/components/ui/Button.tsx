@@ -29,14 +29,14 @@ const buttonVariants = cva(
           'border-[var(--control-line)] bg-transparent text-foreground hover:border-ink/45 hover:bg-[var(--bg-2)] active:translate-y-px',
         // 主操作：全站唯一的实底 accent
         solid:
-          'border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)] hover:border-[var(--accent-hover)] hover:bg-[var(--accent-hover)] active:translate-y-px',
-        // 主动作的次级形态：accent 描边，不填实底
-        ver: 'border-[var(--accent)] bg-transparent text-[var(--accent)] hover:bg-[var(--accent-soft)] active:translate-y-px',
+          'border-[var(--accent)] bg-[var(--accent)] font-semibold text-[var(--on-accent)] hover:border-[var(--accent-hover)] hover:bg-[var(--accent-hover)] active:translate-y-px',
+        // 主动作的次级形态：accent 描边 + 轻底色，有别于幽灵按钮
+        ver: 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)] hover:border-[var(--accent-hover)] hover:bg-[var(--accent)]/20 hover:text-[var(--accent-hover)] active:translate-y-px',
         // 危险 = 红描边 + 红字，不填实底（填实底会和涨跌色抢注意力）
         destructive:
           'border-[var(--up)] bg-transparent text-[var(--up)] hover:bg-[var(--up-soft)] active:translate-y-px',
-        // 幽灵按钮 = 「可点的文字」，所以走交互青而不是灰。
-        // 一屏里青色只出现在真正能点的地方，灰色只出现在只读信息上 ——
+        // 幽灵按钮 = 「可点的文字」，所以走交互绿而不是灰。
+        // 一屏里交互绿只出现在真正能点的地方，灰色只出现在只读信息上 ——
         // 这两条一旦混，用户就没法靠颜色判断哪里能点。
         ghost:
           'border-transparent bg-transparent text-[var(--accent)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent-hover)] active:translate-y-px',

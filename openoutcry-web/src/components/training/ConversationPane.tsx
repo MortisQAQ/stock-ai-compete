@@ -1,19 +1,16 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ArrowDown, ArrowUp, Check, Copy, Pause, Play, Plus, ShieldAlert } from 'lucide-react'
+import { ArrowDown, ArrowUp, Check, ChevronDown, Copy, FastForward, History, Pause, Play, Plus, ShieldCheck } from 'lucide-react'
 
-import {
-  formatAgent,
-  formatConversation,
-  formatEvent,
-  formatEvidence,
-} from '../../i18n/helpers'
+import { formatAgent, formatConversation, formatEvent } from '../../i18n/helpers'
 import { seq } from '../../lib/format'
 import { cn } from '../../lib/utils'
 import { useDialog } from '../../store/DialogProvider'
 import { useRun, useWorkspaceKind } from '../../store/RunProvider'
-import { useActiveWorkbenchTask } from '../../store/TrainingProvider'
-import type { EventKind, TranslationKey } from '../../types'
+import { useActiveWorkbenchTask, useTraining } from '../../store/TrainingProvider'
+import type { DaySnapshot, EventKind, TranslationKey } from '../../types'
+import { DecisionTraceDetails } from './DecisionTraceDetails'
+import { eventOrderIconFor, eventToolIconFor } from './toolIcons'
 
 const KIND_KEY: Record<EventKind, TranslationKey> = {
   agent: 'training.conv.kinds.agent',
@@ -37,12 +34,22 @@ const FILTERS: ReadonlyArray<{ id: FilterId; labelKey: TranslationKey }> = [
 interface Props {
   className?: string
   hideHeader?: boolean
+  replaySnapshot?: DaySnapshot | null
+  onExitReplay?: () => void
+  tourTargetId?: string
 }
 
-export function ConversationPane({ className, hideHeader = false }: Props) {
+export function ConversationPane({
+  className,
+  hideHeader = false,
+  replaySnapshot = null,
+  onExitReplay,
+  tourTargetId,
+}: Props) {
   const kind = useWorkspaceKind()
   const { state, actions } = useRun()
   const { task, conversation } = useActiveWorkbenchTask()
+  const { demoRevealCount, dayFlowStage, skipPreMarketFlow } = useTraining()
   const { open } = useDialog()
   const { t } = useTranslation()
   const agent = formatAgent(state.agent, t)
@@ -56,17 +63,22 @@ export function ConversationPane({ className, hideHeader = false }: Props) {
   const [atBottom, setAtBottom] = useState(true)
   const bodyRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
-  const prevCount = useRef(state.events.length)
   const inputId = useId()
 
   const isLive = state.kind === 'live'
+  const isReplay = Boolean(replaySnapshot && !replaySnapshot.isCurrentLiveDay)
+  const isResearching = !isLive && !isReplay && task.live && dayFlowStage === 'researching' && demoRevealCount !== null
+  const rawEvents = isReplay ? replaySnapshot!.events : state.events
+  const activeEvents = isResearching ? rawEvents.slice(0, Math.max(1, demoRevealCount)) : rawEvents
+  const prevCount = useRef(activeEvents.length)
+
   const aborted = state.status === 'aborted'
-  const last = state.events[state.events.length - 1]
+  const last = activeEvents[activeEvents.length - 1]
   const lastView = last ? formatEvent(last, t) : null
-  const waitingHuman = state.status === 'active' && state.proposal.status === 'pending'
+  const waitingHuman = !isReplay && !isResearching && state.status === 'active' && state.proposal.status === 'pending'
   const connected = state.status !== 'disconnected'
 
-  const visibleEvents = state.events.filter((e) => {
+  const visibleEvents = activeEvents.filter((e) => {
     if (filter === 'all') return true
     if (filter === 'agent') return e.kind === 'agent' || e.kind === 'system'
     return e.kind === filter
@@ -80,12 +92,18 @@ export function ConversationPane({ className, hideHeader = false }: Props) {
 
   useEffect(() => {
     const el = bodyRef.current
-    if (!el || pauseScroll) return
-    if (state.events.length === prevCount.current) return
+    if (!el) return
+    if (isReplay) {
+      el.scrollTo({ top: 0, behavior: 'auto' })
+      prevCount.current = activeEvents.length
+      return
+    }
+    if (pauseScroll) return
+    if (activeEvents.length === prevCount.current) return
     const nearBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 140
-    prevCount.current = state.events.length
+    prevCount.current = activeEvents.length
     if (nearBottom) scrollToBottom(false)
-  }, [state.events.length, pauseScroll])
+  }, [activeEvents.length, pauseScroll, isReplay, replaySnapshot?.date])
 
   useEffect(() => {
     const el = inputRef.current
@@ -96,7 +114,7 @@ export function ConversationPane({ className, hideHeader = false }: Props) {
 
   const send = () => {
     const value = text.trim()
-    if (!value || aborted) return
+    if (!value || aborted || isReplay) return
     if (value === '/goal') {
       setText('')
       if (isLive) {
@@ -122,7 +140,11 @@ export function ConversationPane({ className, hideHeader = false }: Props) {
   }
 
   return (
-    <section aria-label={t('training.conv.paneAria')} className={cn('conv-pane', className)}>
+    <section
+      aria-label={t('training.conv.paneAria')}
+      className={cn('conv-pane', className)}
+      data-tour={tourTargetId}
+    >
       {hideHeader ? null : (
         <header className="conv-hd">
           <span aria-hidden className="conv-avatar">
@@ -180,6 +202,27 @@ export function ConversationPane({ className, hideHeader = false }: Props) {
         </button>
       </div>
 
+      {isReplay && replaySnapshot ? (
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--warn)]/30 bg-[var(--warn-soft)] px-3.5 py-2 text-micro text-[var(--warn)]">
+          <span className="inline-flex items-center gap-1.5 font-medium">
+            <History size={14} aria-hidden />
+            {t('training.conv.replayBanner', {
+              day: replaySnapshot.index,
+              date: replaySnapshot.date.slice(5),
+            })}
+          </span>
+          {onExitReplay ? (
+            <button
+              type="button"
+              onClick={onExitReplay}
+              className="min-h-8 rounded-md bg-[var(--bg-1)] px-2.5 py-1 font-medium text-[var(--fg-0)] transition-colors hover:bg-[var(--bg-2)]"
+            >
+              {t('training.conv.replayBackLatest', { day: state.day ?? 17 })}
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+
       <p className="sr-only" aria-live="polite">
         {last && lastView ? t('training.conv.srLatest', { seq: seq(last.id), title: lastView.title }) : ''}
       </p>
@@ -199,15 +242,25 @@ export function ConversationPane({ className, hideHeader = false }: Props) {
         ) : null}
 
         {visibleEvents.map((e) => {
-          const isMine = e.kind === 'user'
+          const isHumanDecision = e.kind === 'user' && e.stage === 'human' && !e.meta.startsWith('guidance') && !e.meta.startsWith('live.prompt')
+          const isMine = e.kind === 'user' && !isHumanDecision
           const isTool = e.kind === 'tool'
           const isOrder = e.kind === 'order'
           const isSystem = e.kind === 'system'
-          const openBody = expanded[e.id] ?? false
+          const hasRichTrace = Boolean(
+            e.toolCalls?.length ||
+              e.searchResults?.length ||
+              e.reasoning ||
+              e.decision ||
+              e.followUpStrategy,
+          )
+          const openBody = expanded[e.id] ?? hasRichTrace
           const view = formatEvent(e, t)
+          const HeaderIcon = isOrder ? eventOrderIconFor(e, isLive) : eventToolIconFor(e)
+          const isFilledOrder = isOrder && e.meta.includes('filled')
 
           return (
-            <div key={e.id} className="space-y-3">
+            <div key={e.id} className={cn('space-y-3', !isReplay && 'conv-reveal-item')}>
               {view.divider ? (
                 <div className="flex items-center gap-2.5 py-1">
                   <span className="h-px flex-1 bg-[var(--line-soft)]" aria-hidden />
@@ -226,6 +279,18 @@ export function ConversationPane({ className, hideHeader = false }: Props) {
                   </div>
                   {view.body ? <p className="mt-1.5 text-note leading-relaxed text-[var(--fg-1)]">{view.body}</p> : null}
                 </div>
+              ) : isHumanDecision ? (
+                <div className="rounded-xl border border-[var(--accent)]/40 bg-[var(--accent-soft)] px-4 py-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-micro font-semibold text-[var(--accent)]">
+                    <span className="inline-flex items-center gap-1.5">
+                      <ShieldCheck size={14} aria-hidden />
+                      {t('training.conv.stageHuman')}
+                    </span>
+                    <span className="font-mono tabular-nums text-[var(--fg-2)]">{view.at}</span>
+                  </div>
+                  <p className="mt-1.5 text-note font-semibold text-[var(--fg-0)]">{view.title}</p>
+                  {view.body ? <p className="mt-1 text-note leading-relaxed text-[var(--fg-1)]">{view.body}</p> : null}
+                </div>
               ) : isMine ? (
                 <div className="flex flex-col items-end gap-1">
                   <div className="max-w-[88%] rounded-[16px] rounded-br-[6px] bg-[var(--bg-3)] px-4 py-2.5 text-body leading-[1.6] text-[var(--ink)]">
@@ -240,64 +305,50 @@ export function ConversationPane({ className, hideHeader = false }: Props) {
                     onClick={() => setExpanded((prev) => ({ ...prev, [e.id]: !openBody }))}
                     aria-expanded={openBody}
                     className={cn(
-                      'group flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left transition-colors',
-                      isOrder ? 'bg-[var(--up-soft)] hover:bg-[var(--bg-3)]' : 'bg-[var(--bg-2)] hover:bg-[var(--bg-3)]',
+                      'group flex min-h-10 w-full items-center gap-2.5 rounded-xl border bg-[var(--bg-2)] px-3 py-2 text-left transition-colors hover:bg-[var(--bg-3)]',
+                      isOrder
+                        ? openBody
+                          ? 'border-[var(--line-lime)]'
+                          : 'border-[var(--line-lime-soft)] hover:border-[var(--line-lime)]'
+                        : openBody
+                          ? 'border-[var(--line)]'
+                          : 'border-[var(--line-soft)] hover:border-[var(--line)]',
                     )}
                   >
                     <span
                       aria-hidden
                       className={cn(
-                        'grid size-6 shrink-0 place-items-center rounded-full text-micro font-semibold',
-                        isOrder ? 'bg-[var(--ver)] text-[var(--bg-1)]' : 'bg-[var(--brass-hi)] text-[var(--bg-0)]',
+                        'grid size-7 shrink-0 place-items-center rounded-lg border transition-colors',
+                        isOrder
+                          ? isFilledOrder
+                            ? 'border-[var(--line-lime)] bg-[var(--lime-soft)] text-[var(--lime)]'
+                            : 'border-[var(--accent)]/35 bg-[var(--accent-soft)] text-[var(--accent)]'
+                          : 'border-[var(--line)] bg-[var(--bg-1)] text-[var(--accent)]',
                       )}
                     >
-                      {isOrder
-                        ? isLive
-                          ? t('training.conv.glyphOrderLive')
-                          : t('training.conv.glyphOrderSim')
-                        : t('training.conv.glyphTool')}
+                      <HeaderIcon size={15} strokeWidth={1.8} aria-hidden />
                     </span>
-                    <span className="min-w-0 flex-1 truncate text-note font-medium text-[var(--ink)]">{view.title}</span>
-                    <span className="shrink-0 font-mono text-micro tabular-nums text-[var(--ink-2)]">
-                      {isOrder && isLive ? t('training.conv.advisoryShort') : t(KIND_KEY[e.kind])} · {view.at}
+                    <span className="sr-only">
+                      {isOrder && isLive ? t('training.conv.advisoryShort') : t(KIND_KEY[e.kind])}
                     </span>
+                    <span className="min-w-0 flex-1 truncate text-note font-medium text-[var(--fg-0)]">{view.title}</span>
+                    <span className="shrink-0 font-mono text-micro tabular-nums text-[var(--fg-2)]">{view.at}</span>
+                    <ChevronDown
+                      size={15}
+                      aria-hidden
+                      className={cn(
+                        'shrink-0 text-[var(--fg-2)] transition-transform duration-150',
+                        openBody && 'rotate-180',
+                      )}
+                    />
                   </button>
 
                   {openBody ? (
-                    <div className="space-y-2.5 rounded-xl border border-[var(--line-soft)] bg-[var(--bg-1)] p-3.5">
-                      {e.evidenceItems && e.evidenceItems.length > 0 ? (
-                        <div className="space-y-2">
-                          {e.evidenceItems.map((ev) => {
-                            const evView = formatEvidence(ev, t)
-                            return (
-                              <div
-                                key={ev.id}
-                                className="rounded-lg border border-[var(--line-soft)] bg-[var(--bg-2)] px-3.5 py-2.5"
-                              >
-                                <div className="flex flex-wrap items-center justify-between gap-2 text-micro">
-                                  <span className="font-medium text-[var(--fg-0)]">
-                                    <span className="font-mono text-[var(--fg-2)]">{ev.id}</span> · {evView.title}
-                                  </span>
-                                  <span className="font-mono tabular-nums text-[var(--lime)]">
-                                    {ev.publishedAt} · {ev.pitPass ? t('training.conv.pitPass') : t('training.conv.pitBlocked')}
-                                  </span>
-                                </div>
-                                <p className="mt-1.5 text-note leading-relaxed text-[var(--fg-1)]">{evView.summary}</p>
-                              </div>
-                            )
-                          })}
-                        </div>
-                      ) : null}
-
-                      {view.interceptedNote ? (
-                        <div className="flex items-start gap-2 rounded-lg bg-[var(--warn-soft)] px-3.5 py-2.5 text-micro font-medium text-[var(--warn)]">
-                          <ShieldAlert size={15} aria-hidden className="mt-0.5 shrink-0" />
-                          <span>{view.interceptedNote}</span>
-                        </div>
-                      ) : null}
+                    <div className="space-y-2 rounded-xl border border-[var(--line-soft)] bg-[var(--bg-1)] p-3.5">
+                      <DecisionTraceDetails event={e} />
 
                       {view.body ? (
-                        e.evidenceItems && e.evidenceItems.length > 0 ? (
+                        e.evidenceItems?.length || e.searchResults?.length || e.decision ? (
                           <details className="pt-1">
                             <summary className="inline-flex min-h-8 cursor-pointer items-center text-micro text-[var(--fg-2)] hover:text-[var(--fg-0)]">
                               {t('training.conv.showRawPayload')}
@@ -345,11 +396,35 @@ export function ConversationPane({ className, hideHeader = false }: Props) {
                     {view.title}
                   </p>
                   {view.body ? <p className="whitespace-pre-wrap text-body leading-[1.7] text-[var(--ink-2)]">{view.body}</p> : null}
+                  <DecisionTraceDetails event={e} />
                 </div>
               )}
             </div>
           )
         })}
+
+        {isResearching ? (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--line-lime)] bg-[var(--lime-soft)] px-3.5 py-2.5 text-micro text-[var(--fg-0)]">
+            <span className="inline-flex items-center gap-2 font-medium">
+              <span aria-hidden className="flow-pulse-dot" />
+              <span>
+                {activeEvents.length <= 1
+                  ? t('training.flow.convStep1')
+                  : activeEvents.length === 2
+                    ? t('training.flow.convStep2')
+                    : t('training.flow.convStep3')}
+              </span>
+            </span>
+            <button
+              type="button"
+              onClick={skipPreMarketFlow}
+              className="inline-flex min-h-7 items-center gap-1 rounded-md bg-[var(--bg-1)] px-2.5 py-1 text-micro font-medium text-[var(--fg-1)] transition-colors hover:bg-[var(--bg-2)] hover:text-[var(--fg-0)]"
+            >
+              <FastForward size={12} aria-hidden />
+              <span>{t('training.flow.skipAnim')}</span>
+            </button>
+          </div>
+        ) : null}
 
         {waitingHuman ? (
           <div className="rounded-xl bg-[var(--warn-soft)] px-4 py-3 text-micro font-medium text-[var(--warn)]">
@@ -362,7 +437,7 @@ export function ConversationPane({ className, hideHeader = false }: Props) {
             <button
               type="button"
               onClick={() => scrollToBottom()}
-              className="flex items-center gap-1 rounded-full border border-[var(--line)] bg-[var(--bg-1)] px-3 py-1 text-micro font-medium text-[var(--ink-2)]"
+              className="flex min-h-8 items-center gap-1 rounded-full border border-[var(--line)] bg-[var(--bg-1)] px-3 py-1 text-micro font-medium text-[var(--ink-2)]"
             >
               <ArrowDown size={13} />
               {t('training.conv.latest')}
@@ -371,72 +446,78 @@ export function ConversationPane({ className, hideHeader = false }: Props) {
         ) : null}
       </div>
 
-      <form
-        className="conv-form"
-        onSubmit={(event) => {
-          event.preventDefault()
-          send()
-        }}
-      >
-        <div className="conv-input">
-          <label htmlFor={inputId} className="sr-only">
-            {isLive ? t('training.conv.inputLiveAria') : t('training.conv.inputSimAria')}
-          </label>
-          <textarea
-            id={inputId}
-            ref={inputRef}
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
-                e.preventDefault()
-                send()
-              }
-            }}
-            rows={1}
-            disabled={aborted}
-            placeholder={
-              aborted
-                ? t('training.conv.placeholderAborted')
-                : isLive
-                  ? t('training.conv.placeholderLive')
-                  : t('training.conv.placeholderSim')
-            }
-          />
-          <div className="conv-bar">
-            {isLive ? (
-              <button
-                type="button"
-                className="conv-plus"
-                onClick={() => open({ kind: 'editHolding', scope: kind })}
-                aria-label={t('training.conv.editHoldingsAria')}
-                title={t('training.conv.editHoldingsTitle')}
-              >
-                <Plus size={16} aria-hidden />
-              </button>
-            ) : (
-              <button
-                type="button"
-                className="conv-plus"
-                disabled={aborted}
-                onClick={() => open({ kind: 'goal', scope: kind })}
-                aria-label={t('training.conv.goalAria')}
-                title={t('training.conv.goalTitle')}
-              >
-                <Plus size={16} aria-hidden />
-              </button>
-            )}
-            <button
-              type="submit"
-              className="conv-send"
-              disabled={aborted || !text.trim()}
-              aria-label={t('training.conv.sendAria')}
-            >
-              <ArrowUp size={16} aria-hidden />
-            </button>
-          </div>
+      {isReplay ? (
+        <div className="border-t border-[var(--line-soft)] bg-[var(--bg-1)] px-4 py-3 text-micro text-[var(--fg-2)]">
+          {t('training.conv.replayInputReadOnly')}
         </div>
-      </form>
+      ) : (
+        <form
+          className="conv-form"
+          onSubmit={(event) => {
+            event.preventDefault()
+            send()
+          }}
+        >
+          <div className="conv-input">
+            <label htmlFor={inputId} className="sr-only">
+              {isLive ? t('training.conv.inputLiveAria') : t('training.conv.inputSimAria')}
+            </label>
+            <textarea
+              id={inputId}
+              ref={inputRef}
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+                  e.preventDefault()
+                  send()
+                }
+              }}
+              rows={1}
+              disabled={aborted}
+              placeholder={
+                aborted
+                  ? t('training.conv.placeholderAborted')
+                  : isLive
+                    ? t('training.conv.placeholderLive')
+                    : t('training.conv.placeholderSim')
+              }
+            />
+            <div className="conv-bar">
+              {isLive ? (
+                <button
+                  type="button"
+                  className="conv-plus"
+                  onClick={() => open({ kind: 'editHolding', scope: kind })}
+                  aria-label={t('training.conv.editHoldingsAria')}
+                  title={t('training.conv.editHoldingsTitle')}
+                >
+                  <Plus size={16} aria-hidden />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="conv-plus"
+                  disabled={aborted}
+                  onClick={() => open({ kind: 'goal', scope: kind })}
+                  aria-label={t('training.conv.goalAria')}
+                  title={t('training.conv.goalTitle')}
+                >
+                  <Plus size={16} aria-hidden />
+                </button>
+              )}
+              <button
+                type="submit"
+                className="conv-send"
+                disabled={aborted || !text.trim()}
+                aria-label={t('training.conv.sendAria')}
+              >
+                <ArrowUp size={16} aria-hidden />
+              </button>
+            </div>
+          </div>
+        </form>
+      )}
     </section>
   )
 }

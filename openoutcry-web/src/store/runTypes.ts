@@ -30,6 +30,7 @@ export type RunAction =
   | { type: 'approve'; quantity: number; actor: ApproveActor }
   | { type: 'undoApprove' }
   | { type: 'reject' }
+  | { type: 'observeOpen' }
   | { type: 'fill' }
   | { type: 'advanceClose' }
   | { type: 'completeGoalRun' }
@@ -56,6 +57,7 @@ export interface RunActions {
   approve: (quantity: number, actor?: ApproveActor) => void
   undoApprove: () => void
   reject: () => void
+  observeOpen: () => void
   match: () => void
   advanceClose: () => void
   completeGoalRun: () => void
@@ -85,6 +87,7 @@ export interface RunStoreState {
   approve: (quantity: number, actor?: ApproveActor, scope?: WorkspaceKind) => void
   undoApprove: (scope?: WorkspaceKind) => void
   reject: (scope?: WorkspaceKind) => void
+  observeOpen: (scope?: WorkspaceKind) => void
   match: (scope?: WorkspaceKind) => void
   advanceClose: (scope?: WorkspaceKind) => void
   completeGoalRun: (scope?: WorkspaceKind) => void
@@ -96,6 +99,7 @@ export interface RunStoreState {
   abort: (scope?: WorkspaceKind) => void
   sendGuidance: (text: string, scope?: WorkspaceKind) => void
   enterGoalMode: (scope?: WorkspaceKind) => void
+  resetDemo: () => void
 }
 
 const maxEventId = (state: RunState) => state.events.reduce((m, e) => Math.max(m, e.id), 0)
@@ -106,6 +110,8 @@ export function withEvent(state: RunState, ev: Omit<RunEvent, 'id' | 'at'> & { a
     ...ev,
     id: maxEventId(state) + 1,
     at: ev.at ?? state.clock.slice(-5),
+    dayIndex: ev.dayIndex ?? state.day,
+    dayDate: ev.dayDate ?? '2024-04-23',
   }
   return { ...state, events: [...state.events, event] }
 }

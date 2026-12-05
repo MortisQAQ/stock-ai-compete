@@ -5,20 +5,23 @@ import { Dialog as DialogPrimitive } from 'radix-ui'
 
 import { formatAgent } from '../../i18n/helpers'
 import { useRun } from '../../store/RunProvider'
+import type { DaySnapshot } from '../../types'
 import { ConversationPane } from './ConversationPane'
 
 interface FabProps {
   expanded: boolean
   onOpen: () => void
   fabRef: RefObject<HTMLButtonElement | null>
+  tourTargetId?: string
 }
 
-export function AssistantFab({ expanded, onOpen, fabRef }: FabProps) {
+export function AssistantFab({ expanded, onOpen, fabRef, tourTargetId }: FabProps) {
   const { t } = useTranslation()
   return (
     <button
       ref={fabRef}
       type="button"
+      data-tour={tourTargetId}
       onClick={onOpen}
       aria-haspopup="dialog"
       aria-expanded={expanded}
@@ -35,9 +38,17 @@ interface SheetProps {
   open: boolean
   onClose: () => void
   returnFocusRef?: RefObject<HTMLButtonElement | null>
+  replaySnapshot?: DaySnapshot | null
+  onExitReplay?: () => void
 }
 
-export function AssistantSheet({ open, onClose, returnFocusRef }: SheetProps) {
+export function AssistantSheet({
+  open,
+  onClose,
+  returnFocusRef,
+  replaySnapshot = null,
+  onExitReplay,
+}: SheetProps) {
   const { state } = useRun()
   const { t } = useTranslation()
   const agent = formatAgent(state.agent, t)
@@ -82,7 +93,12 @@ export function AssistantSheet({ open, onClose, returnFocusRef }: SheetProps) {
             </DialogPrimitive.Close>
           </header>
 
-          <ConversationPane hideHeader className="min-h-0 flex-1" />
+          <ConversationPane
+            hideHeader
+            className="min-h-0 flex-1"
+            replaySnapshot={replaySnapshot}
+            onExitReplay={onExitReplay}
+          />
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
     </DialogPrimitive.Root>

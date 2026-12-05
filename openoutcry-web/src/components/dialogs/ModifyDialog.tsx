@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { PRIMARY_SIM_ASSET } from '../../data/run'
 import { formatProposal } from '../../i18n/helpers'
 import { useRun } from '../../store/RunProvider'
 import { useDialog } from '../../store/DialogProvider'
@@ -14,7 +15,7 @@ export function ModifyDialog({ open }: { open: boolean }) {
   const { close } = useDialog()
   const { t } = useTranslation()
   const isLive = state.kind === 'live'
-  const rawAsset = state.proposal.asset ?? '公司-017'
+  const rawAsset = state.proposal.asset ?? PRIMARY_SIM_ASSET
   const rawSide = state.proposal.side ?? '卖出'
   const proposalView = formatProposal(state.proposal, t)
   const matchedHolding = state.holdings.find((h) => h.name === rawAsset)

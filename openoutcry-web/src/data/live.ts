@@ -1,16 +1,18 @@
 import type { AgentId, Holding, RunEvent, RunState, Trade, TrainingTask } from '../types'
 
-/** 实战工作台演示持仓（全部为明显标注的虚构数据，与历史训练场隔离） */
+export const PRIMARY_LIVE_ASSET = '立讯精密 (002475)'
+
+/** 实战工作台演示持仓（真实 A 股标的 + 演示账本，与历史训练场隔离） */
 const LIVE_HOLDINGS: Holding[] = [
-  { name: '示例-电力A', quantity: 1200, sellable: 1200, cost: 24.4, price: 25.15, entryFee: 18 },
-  { name: '示例-制造B', quantity: 800, sellable: 800, cost: 36.1, price: 37.9, entryFee: 16 },
-  { name: '示例-红利ETF', quantity: 6000, sellable: 6000, cost: 3.12, price: 3.19, entryFee: 11 },
+  { name: '长江电力 (600900)', quantity: 1200, sellable: 1200, cost: 24.4, price: 25.15, entryFee: 18 },
+  { name: '立讯精密 (002475)', quantity: 800, sellable: 800, cost: 36.1, price: 37.9, entryFee: 16 },
+  { name: '红利ETF (510880)', quantity: 6000, sellable: 6000, cost: 3.12, price: 3.19, entryFee: 11 },
 ]
 
 const LIVE_TRADES: Trade[] = [
   {
     id: 'live-buy-a',
-    name: '示例-电力A',
+    name: '长江电力 (600900)',
     side: '买入',
     quantity: 1200,
     price: 24.4,
@@ -26,7 +28,7 @@ const LIVE_TRADES: Trade[] = [
   },
   {
     id: 'live-buy-b',
-    name: '示例-制造B',
+    name: '立讯精密 (002475)',
     side: '买入',
     quantity: 800,
     price: 36.1,
@@ -34,7 +36,7 @@ const LIVE_TRADES: Trade[] = [
     time: '昨日 · 14:35',
     timeKey: 'live.tradeTimeYesterday',
     pnl: null,
-    reason: '跟踪行业排产改善建立弹性仓位，单票占净值约 20%。',
+    reason: '跟踪消费电子排产改善建立弹性仓位，单票占净值约 20%。',
     reasonKey: 'live.tradeReasonB',
     evidence: 'live_ev_002',
     status: '已记录',
@@ -42,7 +44,7 @@ const LIVE_TRADES: Trade[] = [
   },
   {
     id: 'live-sell-c',
-    name: '示例-消费C',
+    name: '海天味业 (603288)',
     side: '卖出',
     quantity: 500,
     price: 41.2,
@@ -63,7 +65,7 @@ const LIVE_EVENTS: Omit<RunEvent, 'id'>[] = [
     kind: 'system',
     title: '实盘镜像基线已对齐（手动维护模式）',
     titleKey: 'events.liveInit.baselineTitle',
-    body: '已录入 3 只示例持仓与可用现金 ¥74,915.00。平台不连接真实券商、绝不代客下单，AI 原始建议与你的实盘操作将分开留档。',
+    body: '已录入 3 只实时镜像持仓与可用现金 ¥74,915.00。平台不连接真实券商、绝不代客下单，AI 原始建议与你的实盘操作将分开留档。',
     bodyKey: 'events.liveInit.baselineBody',
     meta: 'mirror.baseline · 14:15',
     metaKey: 'events.liveInit.baselineMeta',
@@ -71,35 +73,98 @@ const LIVE_EVENTS: Omit<RunEvent, 'id'>[] = [
   },
   {
     kind: 'tool',
-    title: '拉取盘中实时行情与最新公告',
+    stage: 'tool',
+    title: '拉取盘中实时行情与近 7 日公告摘要',
     titleKey: 'events.liveInit.quoteTitle',
     body: '读取实时快照与近 7 日公告摘要（live_ev_003）。实战工作台开放实时资料检索，不受历史 PIT 截断限制。',
     bodyKey: 'events.liveInit.quoteBody',
     meta: 'live.quote / announcement · 14:18',
     metaKey: 'events.liveInit.quoteMeta',
     at: '14:18',
+    assetRef: PRIMARY_LIVE_ASSET,
+    toolCalls: [
+      { name: 'quote.realtime', args: '002475 · 5m', durationMs: 42, status: 'ok', hits: 1 },
+      { name: 'filings.live_digest', args: '002475 · 7d', durationMs: 118, status: 'ok', hits: 1 },
+    ],
+    searchResults: [
+      {
+        id: 'live_ev_003',
+        source: '盘中实时研报',
+        sourceKey: 'events.liveInit.sr1Source',
+        title: '立讯精密 (002475) 盘中波动与集中度提示',
+        titleKey: 'events.liveInit.sr1Title',
+        publishedAt: '今日 14:16',
+        tag: 'neutral',
+        snippet: '当前 5 日振幅放大至 6.8%，接近单票 20% 仓位阈值，建议兑现部分浮盈降低波动。',
+        snippetKey: 'events.liveInit.sr1Snippet',
+        pitPass: true,
+      },
+    ],
   },
   {
     kind: 'agent',
-    title: '持仓诊断：示例-制造B 波动放大，建议适度兑现浮盈',
+    stage: 'reasoning',
+    title: '持仓诊断：立讯精密 (002475) 波动放大，建议适度兑现浮盈',
     titleKey: 'events.liveInit.diagTitle',
-    body: '当前示例-制造B 浮盈约 +5.0%，单票集中度接近上限。建议先减仓 200 股锁定部分利润，其余仓位保留观察。',
+    body: '当前立讯精密浮盈约 +5.0%，单票集中度接近上限。建议先减仓 200 股锁定部分利润，其余仓位保留观察。',
     bodyKey: 'events.liveInit.diagBody',
     meta: 'advisory.analysis · live_ev_003',
     metaKey: 'events.liveInit.diagMeta',
     at: '14:20',
-    assetRef: '示例-制造B',
+    assetRef: PRIMARY_LIVE_ASSET,
+    reasoning: {
+      factors: [
+        {
+          label: '组合集中度',
+          labelKey: 'events.liveInit.f1Label',
+          signal: 'bear',
+          detail: '立讯精密占镜像总资产约 20.0%，单一标的波动对净值贡献过高。',
+          detailKey: 'events.liveInit.f1Detail',
+        },
+        {
+          label: '成本保护垫',
+          labelKey: 'events.liveInit.f2Label',
+          signal: 'bull',
+          detail: '持仓成本 ¥36.10，现价 ¥37.90，浮盈 +5.0% 具备止盈锁润空间。',
+          detailKey: 'events.liveInit.f2Detail',
+        },
+      ],
+      conclusion: '减持 200 股降低组合 beta，保留 600 股跟踪旺季排产催化。',
+      conclusionKey: 'events.liveInit.fConclusion',
+    },
   },
   {
     kind: 'order',
-    title: '生成调仓建议单 · 卖出 示例-制造B 200 股',
+    stage: 'decision',
+    title: '生成调仓建议单 · 减仓 立讯精密 (002475) 800 → 600 股',
     titleKey: 'events.liveInit.advisoryTitle',
     body: '参考区间 ¥37.60 – ¥38.10；失效条件：放量站稳 ¥38.80 可暂缓减仓。仅为决策建议，需自行在券商端确认是否下单。',
     bodyKey: 'events.liveInit.advisoryBody',
     meta: 'advisory.proposed · 14:20',
     metaKey: 'events.liveInit.advisoryMeta',
     at: '14:20',
-    assetRef: '示例-制造B',
+    assetRef: PRIMARY_LIVE_ASSET,
+    decision: {
+      action: 'reduce',
+      asset: PRIMARY_LIVE_ASSET,
+      deltaShares: -200,
+      fromShares: 800,
+      toShares: 600,
+      limitPrice: 37.9,
+      targetWeightPct: 15.0,
+      rationale: '在 ¥37.60–¥38.10 区间逢高减持 200 股，单票占比由 20.0% 降至 15.0%。',
+      rationaleKey: 'events.liveInit.decisionRationale',
+    },
+    followUpStrategy: {
+      takeProfit: '若放量突破 ¥39.20 可继续阶梯兑现 200 股。',
+      takeProfitKey: 'events.liveInit.stratTakeProfit',
+      stopLoss: '跌破成本区 ¥36.00 重新评估持仓逻辑并考虑回炉历史回测。',
+      stopLossKey: 'events.liveInit.stratStopLoss',
+      watchSignals: ['尾盘主力资金流向', '是否触发 ¥38.80 失效条件'],
+      watchSignalKeys: ['events.liveInit.stratWatch1', 'events.liveInit.stratWatch2'],
+      nextDayPlan: '回填实际成交后，自动对比 AI 建议与实盘偏差。',
+      nextDayPlanKey: 'events.liveInit.stratNextDay',
+    },
   },
 ]
 
@@ -116,7 +181,7 @@ export function createInitialLiveRun(agent: AgentId = 'native'): RunState {
     collaboration: '人工确认',
     proposal: {
       status: 'pending',
-      asset: '示例-制造B',
+      asset: PRIMARY_LIVE_ASSET,
       side: '卖出',
       original: 200,
       quantity: 200,
@@ -169,12 +234,12 @@ export const LIVE_ARCHIVE_TASKS: TrainingTask[] = [
         {
           kind: 'agent',
           title: '盘后检查消费板块估值分位',
-          body: '示例-消费C 接近阶段目标区间，建议兑现 500 股并控制单票回撤。',
+          body: '海天味业 (603288) 接近阶段目标区间，建议兑现 500 股并控制单票回撤。',
           at: '周四 15:05',
         },
         {
           kind: 'order',
-          title: '采纳建议并回填实盘成交 · 示例-消费C',
+          title: '采纳建议并回填实盘成交 · 海天味业 (603288)',
           body: '用户按 ¥41.20 自主卖出 500 股，含费用已实现净收益 +¥1,840.00。',
           at: '周五 14:50',
         },
@@ -185,7 +250,7 @@ export const LIVE_ARCHIVE_TASKS: TrainingTask[] = [
           at: '周五 15:20',
         },
       ],
-      trades: ['卖出 示例-消费C · 500 股 @ ¥41.20（已记录）'],
+      trades: ['卖出 海天味业 (603288) · 500 股 @ ¥41.20（已记录）'],
       note: '实盘归档只读：同时保留 AI 原始建议单与用户回填的实际执行结果，用于对照决策偏差。',
     },
   },

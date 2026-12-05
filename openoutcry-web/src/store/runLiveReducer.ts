@@ -1,3 +1,4 @@
+import { PRIMARY_LIVE_ASSET } from '../data/live'
 import { round } from '../lib/format'
 import type { RunState } from '../types'
 import { LIVE_ACTOR_KEY, withEvent, type LiveRunAction } from './runTypes'
@@ -7,7 +8,7 @@ export function reduceLiveAction(state: RunState, action: LiveRunAction): RunSta
   switch (action.type) {
     case 'recordLiveFill': {
       if (state.kind !== 'live' || state.status !== 'active' || state.proposal.status !== 'pending') return state
-      const asset = state.proposal.asset ?? '示例-制造B'
+      const asset = state.proposal.asset ?? PRIMARY_LIVE_ASSET
       const side = state.proposal.side ?? '卖出'
       const qty = action.quantity
       const price = round(action.price)
@@ -85,6 +86,7 @@ export function reduceLiveAction(state: RunState, action: LiveRunAction): RunSta
 
       return withEvent(next, {
         kind: 'order',
+        stage: 'human',
         title: action.actor + '，镜像账本已更新',
         titleKey: 'events.dynamic.liveFillTitle',
         body:
@@ -146,6 +148,7 @@ export function reduceLiveAction(state: RunState, action: LiveRunAction): RunSta
         },
         {
           kind: 'user',
+          stage: 'human',
           title: (exists ? '更新镜像持仓 · ' : '新增镜像持仓 · ') + name,
           titleKey: exists ? 'events.dynamic.upsertUpdateTitle' : 'events.dynamic.upsertAddTitle',
           body:
@@ -185,6 +188,7 @@ export function reduceLiveAction(state: RunState, action: LiveRunAction): RunSta
         },
         {
           kind: 'user',
+          stage: 'human',
           title: '移除镜像持仓 · ' + action.name,
           titleKey: 'events.dynamic.removeHoldingTitle',
           body: '已从实盘镜像账本中移除该持仓记录。',
@@ -210,6 +214,7 @@ export function reduceLiveAction(state: RunState, action: LiveRunAction): RunSta
         },
         {
           kind: 'user',
+          stage: 'human',
           title: '调整镜像可用现金',
           titleKey: 'events.dynamic.setCashTitle',
           body: '可用现金已更新为 ¥' + formattedCash + '。',

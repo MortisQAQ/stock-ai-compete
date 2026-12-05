@@ -23,13 +23,14 @@
 @import './review.css' layer(components);
 @import './misc.css' layer(components);
 @import './docs.css' layer(components);
+@import './tour.css' layer(components);
 
 /* ============================================================
    shadcn 语义层：把「深色仪器」色板映射到 shadcn 的语义变量，
    components/ui/* 里的 bg-card / text-muted-foreground /
    border-input / ring 等因此自动继承我们的设计语言。
 
-   ⚠ 这里不能再定义 --accent：tokens.css 已经把它用作品牌蓝，
+   ⚠ 这里不能再定义 --accent：tokens.css 已经把它用作交互绿，
    两个同名自定义属性会互相引用成环（值失效）。shadcn 的 accent
    语义槽（bg-accent = 次级悬停底）改名 --surface-hover。
    ============================================================ */

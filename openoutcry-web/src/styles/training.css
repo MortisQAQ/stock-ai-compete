@@ -214,6 +214,62 @@
   animation: ev-flash 1.4s ease;
 }
 
+.conv-reveal-item {
+  animation: conv-reveal-in 240ms var(--ease-out) both;
+}
+
+@keyframes conv-reveal-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.flow-pulse-dot {
+  position: relative;
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--lime);
+  flex: 0 0 auto;
+}
+
+.flow-pulse-dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--lime);
+  animation: flow-dot-ring 1.5s var(--ease-out) infinite;
+}
+
+@keyframes flow-dot-ring {
+  0% {
+    opacity: 0.65;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .conv-reveal-item {
+    animation: none;
+  }
+
+  .flow-pulse-dot::after {
+    animation: none;
+    opacity: 0;
+  }
+}
+
 @keyframes ev-flash {
   0% {
     background: var(--accent-soft);
@@ -685,9 +741,10 @@
   width: 34px;
   height: 34px;
   border-radius: 999px;
+  border: 1px solid var(--line-lime-soft);
   background: var(--bg-3);
   font: 600 var(--fs-micro) / 1 var(--sans);
-  color: var(--fg-1);
+  color: var(--lime);
 }
 
 .conv-hd-main {

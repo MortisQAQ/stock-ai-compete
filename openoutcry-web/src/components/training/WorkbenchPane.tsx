@@ -1,7 +1,10 @@
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
-import { ChevronDown, Clock, Lock, RotateCcw, Shield, ShieldCheck, Users } from 'lucide-react'
+import { ChevronDown, History, Lock, Play, RotateCcw, Shield, ShieldCheck, Users } from 'lucide-react'
 
+import { PRIMARY_LIVE_ASSET } from '../../data/live'
+import { PRIMARY_SIM_ASSET } from '../../data/run'
+import type { AppTFunction } from '../../i18n'
 import {
   formatAgent,
   formatAsset,
@@ -9,13 +12,15 @@ import {
   formatSyncLabel,
   formatTask,
 } from '../../i18n/helpers'
+import { money, signed } from '../../lib/format'
 import { cn } from '../../lib/utils'
 import { useDialog } from '../../store/DialogProvider'
 import { useLocale } from '../../store/LocaleProvider'
 import { useRun, useWorkspaceKind } from '../../store/RunProvider'
+import { useTraining } from '../../store/TrainingProvider'
 import { bandItemsFor } from '../../store/selectors'
 import { useToast } from '../../store/ToastProvider'
-import type { TrainingPhase, TrainingTask, TranslationKey } from '../../types'
+import type { BandItem, DaySnapshot, TrainingPhase, TrainingTask, TranslationKey } from '../../types'
 import { ProposalTicket } from '../proposal/ProposalTicket'
 import { RunDrawer } from '../run/RunDrawer'
 import { StatBand } from '../run/StatBand'
@@ -24,6 +29,7 @@ import { Badge } from '../ui/Badge'
 import { Button } from '../ui/Button'
 import { Card, CardContent, CardHeader } from '../ui/Card'
 import { Stamp } from '../ui/Stamp'
+import { TimelineScrubber } from './TimelineScrubber'
 
 const PHASE_STEPS: ReadonlyArray<{ id: TrainingPhase; time: string; labelKey: TranslationKey }> = [
   { id: 'pre_market', time: '09:15', labelKey: 'training.phases.pre_market' },
@@ -135,38 +141,122 @@ function ArchiveBody({ task }: { task: TrainingTask }) {
   )
 }
 
-export function WorkbenchBody({ task }: { task: TrainingTask }) {
+export function WorkbenchBody({
+  task,
+  replaySnapshot = null,
+  onReturnLatest,
+  liveDay = 17,
+}: {
+  task: TrainingTask
+  replaySnapshot?: DaySnapshot | null
+  onReturnLatest?: () => void
+  liveDay?: number
+}) {
   if (!task.live) return <ArchiveBody task={task} />
 
   return (
     <div className="flex flex-col gap-[var(--sp-5)]">
-      <ProposalTicket />
-      <WorkbenchTabs />
+      <ProposalTicket
+        replaySnapshot={replaySnapshot}
+        onReturnLatest={onReturnLatest}
+        liveDay={liveDay}
+      />
+      <WorkbenchTabs replaySnapshot={replaySnapshot} />
     </div>
   )
 }
 
+function replayBandItems(snap: DaySnapshot, initial: number, t: AppTFunction): BandItem[] {
+  const cashPct = snap.equity ? ((snap.cash / snap.equity) * 100).toFixed(1) : '0.0'
+  const netPct = initial ? ((snap.cumPnl / initial) * 100).toFixed(2) : '0.00'
+  return [
+    {
+      label: t('tabs.accountBand.simEquity'),
+      value: money(snap.equity),
+      note: t('timeline.asOfNote', { date: snap.date.slice(5) }),
+    },
+    {
+      label: t('tabs.accountBand.netPnl'),
+      value: signed(snap.cumPnl),
+      note: t('tabs.accountBand.netPnlNote', { pct: netPct }),
+      tone: snap.cumPnl >= 0 ? 'up' : 'dn',
+    },
+    {
+      label: t('tabs.accountBand.cash'),
+      value: money(snap.cash),
+      note: t('tabs.accountBand.cashShareNote', { pct: cashPct }),
+    },
+    {
+      label: t('tabs.accountBand.marketValue'),
+      value: money(snap.market),
+      note: t('tabs.accountBand.simMarketNote', { count: snap.holdings.length }),
+    },
+  ]
+}
+
+interface WorkbenchPaneProps {
+  task: TrainingTask
+  className?: string
+  snapshots?: DaySnapshot[]
+  replaySnapshot?: DaySnapshot | null
+  isPlaying?: boolean
+  onSelectDate?: (date: string | null) => void
+  onTogglePlay?: () => void
+}
+
 /**
- * 工作台 = 精简头部 + 单行状态带（时间机器 / 实盘安全边界）+ 四格资产带 + 可滚动正文。
+ * 工作台 = 精简头部 + 20 日时间轴（训练场）/ 实盘安全边界 + 阶段状态条 + 四格资产带 + 正文。
  */
-export function WorkbenchPane({ task, className }: { task: TrainingTask; className?: string }) {
+export function WorkbenchPane({
+  task,
+  className,
+  snapshots = [],
+  replaySnapshot = null,
+  isPlaying = false,
+  onSelectDate,
+  onTogglePlay,
+}: WorkbenchPaneProps) {
   const { state, totals } = useRun()
+  const {
+    timelineExpanded,
+    toggleTimelineExpanded,
+    startPreMarketFlow,
+    resetTrainingDemo,
+  } = useTraining()
   const { lang } = useLocale()
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const band = bandItemsFor(task, state, totals, lang)
   const isLive = state.kind === 'live'
+  const isReplay = Boolean(!isLive && task.live && replaySnapshot && !replaySnapshot.isCurrentLiveDay)
+  const showTimeline = Boolean(task.live && !isLive && snapshots.length > 0 && (timelineExpanded || isReplay || isPlaying))
+
+  const band = isReplay && replaySnapshot
+    ? replayBandItems(replaySnapshot, state.initial, t)
+    : bandItemsFor(task, state, totals, lang)
+
   const view = formatTask(task, t)
   const phase: TrainingPhase = state.phase ?? 'pre_market'
   const phaseIdx = PHASE_STEPS.findIndex((p) => p.id === phase)
   const team = state.team ?? [state.agent]
   const fullPitCutoff = state.pitCutoff ?? '2024-04-22 23:59'
   const shortPitCutoff = fullPitCutoff.replace(/^\d{4}-/, '')
+  const liveDay = state.day ?? 17
+  const totalDays = state.totalDays ?? 20
+  const selectedDay = isReplay && replaySnapshot ? replaySnapshot.index : liveDay
+
+  const replayTodayDemo = () => {
+    if (state.proposal.status === 'pending' && phase === 'pre_market') {
+      startPreMarketFlow()
+      return
+    }
+    resetTrainingDemo()
+    startPreMarketFlow()
+  }
 
   return (
     <section
       aria-label={isLive ? t('training.livePaneAria') : t('training.paneAria')}
-      className={cn('bench-work', className)}
+      className={cn('bench-work', isReplay && 'border-t-2 border-t-[var(--warn)]', className)}
     >
       <header className="bench-hd">
         <div className="bench-hd-main flex flex-wrap items-center gap-2.5">
@@ -178,10 +268,13 @@ export function WorkbenchPane({ task, className }: { task: TrainingTask; classNa
         <RunDrawer />
       </header>
 
-      {/* 单行状态带：训练场收束为时钟 + 三阶段 + PIT 锁 + 可展开合规/团队；实战场保持清晰绿色安全边界 */}
+      {/* 状态条：实盘安全边界 / 训练场当日三阶段 + 流程重播 + 历史时间轴展开开关 */}
       {task.live ? (
         isLive ? (
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--line-lime-soft)] bg-[var(--lime-soft)] px-6 py-2.5">
+          <div
+            data-tour="live-safety"
+            className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--line-lime-soft)] bg-[var(--lime-soft)] px-6 py-2.5"
+          >
             <div className="flex flex-wrap items-center gap-2.5 text-micro text-[var(--fg-0)]">
               <ShieldCheck size={15} aria-hidden className="text-[var(--lime)]" />
               <span className="font-semibold text-[var(--lime)]">{t('training.liveSafetyTitle')}</span>
@@ -190,53 +283,93 @@ export function WorkbenchPane({ task, className }: { task: TrainingTask; classNa
                 {formatSyncLabel(state.syncKey, state.syncLabel, t)}
               </span>
             </div>
-            <Button variant="ghost" size="sm" onClick={() => navigate('/studio')}>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() =>
+                navigate(`/studio?fromLive=1&asset=${encodeURIComponent(state.proposal.asset ?? PRIMARY_LIVE_ASSET)}`)
+              }
+            >
               <RotateCcw size={14} aria-hidden />
               {t('training.btnReplayInArena')}
             </Button>
           </div>
         ) : (
-          <div className="border-b border-[var(--line-soft)] bg-[var(--bg-1)] px-6 py-2.5">
+          <div className="border-b border-[var(--line-soft)] bg-[var(--bg-1)] px-6 py-2">
             <div className="flex flex-wrap items-center justify-between gap-2.5">
               <div className="flex flex-wrap items-center gap-1.5 text-micro">
-                <span className="inline-flex items-center gap-1.5 rounded-md bg-[var(--bg-2)] px-2.5 py-1 font-mono font-medium tabular-nums text-[var(--fg-0)]">
-                  <Clock size={14} aria-hidden className="text-[var(--lime)]" />
-                  {formatStateClock(state, t)}
+                <span className="mr-1 font-mono font-semibold tabular-nums text-[var(--fg-0)]">
+                  {t('timeline.dayLabel', { day: liveDay, total: totalDays })}
                 </span>
-                {PHASE_STEPS.map((st, idx) => {
-                  const active = idx === phaseIdx
-                  const passed = idx < phaseIdx
-                  const label = t(st.labelKey)
-                  return (
-                    <span
-                      key={st.id}
-                      title={`${st.time} · ${label}`}
-                      className={cn(
-                        'inline-flex items-center gap-1.5 rounded-md px-2 py-1 transition-colors',
-                        active
-                          ? 'bg-[var(--lime-soft)] font-medium text-[var(--lime)]'
-                          : passed
-                            ? 'text-[var(--fg-1)]'
-                            : 'text-[var(--fg-2)]',
-                      )}
-                    >
-                      <span aria-hidden>{passed ? '✓' : active ? '●' : '○'}</span>
-                      <span>{label}</span>
-                    </span>
-                  )
-                })}
+                {!isReplay
+                  ? PHASE_STEPS.map((st, idx) => {
+                      const active = idx === phaseIdx
+                      const passed = idx < phaseIdx
+                      const label = t(st.labelKey)
+                      return (
+                        <span
+                          key={st.id}
+                          title={`${st.time} · ${label}`}
+                          className={cn(
+                            'inline-flex items-center gap-1.5 rounded-md px-2 py-1 transition-colors',
+                            active
+                              ? 'bg-[var(--lime-soft)] font-medium text-[var(--lime)]'
+                              : passed
+                                ? 'text-[var(--fg-1)]'
+                                : 'text-[var(--fg-2)]',
+                          )}
+                        >
+                          <span aria-hidden>{passed ? '✓' : active ? '●' : '○'}</span>
+                          <span>{label}</span>
+                        </span>
+                      )
+                    })
+                  : null}
               </div>
 
               <div className="flex flex-wrap items-center gap-2 text-micro">
-                <span
-                  title={t('training.pitCutoff', { cutoff: fullPitCutoff })}
-                  className="inline-flex items-center gap-1.5 rounded-md bg-[var(--warn-soft)] px-2.5 py-1 font-medium text-[var(--warn)]"
-                >
-                  <Lock size={13} aria-hidden />
-                  <span className="font-mono tabular-nums">
-                    {t('training.pitCutoff', { cutoff: shortPitCutoff })}
+                {!isReplay ? (
+                  <span
+                    title={t('training.pitCutoff', { cutoff: fullPitCutoff })}
+                    className="inline-flex items-center gap-1.5 rounded-md bg-[var(--warn-soft)] px-2.5 py-1 font-medium text-[var(--warn)]"
+                  >
+                    <Lock size={13} aria-hidden />
+                    <span className="font-mono tabular-nums">
+                      {t('training.pitCutoff', { cutoff: shortPitCutoff })}
+                    </span>
                   </span>
-                </span>
+                ) : null}
+
+                <button
+                  type="button"
+                  onClick={replayTodayDemo}
+                  className="inline-flex min-h-8 items-center gap-1.5 rounded-md border border-[var(--line-soft)] bg-[var(--bg-2)] px-2.5 py-1 font-medium text-[var(--fg-1)] transition-colors hover:border-[var(--lime)] hover:bg-[var(--bg-3)] hover:text-[var(--fg-0)]"
+                >
+                  <Play size={12} aria-hidden className="text-[var(--lime)]" />
+                  <span>{t('training.flow.replayToday')}</span>
+                </button>
+
+                {snapshots.length > 0 ? (
+                  <button
+                    type="button"
+                    aria-expanded={showTimeline}
+                    onClick={toggleTimelineExpanded}
+                    className={cn(
+                      'inline-flex min-h-8 items-center gap-1.5 rounded-md border px-2.5 py-1 font-medium transition-colors',
+                      showTimeline
+                        ? 'border-[var(--line-lime)] bg-[var(--lime-soft)] text-[var(--fg-0)]'
+                        : 'border-[var(--line-soft)] bg-[var(--bg-2)] text-[var(--fg-1)] hover:bg-[var(--bg-3)] hover:text-[var(--fg-0)]',
+                    )}
+                  >
+                    <History size={13} aria-hidden className={showTimeline ? 'text-[var(--lime)]' : undefined} />
+                    <span>{t('training.flow.toggleTimeline', { total: snapshots.length })}</span>
+                    <ChevronDown
+                      size={13}
+                      aria-hidden
+                      className={cn('transition-transform duration-150', showTimeline && 'rotate-180')}
+                    />
+                  </button>
+                ) : null}
 
                 <details className="relative">
                   <summary className="inline-flex min-h-8 cursor-pointer list-none items-center gap-1 rounded-md bg-[var(--bg-2)] px-2.5 py-1 font-medium text-[var(--fg-1)] transition-colors hover:bg-[var(--bg-3)] hover:text-[var(--fg-0)] [&::-webkit-details-marker]:hidden">
@@ -252,9 +385,9 @@ export function WorkbenchPane({ task, className }: { task: TrainingTask; classNa
                     <div className="flex items-center gap-2 text-micro text-[var(--fg-0)]">
                       <Shield size={14} aria-hidden className="shrink-0 text-[var(--lime)]" />
                       <span>
-                        {state.blindMask !== false
+                        {state.blindMask === true
                           ? t('training.blindMaskDetailOn', {
-                              asset: formatAsset(state.proposal.asset ?? '公司-017', t),
+                              asset: formatAsset(state.proposal.asset ?? PRIMARY_SIM_ASSET, t),
                             })
                           : t('training.blindMaskDetailOff')}
                       </span>
@@ -289,12 +422,31 @@ export function WorkbenchPane({ task, className }: { task: TrainingTask; classNa
         )
       ) : null}
 
+      {/* 可折叠的 20 日单日时间轴回溯（默认收起，聚焦当日完整交易流程） */}
+      {showTimeline && onSelectDate && onTogglePlay ? (
+        <TimelineScrubber
+          snapshots={snapshots}
+          selectedDay={selectedDay}
+          liveDay={liveDay}
+          clockLabel={formatStateClock(state, t)}
+          isReplay={isReplay}
+          isPlaying={isPlaying}
+          onSelectDate={onSelectDate}
+          onTogglePlay={onTogglePlay}
+        />
+      ) : null}
+
       <div className="bench-band">
         <StatBand items={band} />
       </div>
 
       <div className="bench-body">
-        <WorkbenchBody task={task} />
+        <WorkbenchBody
+          task={task}
+          replaySnapshot={isReplay ? replaySnapshot : null}
+          onReturnLatest={onSelectDate ? () => onSelectDate(null) : undefined}
+          liveDay={liveDay}
+        />
       </div>
     </section>
   )

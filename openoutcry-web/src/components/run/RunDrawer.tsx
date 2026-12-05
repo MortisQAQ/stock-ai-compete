@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { PanelRightOpen, X } from 'lucide-react'
 import { Dialog as DialogPrimitive } from 'radix-ui'
 
+import { PRIMARY_SIM_ASSET } from '../../data/run'
 import {
   formatAgent,
   formatAsset,
@@ -14,6 +15,7 @@ import { exportRun } from '../../lib/exportRun'
 import { useDialog } from '../../store/DialogProvider'
 import { useRun, useWorkspaceKind } from '../../store/RunProvider'
 import { useToast } from '../../store/ToastProvider'
+import { useTrainingStore } from '../../store/TrainingProvider'
 
 export function RunDrawer() {
   const kind = useWorkspaceKind()
@@ -106,9 +108,9 @@ export function RunDrawer() {
                       <span>{t('drawer.blindMaskLabel')}</span>
                       <span className="dots" />
                       <b>
-                        {state.blindMask !== false
+                        {state.blindMask === true
                           ? t('drawer.blindMaskOn', {
-                              asset: formatAsset(state.proposal.asset ?? '公司-017', t),
+                              asset: formatAsset(state.proposal.asset ?? PRIMARY_SIM_ASSET, t),
                             })
                           : t('drawer.blindMaskOff')}
                       </b>
@@ -195,6 +197,13 @@ export function RunDrawer() {
                   }
                 >
                   {t('drawer.actExportJson')}
+                </button>
+                <button
+                  type="button"
+                  className="side-act"
+                  onClick={() => act(() => useTrainingStore.getState().resetTrainingDemo())}
+                >
+                  {t('drawer.actResetDemo')}
                 </button>
                 {!isLive ? (
                   <button

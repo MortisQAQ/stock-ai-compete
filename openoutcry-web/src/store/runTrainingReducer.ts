@@ -1,6 +1,6 @@
 import { agentOf } from '../data/agents'
 import { createInitialLiveRun } from '../data/live'
-import { CLOCK_CLOSE, CLOCK_MATCHED, createInitialRun } from '../data/run'
+import { CLOCK_CLOSE, CLOCK_MATCHED, createInitialRun, PRIMARY_SIM_ASSET } from '../data/run'
 import { round } from '../lib/format'
 import type { RunState } from '../types'
 import { APPROVE_ACTOR_KEY, withEvent, type TrainingRunAction } from './runTypes'
@@ -50,6 +50,7 @@ export function reduceTrainingAction(state: RunState, action: TrainingRunAction)
       }
       return withEvent(next, {
         kind: autonomy ? 'agent' : 'user',
+        stage: 'human',
         title: action.actor + '，已提交待开盘撮合',
         titleKey: 'events.dynamic.approveTitle',
         body:
@@ -83,7 +84,7 @@ export function reduceTrainingAction(state: RunState, action: TrainingRunAction)
     case 'reject': {
       if (state.status !== 'active' || state.proposal.status !== 'pending') return state
       const isLive = state.kind === 'live'
-      const asset = state.proposal.asset ?? '标的'
+      const asset = state.proposal.asset ?? PRIMARY_SIM_ASSET
       return withEvent(
         {
           ...state,
@@ -92,17 +93,44 @@ export function reduceTrainingAction(state: RunState, action: TrainingRunAction)
         },
         {
           kind: 'user',
+          stage: 'human',
           title: isLive ? '已记录暂不采纳' : '人工拒绝提案',
           titleKey: isLive ? 'events.dynamic.rejectLiveTitle' : 'events.dynamic.rejectSimTitle',
           body: isLive
             ? asset + ' 调仓建议单已标记为暂不采纳，镜像持仓与现金不变，原始建议保留供复盘对照。'
-            : '卖出提案被拒绝，未提交撮合。账户与持仓不变。',
+            : '卖出提案被拒绝，未提交撮合。账户与持仓不变，仍可推进至 09:30 开盘观察后续行情。',
           bodyKey: isLive ? 'events.dynamic.rejectLiveBody' : 'events.dynamic.rejectSimBody',
           meta: isLive ? 'advisory.ignored · 刚刚' : 'order.rejected · 09:16',
           metaKey: isLive ? 'events.dynamic.rejectLiveMeta' : undefined,
           at: isLive ? '刚刚' : undefined,
           atKey: isLive ? 'common.justNow' : undefined,
-          assetRef: isLive ? asset : undefined,
+          assetRef: asset,
+        },
+      )
+    }
+
+    case 'observeOpen': {
+      if (state.kind !== 'training' || state.proposal.status !== 'rejected' || state.phase !== 'pre_market') {
+        return state
+      }
+      const asset = state.proposal.asset ?? PRIMARY_SIM_ASSET
+      return withEvent(
+        {
+          ...state,
+          clock: CLOCK_MATCHED,
+          phase: 'open_match',
+        },
+        {
+          kind: 'system',
+          divider: '09:30 开盘窗口 · 拒绝后行情观察',
+          dividerKey: 'events.dynamic.observeOpenDivider',
+          title: '开盘价揭示：' + asset + ' 开盘 ¥20.36（未成交）',
+          titleKey: 'events.dynamic.observeOpenTitle',
+          body: '因盘前提案已被人工拒绝，本窗口未产生撮合与手续费，600 股仓位保持不动。',
+          bodyKey: 'events.dynamic.observeOpenBody',
+          meta: 'market.open · 09:30',
+          at: '09:30',
+          assetRef: asset,
         },
       )
     }
@@ -112,7 +140,7 @@ export function reduceTrainingAction(state: RunState, action: TrainingRunAction)
       const price = 20.36
       const qty = state.proposal.quantity
       const fee = 7
-      const asset = state.proposal.asset ?? '公司-017'
+      const asset = state.proposal.asset ?? PRIMARY_SIM_ASSET
       const matchedHolding = state.holdings.find((h) => h.name === asset)
       const costBasis = matchedHolding?.cost ?? 18.2
       const holdings = state.holdings
@@ -140,6 +168,7 @@ export function reduceTrainingAction(state: RunState, action: TrainingRunAction)
             fee,
             time: '2024-04-23 开盘',
             timeKey: 'common.simTrades.sell17.time',
+            tradeDate: '2024-04-23',
             pnl,
             reason: '开盘后按提案减仓，兑现部分浮盈。',
             reasonKey: 'common.simTrades.sell17.reason',
@@ -175,9 +204,11 @@ export function reduceTrainingAction(state: RunState, action: TrainingRunAction)
 
     case 'advanceClose': {
       if (state.kind !== 'training' || state.phase === 'close_settle') return state
+      const asset = state.proposal.asset ?? PRIMARY_SIM_ASSET
       const holdings = state.holdings.map((h) =>
-        h.name === '公司-017' ? { ...h, price: 20.18, sellable: h.quantity } : { ...h, sellable: h.quantity },
+        h.name === asset ? { ...h, price: 20.18, sellable: h.quantity } : { ...h, sellable: h.quantity },
       )
+      const wasRejected = state.proposal.status === 'rejected'
       return withEvent(
         {
           ...state,
@@ -191,11 +222,13 @@ export function reduceTrainingAction(state: RunState, action: TrainingRunAction)
           dividerKey: 'events.dynamic.closeDivider',
           title: '日终清算完成 · 持仓估值与 T+1 额度已更新',
           titleKey: 'events.dynamic.closeTitle',
-          body: '公司-017 收盘价 ¥20.18，早盘 ¥20.36 减仓躲过了尾盘回落。全部事件与账户快照已封存，可继续推进或前往复盘。',
-          bodyKey: 'events.dynamic.closeBody',
+          body: wasRejected
+            ? asset + ' 收盘价 ¥20.18。因早盘拒绝减仓，全天保留 600 股随市波动，全部事件与账户快照已封存。'
+            : asset + ' 收盘价 ¥20.18，早盘 ¥20.36 减仓躲过了尾盘回落。全部事件与账户快照已封存，可继续推进或前往复盘。',
+          bodyKey: wasRejected ? 'events.dynamic.closeBodyRejected' : 'events.dynamic.closeBody',
           meta: 'day.settled · 15:00',
           at: '15:00',
-          assetRef: '公司-017',
+          assetRef: asset,
         },
       )
     }
@@ -214,6 +247,8 @@ export function reduceTrainingAction(state: RunState, action: TrainingRunAction)
         },
         {
           kind: 'system',
+          dayIndex: totalDays,
+          dayDate: '2024-04-26',
           divider: `Day ${totalDays} / ${totalDays} · /goal 自主推进完成`,
           dividerKey: 'events.dynamic.goalDoneDivider',
           title: '已完成剩余交易日模拟 · 可进入复盘与对照',
@@ -272,6 +307,7 @@ export function reduceTrainingAction(state: RunState, action: TrainingRunAction)
         { ...state, collaboration: '人机混合' },
         {
           kind: 'user',
+          stage: 'human',
           title: isLive ? '实盘追问 / 补充说明' : '人工指导',
           titleKey: isLive ? 'events.dynamic.guidanceLiveTitle' : 'events.dynamic.guidanceSimTitle',
           body: isLive
@@ -288,7 +324,6 @@ export function reduceTrainingAction(state: RunState, action: TrainingRunAction)
     }
 
     case 'goalMode': {
-      // 实战工作台严禁自动无确认下单，直接忽略 /goal 切换
       if (state.kind === 'live' || state.status === 'aborted') return state
       return withEvent(
         { ...state, mode: 'goal', collaboration: '自主运行' },

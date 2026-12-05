@@ -160,7 +160,7 @@
    只追加、不改上面的令牌与几何骨架。
    ============================================================ */
 
-/* ---------- 可点文字：电光青 + 25% 下划线 ----------
+/* ---------- 可点文字：交互绿 + 34% 下划线 ----------
    base.css 里 a 的下划线是 --accent-soft（14%），在墨绿底上几乎不可见，
    读起来就是「一段普通文字」。这里只补下划线的浓度，颜色仍由 base 层给。 */
 .mdx-doc a,
@@ -168,7 +168,7 @@
 .note a,
 .cols a {
   color: var(--accent);
-  border-bottom-color: rgba(24, 209, 255, 0.25);
+  border-bottom-color: color-mix(in srgb, var(--accent) 34%, transparent);
 }
 
 .mdx-doc a:hover,

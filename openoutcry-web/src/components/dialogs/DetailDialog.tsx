@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { useNavigate } from 'react-router-dom'
 
 import { formatProposal, formatTrade } from '../../i18n/helpers'
 import { money, signed } from '../../lib/format'
@@ -15,6 +16,7 @@ export function DetailDialog({ open, id }: { open: boolean; id: string }) {
   const { close } = useDialog()
   const { lang } = useLocale()
   const { t } = useTranslation()
+  const navigate = useNavigate()
   const isLive = state.kind === 'live'
   const proposalView = formatProposal(state.proposal, t)
   const evidence = state.proposal.evidence ?? 'ev_018 / ev_024'
@@ -60,6 +62,8 @@ export function DetailDialog({ open, id }: { open: boolean; id: string }) {
         }
       : {}
 
+  const jumpDate = !isLive && !isProposal ? trade?.tradeDate : undefined
+
   return (
     <Modal
       open={open}
@@ -67,9 +71,23 @@ export function DetailDialog({ open, id }: { open: boolean; id: string }) {
       title={title}
       onClose={close}
       footer={
-        <Button size="sm" variant="ghost" onClick={close}>
-          {t('dialogs.close')}
-        </Button>
+        <>
+          {jumpDate ? (
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                close()
+                navigate(`/training?as=${jumpDate}`)
+              }}
+            >
+              {t('dialogs.detail.btnJumpTimeline')}
+            </Button>
+          ) : null}
+          <Button size="sm" variant="ghost" onClick={close}>
+            {t('dialogs.close')}
+          </Button>
+        </>
       }
     >
       <div className="flex flex-col gap-3">
@@ -127,7 +145,7 @@ export function DetailDialog({ open, id }: { open: boolean; id: string }) {
                 ? t('dialogs.detail.obsLive')
                 : t('dialogs.detail.obsSim', {
                     cutoff: state.pitCutoff ?? '2024-04-22 23:59',
-                    asset: proposalView.asset,
+                    asset: isProposal ? proposalView.asset : (tradeView?.name ?? proposalView.asset),
                   })}
             </p>
             <p className="font-mono text-micro text-[var(--fg-2)]">

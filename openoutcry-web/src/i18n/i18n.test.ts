@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { AGENT_ORDER } from '../data/agents'
+import { DEMO_API_KEY, MODEL_PROVIDER_PRESETS, maskApiKey } from '../data/models'
 import { createInitialLiveRun } from '../data/live'
 import { createInitialRun } from '../data/run'
 import { TRAINING_SEED } from '../data/trainings'
@@ -235,8 +236,44 @@ describe('i18n catalogs & reactive localization', () => {
     // 6. Core formatters
     expect(formatSide('买入', t)).toBe('Buy')
     expect(formatSide('卖出', t)).toBe('Sell')
-    expect(formatAsset('公司-017', t)).toBe('Co-017')
-    expect(formatAsset('示例-制造B', t)).toBe('Demo-Mfg B')
+    expect(formatAsset('紫金矿业 (601899)', t)).toBe('Zijin Mining (601899)')
+    expect(formatAsset('立讯精密 (002475)', t)).toBe('Luxshare Precision (002475)')
     expect(formatCollab('人机混合', t)).toBe('Human-AI Hybrid')
+
+    // 7. Built-in BYOK model overrides & API key redaction in EN mode
+    for (const preset of MODEL_PROVIDER_PRESETS) {
+      expect(t(preset.labelKey)).not.toMatch(CJK_RE)
+    }
+    expect(maskApiKey(DEMO_API_KEY)).toBe('sk-••••••9a4f')
+    expect(maskApiKey('abcd')).toBe('••••••')
+    expect(maskApiKey('')).toBe('')
+
+    const rawSecret = 'sk-secret-openoutcry-9876'
+    const nativeWithOverride = formatAgent('native', t, {
+      provider: 'openai',
+      model: 'gpt-4.1',
+      baseUrl: 'https://api.openai.com/v1',
+      apiKey: rawSecret,
+      connectionVerified: true,
+      connectionLatencyMs: 312,
+      maxPositionPct: 20,
+    })
+    expect(nativeWithOverride.model).toBe('gpt-4.1')
+    expect(nativeWithOverride.maxPositionPct).toBe(20)
+
+    const nativeJson = formatAgentCardJson('native', t, {
+      provider: 'openai',
+      model: 'gpt-4.1',
+      baseUrl: 'https://api.openai.com/v1',
+      apiKey: rawSecret,
+      connectionVerified: true,
+      connectionLatencyMs: 312,
+      maxPositionPct: 20,
+    })
+    expect(nativeJson).toContain('"model": "gpt-4.1"')
+    expect(nativeJson).toContain('"base_url": "https://api.openai.com/v1"')
+    expect(nativeJson).toContain('"api_key": "sk-••••••9876"')
+    expect(nativeJson).not.toContain(rawSecret)
+    expect(nativeJson).not.toMatch(CJK_RE)
   })
 })

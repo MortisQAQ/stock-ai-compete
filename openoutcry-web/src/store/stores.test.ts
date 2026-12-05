@@ -9,7 +9,7 @@ import { useDialogStore } from './DialogProvider'
 import { useLocaleStore } from './LocaleProvider'
 import { WorkbenchScopeProvider, useRunStore } from './RunProvider'
 import { useToastStore } from './ToastProvider'
-import { useActiveWorkbenchTask, useTraining, useTrainingStore } from './TrainingProvider'
+import { INITIAL_COMPARE_RUNS, useActiveWorkbenchTask, useTraining, useTrainingStore } from './TrainingProvider'
 import { LIVE_TASK_ID, LIVE_WORKSPACE_ID } from './trainingTasks'
 
 function resetAllStores() {
@@ -25,10 +25,14 @@ function resetAllStores() {
   useTrainingStore.setState({
     records: TRAINING_SEED,
     draftAgent: 'native',
+    draftOverrides: {},
+    compareRuns: INITIAL_COMPARE_RUNS,
     taskId: LIVE_TASK_ID,
     convId: '',
     liveTaskId: LIVE_WORKSPACE_ID,
     liveConvId: '',
+    replayDate: null,
+    isPlaying: false,
   })
 }
 
@@ -47,7 +51,7 @@ describe('Zustand global stores', () => {
     it('supports approve -> undoApprove -> approve -> match -> advanceClose lifecycle', () => {
       const store = useRunStore.getState()
       const initialCash = store.training.cash
-      const initialHolding = store.training.holdings.find((h) => h.name === '公司-017')
+      const initialHolding = store.training.holdings.find((h) => h.name === '紫金矿业 (601899)')
       expect(initialHolding).toBeDefined()
       const initialQty = initialHolding!.quantity
 
@@ -75,7 +79,7 @@ describe('Zustand global stores', () => {
       expect(training.proposal.status).toBe('filled')
       expect(training.phase).toBe('open_match')
       expect(training.cash).toBeGreaterThan(initialCash)
-      const afterFillHolding = training.holdings.find((h) => h.name === '公司-017')
+      const afterFillHolding = training.holdings.find((h) => h.name === '紫金矿业 (601899)')
       expect(afterFillHolding?.quantity).toBe(initialQty - training.proposal.original)
       expect(training.trades.some((t) => t.id === 'sell17')).toBe(true)
 
@@ -84,7 +88,7 @@ describe('Zustand global stores', () => {
       training = useRunStore.getState().training
       expect(training.phase).toBe('close_settle')
       expect(training.clock).toContain('15:00')
-      const settledHolding = training.holdings.find((h) => h.name === '公司-017')
+      const settledHolding = training.holdings.find((h) => h.name === '紫金矿业 (601899)')
       expect(settledHolding?.price).toBe(20.18)
       expect(settledHolding?.sellable).toBe(settledHolding?.quantity)
     })
@@ -137,6 +141,34 @@ describe('Zustand global stores', () => {
       expect(runState.team).toEqual(['native', 'kimi'])
       expect(runState.initial).toBe(250000)
       expect(runState.events.some((e) => e.meta.includes('committee.memo'))).toBe(true)
+    })
+
+    it('merges partial agent draft overrides without clobbering existing fields', () => {
+      const store = useTrainingStore.getState()
+      store.saveAgentDraft('native', {
+        provider: 'deepseek',
+        model: 'deepseek-reasoner',
+        baseUrl: 'https://api.deepseek.com/v1',
+        apiKey: 'sk-demo-openoutcry-9a4f',
+        connectionVerified: true,
+        connectionLatencyMs: 286,
+      })
+      store.saveAgentDraft('native', {
+        stopLoss: 3,
+        maxPositionPct: 20,
+      })
+
+      const saved = useTrainingStore.getState().draftOverrides.native
+      expect(saved).toEqual({
+        provider: 'deepseek',
+        model: 'deepseek-reasoner',
+        baseUrl: 'https://api.deepseek.com/v1',
+        apiKey: 'sk-demo-openoutcry-9a4f',
+        connectionVerified: true,
+        connectionLatencyMs: 286,
+        stopLoss: 3,
+        maxPositionPct: 20,
+      })
     })
 
     it('updates selected task and resets conversation id cleanly', () => {

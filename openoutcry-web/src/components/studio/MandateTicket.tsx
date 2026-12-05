@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
-import { ArrowRight, ChevronDown, Lock, Settings2, Shield } from 'lucide-react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import { ArrowRight, ChevronDown, Lock, RotateCcw, Settings2, Shield } from 'lucide-react'
 
 import { AGENT_ORDER } from '../../data/agents'
 import { SESSION_PRESETS, UNIVERSE_PRESETS } from '../../data/trainings'
-import { formatAgent } from '../../i18n/helpers'
+import { formatAgent, formatAsset } from '../../i18n/helpers'
 import { cn } from '../../lib/utils'
 import { useDialog } from '../../store/DialogProvider'
 import { useTraining } from '../../store/TrainingProvider'
@@ -35,18 +35,23 @@ const MODES: ReadonlyArray<{ id: Mode; labelKey: TranslationKey }> = [
  */
 export function MandateTicket() {
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
   const { open } = useDialog()
   const { nextMandateNo, draftAgent, issueMandate } = useTraining()
   const { t } = useTranslation()
 
+  const fromLiveAsset = searchParams.get('fromLive') === '1' ? searchParams.get('asset') : null
+
   const [from, setFrom] = useState('2024-04-01')
   const [to, setTo] = useState('2024-04-26')
   const [session, setSession] = useState<string>(SESSION_PRESETS[0].id)
-  const [universe, setUniverse] = useState<string>(UNIVERSE_PRESETS[0].id)
+  const [universe, setUniverse] = useState<string>(() =>
+    fromLiveAsset ? 'watch6' : UNIVERSE_PRESETS[0].id,
+  )
   const [team, setTeam] = useState<AgentId[]>([draftAgent])
   const [capital, setCapital] = useState<number>(CAPITALS[0].value)
   const [mode, setMode] = useState<Mode>('approval')
-  const [blindMask, setBlindMask] = useState(true)
+  const [blindMask, setBlindMask] = useState(false)
   const [issuedNo, setIssuedNo] = useState<string | null>(null)
 
   const toggleAgent = (id: AgentId) => {
@@ -99,7 +104,14 @@ export function MandateTicket() {
         </div>
       </div>
 
-      <div className="plate">
+      {fromLiveAsset ? (
+        <div className="mb-4 flex items-center gap-2.5 rounded-xl border border-[var(--line-lime)] bg-[var(--lime-soft)] px-4 py-3 text-note text-[var(--fg-0)]">
+          <RotateCcw size={15} aria-hidden className="shrink-0 text-[var(--lime)]" />
+          <span>{t('mandate.fromLiveBanner', { asset: formatAsset(fromLiveAsset, t) })}</span>
+        </div>
+      ) : null}
+
+      <div className="plate" data-tour="studio-mandate">
         <div className="grid grid-cols-1 gap-x-[var(--sp-6)] gap-y-2 p-[var(--sp-5)] md:grid-cols-2">
           {/* 01 时段与抗污染 */}
           <fieldset className="min-w-0 pb-[var(--sp-5)]">
@@ -107,7 +119,7 @@ export function MandateTicket() {
             <FieldHead
               no="01"
               title={t('mandate.field01Title')}
-              note={`${t('mandate.daysShort', { days })}${days < 60 ? t('mandate.unrankedShort') : ''}`}
+              note={t('mandate.daysShort', { days })}
             />
             <div className="flex flex-wrap items-center gap-2">
               <Input
@@ -154,23 +166,33 @@ export function MandateTicket() {
                 <Lock size={13} aria-hidden />
                 {t('mandate.pitEnforced')}
               </span>
-              <button
-                type="button"
-                onClick={() => {
-                  setBlindMask((v) => !v)
-                  setIssuedNo(null)
-                }}
-                className={cn(
-                  'inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-micro font-medium transition-colors',
-                  blindMask
-                    ? 'bg-[var(--lime-soft)] text-[var(--lime)]'
-                    : 'bg-[var(--bg-2)] text-[var(--fg-2)]',
-                )}
-              >
-                <Shield size={13} aria-hidden />
-                {blindMask ? t('mandate.blindMaskOn') : t('mandate.blindMaskOff')}
-              </button>
             </div>
+
+            <details className="mt-3 rounded-lg border border-[var(--line-soft)] bg-[var(--bg-2)] px-3.5 py-1.5">
+              <summary className="flex min-h-9 cursor-pointer list-none items-center justify-between gap-2 py-1 text-micro font-medium text-[var(--fg-2)] [&::-webkit-details-marker]:hidden">
+                <span>{t('mandate.advancedToggle')}</span>
+                <ChevronDown size={14} aria-hidden />
+              </summary>
+              <div className="mt-2 space-y-2 border-t border-[var(--line-soft)] pt-2.5">
+                <p className="text-micro leading-relaxed text-[var(--fg-2)]">{t('mandate.blindMaskHint')}</p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setBlindMask((v) => !v)
+                    setIssuedNo(null)
+                  }}
+                  className={cn(
+                    'inline-flex min-h-8 items-center gap-1.5 rounded-md px-2.5 py-1 text-micro font-medium transition-colors',
+                    blindMask
+                      ? 'bg-[var(--lime-soft)] text-[var(--lime)]'
+                      : 'bg-[var(--bg-3)] text-[var(--fg-1)]',
+                  )}
+                >
+                  <Shield size={13} aria-hidden />
+                  {blindMask ? t('mandate.blindMaskOn') : t('mandate.blindMaskOff')}
+                </button>
+              </div>
+            </details>
           </fieldset>
 
           {/* 02 标的池三级漏斗 */}
@@ -253,7 +275,7 @@ export function MandateTicket() {
                 variant="ghost"
                 size="sm"
                 className="mt-2.5 h-9 w-full justify-start px-2 text-micro font-normal"
-                onClick={() => open({ kind: 'agent', agentId: team[0] })}
+                onClick={() => open({ kind: 'agent', agentId: team[0], mode: 'draft' })}
               >
                 <Settings2 aria-hidden className="size-3.5" />
                 {t('mandate.configureLead', { name: formatAgent(team[0], t).shortName })}

@@ -1,13 +1,20 @@
 import { AGENTS } from '../data/agents'
+import { maskApiKey, resolveNativeModelDraft } from '../data/models'
+import { PRIMARY_SIM_ASSET } from '../data/run'
 import type { TrainingRecord } from '../data/trainings'
 import { translateKey, type AppTFunction } from './index'
 import type {
+  AgentDraftOverride,
   AgentId,
   Collaboration,
+  DecisionTrace,
   EvidenceItem,
+  FollowUpStrategy,
   Proposal,
+  ReasoningTrace,
   RunEvent,
   RunState,
+  SearchResultItem,
   Trade,
   TrainingConversation,
   TrainingTask,
@@ -15,15 +22,15 @@ import type {
 } from '../types'
 
 const ASSET_KEYS: Record<string, TranslationKey> = {
-  '公司-017': 'common.assets.公司-017',
-  '公司-042': 'common.assets.公司-042',
-  '公司-008': 'common.assets.公司-008',
-  '公司-026': 'common.assets.公司-026',
-  '示例-电力A': 'common.assets.示例-电力A',
-  '示例-制造B': 'common.assets.示例-制造B',
-  '示例-红利ETF': 'common.assets.示例-红利ETF',
-  '示例-消费C': 'common.assets.示例-消费C',
-  标的: 'common.assets.标的',
+  '紫金矿业 (601899)': 'common.assets.zijin',
+  '招商银行 (600036)': 'common.assets.cmb',
+  '恒瑞医药 (600276)': 'common.assets.hengrui',
+  '伊利股份 (600887)': 'common.assets.yili',
+  '长江电力 (600900)': 'common.assets.yangtze',
+  '立讯精密 (002475)': 'common.assets.luxshare',
+  '红利ETF (510880)': 'common.assets.dividendEtf',
+  '海天味业 (603288)': 'common.assets.haitian',
+  标的: 'common.assets.defaultAsset',
 }
 
 export function formatAsset(asset: string, t: AppTFunction): string {
@@ -115,10 +122,12 @@ export interface LocalizedAgent {
   budgetTotal: number
 }
 
-export function formatAgent(id: AgentId, t: AppTFunction): LocalizedAgent {
+export function formatAgent(id: AgentId, t: AppTFunction, override?: AgentDraftOverride): LocalizedAgent {
   const base = AGENTS[id]
   const tagsRaw = translateKey(t, `agents.${id}.strategyTags` as TranslationKey)
   const strategyTags = tagsRaw ? tagsRaw.split('|').filter(Boolean) : []
+  const defaultModel = translateKey(t, `agents.${id}.model` as TranslationKey)
+  const defaultPersona = translateKey(t, `agents.${id}.persona` as TranslationKey)
 
   return {
     ...base,
@@ -128,40 +137,112 @@ export function formatAgent(id: AgentId, t: AppTFunction): LocalizedAgent {
     version: translateKey(t, `agents.${id}.version` as TranslationKey),
     qualification: translateKey(t, `agents.${id}.qualification` as TranslationKey),
     description: translateKey(t, `agents.${id}.description` as TranslationKey),
-    model: translateKey(t, `agents.${id}.model` as TranslationKey),
-    persona: translateKey(t, `agents.${id}.persona` as TranslationKey),
+    model: override?.model?.trim() || defaultModel,
+    persona: override?.prompt?.trim() || defaultPersona,
     riskProfile: translateKey(t, `agents.${id}.riskProfile` as TranslationKey),
     holdingPeriod: translateKey(t, `agents.${id}.holdingPeriod` as TranslationKey),
     lastSession: translateKey(t, `agents.${id}.lastSession` as TranslationKey),
+    maxPositionPct: override?.maxPositionPct ?? base.maxPositionPct,
     strategyTags,
   }
 }
 
-export function formatAgentCardJson(id: AgentId, t: AppTFunction): string {
-  const meta = formatAgent(id, t)
-  return JSON.stringify(
-    {
-      id: meta.id,
-      name: meta.name,
-      model: meta.model,
-      persona: meta.persona.length > 64 ? `${meta.persona.slice(0, 64)}…` : meta.persona,
-      strategy_tags: meta.strategyTags,
-      risk_profile: meta.riskProfile,
-      holding_period: meta.holdingPeriod,
-      allowed_tools: meta.tools,
-      initial_cash: meta.initialCash,
-      max_positions: meta.maxPositions,
-      max_position_pct: meta.maxPositionPct,
-    },
-    null,
-    2,
-  )
+export function formatAgentCardJson(id: AgentId, t: AppTFunction, override?: AgentDraftOverride): string {
+  const meta = formatAgent(id, t, override)
+  const payload: Record<string, unknown> = {
+    id: meta.id,
+    name: meta.name,
+    model: meta.model,
+  }
+
+  if (meta.builtin) {
+    const resolved = resolveNativeModelDraft(override)
+    payload.llm_endpoint = {
+      provider: resolved.provider,
+      base_url: resolved.baseUrl || 'not_configured',
+      api_key: resolved.apiKey ? maskApiKey(resolved.apiKey) : 'not_configured (browser-only)',
+      storage: 'browser_memory_only',
+      connection_status: resolved.connectionVerified
+        ? `verified (${resolved.connectionLatencyMs ?? 286}ms, demo)`
+        : 'unverified',
+    }
+  }
+
+  payload.persona = meta.persona.length > 64 ? `${meta.persona.slice(0, 64)}…` : meta.persona
+  payload.strategy_tags = meta.strategyTags
+  payload.risk_profile = meta.riskProfile
+  payload.holding_period = meta.holdingPeriod
+  payload.allowed_tools = meta.tools
+  payload.initial_cash = meta.initialCash
+  payload.max_positions = meta.maxPositions
+  payload.max_position_pct = meta.maxPositionPct
+  if (override?.stopLoss !== undefined) {
+    payload.stop_loss_pct = override.stopLoss
+  }
+
+  return JSON.stringify(payload, null, 2)
 }
 
 export function formatEvidence(ev: EvidenceItem, t: AppTFunction): { title: string; summary: string } {
   return {
     title: ev.titleKey ? translateKey(t, ev.titleKey) : ev.title,
     summary: ev.summaryKey ? translateKey(t, ev.summaryKey) : ev.summary,
+  }
+}
+
+export function formatSearchResult(
+  item: SearchResultItem,
+  t: AppTFunction,
+): { source: string; title: string; snippet: string; publishedAt: string } {
+  const publishedAt = item.publishedAt.startsWith('今日 ')
+    ? `${t('live.clockToday').split(' ')[0]} ${item.publishedAt.slice(3)}`
+    : item.publishedAt
+  return {
+    source: item.sourceKey ? translateKey(t, item.sourceKey) : item.source,
+    title: item.titleKey ? translateKey(t, item.titleKey) : item.title,
+    snippet: item.snippetKey ? translateKey(t, item.snippetKey) : item.snippet,
+    publishedAt,
+  }
+}
+
+export function formatReasoning(
+  reasoning: ReasoningTrace,
+  t: AppTFunction,
+): {
+  factors: Array<{ label: string; signal: 'bull' | 'bear' | 'neutral'; detail: string }>
+  conclusion: string
+} {
+  return {
+    factors: reasoning.factors.map((f) => ({
+      label: f.labelKey ? translateKey(t, f.labelKey) : f.label,
+      signal: f.signal,
+      detail: f.detailKey ? translateKey(t, f.detailKey) : f.detail,
+    })),
+    conclusion: reasoning.conclusionKey ? translateKey(t, reasoning.conclusionKey) : reasoning.conclusion,
+  }
+}
+
+export function formatDecision(
+  decision: DecisionTrace,
+  t: AppTFunction,
+): { asset: string; rationale: string } {
+  return {
+    asset: formatAsset(decision.asset, t),
+    rationale: decision.rationaleKey ? translateKey(t, decision.rationaleKey) : decision.rationale,
+  }
+}
+
+export function formatStrategy(
+  strategy: FollowUpStrategy,
+  t: AppTFunction,
+): { takeProfit: string; stopLoss: string; watchSignals: string[]; nextDayPlan: string } {
+  return {
+    takeProfit: strategy.takeProfitKey ? translateKey(t, strategy.takeProfitKey) : strategy.takeProfit,
+    stopLoss: strategy.stopLossKey ? translateKey(t, strategy.stopLossKey) : strategy.stopLoss,
+    watchSignals: strategy.watchSignalKeys
+      ? strategy.watchSignalKeys.map((k) => translateKey(t, k))
+      : strategy.watchSignals,
+    nextDayPlan: strategy.nextDayPlanKey ? translateKey(t, strategy.nextDayPlanKey) : strategy.nextDayPlan,
   }
 }
 
@@ -231,7 +312,7 @@ export interface LocalizedProposalView {
 
 export function formatProposal(proposal: Proposal, t: AppTFunction): LocalizedProposalView {
   return {
-    asset: formatAsset(proposal.asset ?? '公司-017', t),
+    asset: formatAsset(proposal.asset ?? PRIMARY_SIM_ASSET, t),
     side: formatSide(proposal.side ?? '卖出', t),
     reason: proposal.reasonKey ? translateKey(t, proposal.reasonKey) : proposal.reason,
     invalidation: proposal.invalidationKey ? translateKey(t, proposal.invalidationKey) : proposal.invalidation,

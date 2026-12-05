@@ -9,7 +9,7 @@ export const PROTOCOL_SAMPLES: Record<ProtocolKey, { label: string; type: string
       session_id: 'sess_demo_001',
       run_id: 'run_demo_001',
       mode: 'guidance',
-      content: '请解释减仓依据',
+      content: '请解释紫金矿业减仓依据',
     },
   },
   event: {
@@ -32,7 +32,7 @@ export const PROTOCOL_SAMPLES: Record<ProtocolKey, { label: string; type: string
       run_id: 'run_demo_001',
       action: 'order',
       side: 'sell',
-      asset: '公司-017',
+      asset: '紫金矿业 (601899)',
       quantity: 100,
       limit: 20.3,
       status: 'proposed',

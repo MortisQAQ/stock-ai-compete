@@ -15,7 +15,7 @@ npm run preview    # 预览构建产物
 npm run typecheck  # 只做类型检查
 npm test           # 单元测试（watch）
 npm run test:run   # 单元测试（一次性，CI 用）
-npm run check:type # 排版硬约束：全站最小字号 ≥13px、禁止写死 px 字号（需先 npm run dev）
+npm run check:type # 排版硬约束：全站最小字号 ≥14px、禁止写死 px 字号（需先 npm run dev）
 npm run audit:ui   # 组件层回归：对比度 / 点按尺寸 / 溢出 / 焦点契约
 ```
 
@@ -55,11 +55,12 @@ src/
     run/                   StatBand / AccountLedger / HoldingsList / DetailTabs /
                            RunStatusCard
     studio/                MandateTicket / TrainingLedger
-    training/              ConversationPane / WorkbenchPane / TaskSwitcher /
-                           MobileTaskView / AssistantSheet
-    dialogs/               7 个弹窗：快照 / 回放 / 详情 / 改单 / 中止 / 自主运行 / Agent 配置
-  routes/                  6 个页面（每个页面一个独立 chunk）
-  styles/                  tokens · base · chrome · ui · studio · training · review · misc
+    training/              ConversationPane / DecisionTraceDetails / TimelineScrubber /
+                           WorkbenchPane / BenchLayout / MobileTaskView / AssistantSheet
+    tour/                  GuidedTour（全站 7 步互动新手教程，支持 ?tour=1 与 ?demo=reset）
+    dialogs/               10 个弹窗：快照 / 回放 / 详情 / 改单 / 持仓编辑 / 接入 Agent / 中止 / 自主运行 / 切 Agent / Agent 配置
+  routes/                  7 个页面（含实战工作台 /live，每个页面一个独立 chunk）
+  styles/                  tokens · base · geometry · chrome · ui · studio · training · review · misc · docs · tour
                            index.css 负责 CSS 分层与 shadcn 语义变量映射
 ```
 
@@ -112,18 +113,16 @@ src/
 
 ### 排版硬约束
 
-**任何可见文字的计算字号不得低于 13px；正文 ≥17px；说明 ≥15px。**
-TSX 里禁止写死字号 px（`text-[12px]`），只用 `text-micro / note / data / body / row / h2 / kpi / h1 / display`
-九个工具类（映射见 [design-typography.md](./docs/design-typography.md) 第 2 节）。
-`npm run check:type` 会静态扫描写死 px 字号 + 逐路由逐文本节点断言下限，出现 1 处违例即失败。
+**任何可见文字的计算字号不得低于 14px；正文 ≥16.5px（1440 桌面 18px）；数据 ≥16px；说明 ≥15px。**
+TSX 里禁止写死字号 px（`text-[12px]`）或使用 Tailwind 原生字号类，只用 `text-micro / note / data / body / row / h2 / kpi / h1 / display`
+九个工具类（完整标尺、容器查询与图表规范见 [design-typography.md](./docs/design-typography.md)）。
+`npm run check:type` 会静态扫描写死 px 字号 + 逐路由（7 路由 × 5 视口）断言下限，出现 1 处违例即失败。
 
-控件尺寸同理走令牌：新增控件高度请加到 `--control-h-*`，不要在 TSX 里写 `h-[36px]`。
+控件尺寸同理走令牌：高度统一使用 `--control-h-xs / sm / md / lg`（`28 / 34 / 40 / 46px`），不要在 TSX 里写 `h-[36px]`。
 
 ## 测试
 
-- **单元测试**（`vitest`，18 个用例）：`lib/format`（金额/百分比/取整）、
-  `lib/chart`（值域、坐标映射、回撤序列）、`store/derive`（合计、状态文案、审批权限）。
-  只测纯函数——它们算错会直接变成页面上的错误数字。
+- **单元测试**（`vitest`，50+ 个用例）：覆盖 `lib/format`、`lib/chart`、`lib/storage`、`store/derive`、`store/runReducer`、`store/stores`、`data/timeline`、`i18n` 与 `WidgetErrorBoundary`。
 - **不做组件快照测试**：视觉与交互由 `check-type-floor.mjs` 与 `audit-ui.mjs` 在真实浏览器里
   检查对比度、点按尺寸、字号下限与横向溢出，比 DOM 快照更接近用户看到的结果。
 
@@ -145,12 +144,7 @@ Tailwind 只取 `theme` + `utilities` 两层（跳过 preflight），旧纸张�
 
 ## 已知取舍（留到接后端时处理）
 
-1. **撮合数据写死在 reducer 里**：成交价、费用与标的代码在 `RunProvider` 的 `fill` 分支中，
+1. **撮合数据写死在 reducer 里**：成交价、费用与标的代码在 `runTrainingReducer` 的 `fill` 分支中，
    接真实环境时应改成 action 携带成交结果（见审查报告 P0-3）。
-2. **运行元数据分散在组件里**：`run_demo_001`、资料时点、工具预算等在 Tape / SnapshotDialog /
-   WorkbenchPane / RunStatusCard 各写一份，等确定数据来源后统一收口。
-3. **委托单与训练场尚未打通**：`MandateTicket` 只做本地状态，训练场读的是运行状态派生的任务，
-   两者在三套数据源上；与 1、2 一起在后端阶段统一。
-
-目录迁移到 `features/` 与全局 CSS 类加命名空间同样留到功能稳定后做——两者都会大面积改动文件路径，
-放在同一个提交里会淹没功能改动。
+2. **模拟运行数据由前端确定性生成**：20 日时间轴快照（`data/timeline.ts`）与对照曲线（`data/market.ts`）在原型期采用确定性前端演示数据，接入真实回测后端后替换为接口返回。
+3. **目录迁移留到接后端阶段**：目录迁移到 `features/` 与全局 CSS 类加命名空间留到功能稳定后做——两者都会大面积改动文件路径，放在同一个提交里会淹没功能改动。

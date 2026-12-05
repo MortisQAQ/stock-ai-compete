@@ -5,6 +5,26 @@ export type I18nParams = Record<string, string | number | undefined>
 
 export type AgentId = 'codex' | 'native' | 'kimi' | 'custom'
 
+export type ModelProviderId =
+  | 'deepseek'
+  | 'openai'
+  | 'moonshot'
+  | 'dashscope'
+  | 'anthropic'
+  | 'custom'
+
+export interface AgentDraftOverride {
+  provider?: ModelProviderId
+  model?: string
+  baseUrl?: string
+  apiKey?: string
+  connectionVerified?: boolean
+  connectionLatencyMs?: number
+  stopLoss?: number
+  maxPositionPct?: number
+  prompt?: string
+}
+
 export type WorkspaceKind = 'training' | 'live'
 
 export interface AgentMeta {
@@ -54,6 +74,64 @@ export interface EvidenceItem {
   summaryKey?: TranslationKey
 }
 
+export interface ToolCallTrace {
+  name: string
+  args: string
+  durationMs: number
+  status: 'ok' | 'filtered'
+  hits?: number
+}
+
+export interface SearchResultItem {
+  id: string
+  source: string
+  sourceKey?: TranslationKey
+  title: string
+  titleKey?: TranslationKey
+  publishedAt: string
+  tag: 'positive' | 'negative' | 'neutral'
+  snippet: string
+  snippetKey?: TranslationKey
+  pitPass: boolean
+}
+
+export interface ReasoningFactor {
+  label: string
+  labelKey?: TranslationKey
+  signal: 'bull' | 'bear' | 'neutral'
+  detail: string
+  detailKey?: TranslationKey
+}
+
+export interface ReasoningTrace {
+  factors: ReasoningFactor[]
+  conclusion: string
+  conclusionKey?: TranslationKey
+}
+
+export interface DecisionTrace {
+  action: 'add' | 'reduce' | 'open' | 'close' | 'hold'
+  asset: string
+  deltaShares: number
+  fromShares: number
+  toShares: number
+  limitPrice: number
+  targetWeightPct: number
+  rationale: string
+  rationaleKey?: TranslationKey
+}
+
+export interface FollowUpStrategy {
+  takeProfit: string
+  takeProfitKey?: TranslationKey
+  stopLoss: string
+  stopLossKey?: TranslationKey
+  watchSignals: string[]
+  watchSignalKeys?: TranslationKey[]
+  nextDayPlan: string
+  nextDayPlanKey?: TranslationKey
+}
+
 export interface RunEvent {
   id: number
   kind: EventKind
@@ -66,6 +144,11 @@ export interface RunEvent {
   /** 事件产生时的模拟时钟，用于台账时间列 */
   at: string
   atKey?: TranslationKey
+  /** 归属交易日序号与日期（用于单日时间轴回溯过滤） */
+  dayIndex?: number
+  dayDate?: string
+  /** 决策轨迹阶段标识 */
+  stage?: 'tool' | 'reasoning' | 'decision' | 'strategy' | 'human'
   /** 可选阶段分隔条文案（渲染在该事件之前） */
   divider?: string
   dividerKey?: TranslationKey
@@ -75,6 +158,16 @@ export interface RunEvent {
   speakerAgentId?: AgentId
   /** 可选 PIT 证据卡片列表（用于工具调用条展开） */
   evidenceItems?: EvidenceItem[]
+  /** 可选工具调用明细 */
+  toolCalls?: ToolCallTrace[]
+  /** 可选搜索与检索结果摘要 */
+  searchResults?: SearchResultItem[]
+  /** 可选多因子判断依据 */
+  reasoning?: ReasoningTrace
+  /** 可选最终加减仓决定 */
+  decision?: DecisionTrace
+  /** 可选后续投资策略 */
+  followUpStrategy?: FollowUpStrategy
   /** 可选时点闸门拦截提示 */
   interceptedNote?: string
   interceptedKey?: TranslationKey
@@ -128,6 +221,8 @@ export interface Trade {
   fee: number
   time: string
   timeKey?: TranslationKey
+  /** 交易归属日 YYYY-MM-DD，用于从复盘跳转回训练场时间轴当日 */
+  tradeDate?: string
   /** null = 仅建仓，未实现 */
   pnl: number | null
   reason: string
@@ -135,6 +230,47 @@ export interface Trade {
   evidence: string
   status: string
   statusKey?: TranslationKey
+}
+
+export type TimelineDayKind = 'trade' | 'alert' | 'watch' | 'future'
+
+export interface DaySnapshot {
+  index: number
+  date: string
+  weekday: string
+  weekdayKey: TranslationKey
+  kind: TimelineDayKind
+  summary: string
+  summaryKey: TranslationKey
+  summaryParams?: I18nParams
+  equity: number
+  cash: number
+  market: number
+  dayPnl: number
+  cumPnl: number
+  realized: number
+  fees: number
+  holdings: Holding[]
+  trades: Trade[]
+  decisions: number
+  settled: boolean
+  isCurrentLiveDay: boolean
+  /** 若该日有核心代表提案，用于回溯态展示只读提案卡 */
+  proposalSummary?: {
+    side: '买入' | '卖出'
+    asset: string
+    quantity: number
+    price: number
+    statusLabel: string
+    statusLabelKey: TranslationKey
+    reason: string
+    reasonKey: TranslationKey
+    evidence: string
+    costBasis: number
+    priceSeries: ReadonlyArray<{ date: string; close: number }>
+    revealedOpen?: { date: string; open: number; close: number }
+  }
+  events: RunEvent[]
 }
 
 export type RunStatus = 'active' | 'paused' | 'aborted' | 'disconnected'

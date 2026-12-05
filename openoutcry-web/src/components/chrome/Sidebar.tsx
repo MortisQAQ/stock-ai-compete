@@ -5,6 +5,7 @@ import {
   Activity,
   BookOpen,
   ChartLine,
+  Compass,
   Globe,
   Menu,
   MessagesSquare,
@@ -21,6 +22,7 @@ import { formatTask } from '../../i18n/helpers'
 import { cn } from '../../lib/utils'
 import { PRIMARY_NAV, REFERENCE_NAV, titleOf } from '../../nav'
 import { useLocale } from '../../store/LocaleProvider'
+import { useTourStore } from '../../store/TourProvider'
 import { useTraining } from '../../store/TrainingProvider'
 import type { TrainingTask } from '../../types'
 
@@ -83,19 +85,21 @@ function TaskListGroup({ title, tasks, activeTaskId, onRoute, onOpenTask }: Task
 
 /**
  * 左侧栏内容（桌面常驻 + 移动端抽屉共用）：
- *   上 = 品牌（直达 01 Agent 库）
- *   中上 = 五步主流程（01 → 05 严格单向因果顺序）
- *   中下 = 训练任务（在上）+ 实战账户（在下）
- *   底 = 参考区（协议与 Skill / 产品说明）+ ZH/EN、主题与涨跌色紧凑一行开关
+ *   上 = 品牌 + 新手导览入口
+ *   中上 = 五步主流程
+ *   中下 = 训练任务 + 实战账户
+ *   底 = 参考区 + 工具开关
  */
 function RailBody({ onNavigate }: { onNavigate?: () => void }) {
   const { tasks, current, selectTask, liveTasks, liveCurrent, selectLiveTask } = useTraining()
   const { theme, marketColors, toggleLang, toggleTheme, toggleMarketColors } = useLocale()
+  const { active: tourActive, seen: tourSeen, start: startTour } = useTourStore()
   const { t } = useTranslation()
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const onTraining = pathname === '/training'
   const onLive = pathname === '/live'
+  const showPulse = !tourSeen && !tourActive
 
   const openGroupTask = (route: '/training' | '/live', select: (id: string) => void, onRoute: boolean, id: string) => {
     select(id)
@@ -115,6 +119,24 @@ function RailBody({ onNavigate }: { onNavigate?: () => void }) {
           <b>openOutcry</b>
           <s aria-hidden />
         </Link>
+
+        <button
+          type="button"
+          className="tour-trigger-btn"
+          onClick={() => {
+            onNavigate?.()
+            startTour(0)
+          }}
+        >
+          <span className="inline-flex items-center gap-2 truncate">
+            <Compass size={15} aria-hidden className="shrink-0 text-[var(--lime)]" />
+            <span className="truncate">{t('sidebar.tourBtn')}</span>
+          </span>
+          <span
+            aria-hidden
+            className={cn('tour-dot', showPulse && 'tour-dot--pulse')}
+          />
+        </button>
       </div>
 
       <nav className="rail-nav" aria-label={t('sidebar.workflowAria')}>
@@ -199,8 +221,10 @@ function RailBody({ onNavigate }: { onNavigate?: () => void }) {
 export function Sidebar() {
   const { pathname } = useLocation()
   const { lang } = useLocale()
+  const { active: tourActive, seen: tourSeen, start: startTour } = useTourStore()
   const { t } = useTranslation()
   const [drawerOpen, setDrawerOpen] = useState(false)
+  const showPulse = !tourSeen && !tourActive
 
   return (
     <>
@@ -219,13 +243,22 @@ export function Sidebar() {
           <Menu size={18} aria-hidden />
         </button>
         <span className="rail-mobile-title">{titleOf(pathname, lang)}</span>
+        <button
+          type="button"
+          className="tour-mobile-btn"
+          onClick={() => startTour(0)}
+        >
+          <Compass size={14} aria-hidden className="text-[var(--lime)]" />
+          <span>{t('sidebar.tourBtnShort')}</span>
+          <span aria-hidden className={cn('tour-dot', showPulse && 'tour-dot--pulse')} />
+        </button>
       </div>
 
       <DialogPrimitive.Root open={drawerOpen} onOpenChange={setDrawerOpen}>
         <DialogPrimitive.Portal>
-          <DialogPrimitive.Overlay className="rail-drawer-overlay" />
+          <DialogPrimitive.Overlay className="drawer-scrim" />
           <DialogPrimitive.Content
-            className="rail-drawer-panel"
+            className="rail-drawer"
             aria-label={t('sidebar.navDrawerAria')}
           >
             <DialogPrimitive.Title className="sr-only">
@@ -234,10 +267,10 @@ export function Sidebar() {
             <DialogPrimitive.Description className="sr-only">
               {t('sidebar.navDrawerDesc')}
             </DialogPrimitive.Description>
-            <div className="rail-drawer-close">
+            <div className="rail-drawer-hd justify-end">
               <button
                 type="button"
-                className="rail-mobile-btn"
+                className="rail-drawer-x"
                 onClick={() => setDrawerOpen(false)}
                 aria-label={t('sidebar.closeNavAria')}
               >

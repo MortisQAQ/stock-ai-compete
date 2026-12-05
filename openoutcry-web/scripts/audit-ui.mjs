@@ -15,7 +15,7 @@ import path from 'node:path'
 import { chromium } from 'playwright-core'
 
 const BASE = process.env.AUDIT_BASE || 'http://localhost:5183/#/'
-const ROUTES = ['studio', 'training', 'review', 'connect', 'protocol', 'guide']
+const ROUTES = ['studio', 'training', 'live', 'review', 'connect', 'protocol', 'guide']
 const WANT_SHOTS = process.argv.includes('--shots')
 const SHOT_DIR = path.join(process.cwd(), 'docs', 'shots')
 
@@ -23,10 +23,11 @@ const SHOT_DIR = path.join(process.cwd(), 'docs', 'shots')
 function resolveChromium() {
   if (process.env.AUDIT_CHROME) return process.env.AUDIT_CHROME
   const roots = [
+    process.env.LOCALAPPDATA ? path.join(process.env.LOCALAPPDATA, 'ms-playwright') : null,
     path.join(os.homedir(), 'AppData', 'Local', 'ms-playwright'),
     path.join(os.homedir(), 'Library', 'Caches', 'ms-playwright'),
     path.join(os.homedir(), '.cache', 'ms-playwright'),
-  ]
+  ].filter(Boolean)
   for (const root of roots) {
     if (!fs.existsSync(root)) continue
     const dirs = fs
@@ -354,10 +355,10 @@ if (WANT_SHOTS) {
   fs.mkdirSync(SHOT_DIR, { recursive: true })
   for (const [w, h] of [[1440, 940], [390, 844]]) {
     const shot = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 2 })
-    for (const route of ['studio', 'training', 'connect', 'protocol']) {
+    for (const route of ['studio', 'training', 'live', 'connect', 'protocol']) {
       await shot.goto(BASE + route, { waitUntil: 'networkidle' })
       await shot.waitForTimeout(450)
-      await shot.screenshot({ path: path.join(SHOT_DIR, 'ui-' + route + '-' + w + '.png'), fullPage: route !== 'training' })
+      await shot.screenshot({ path: path.join(SHOT_DIR, 'ui-' + route + '-' + w + '.png'), fullPage: route !== 'training' && route !== 'live' })
     }
     await shot.close()
   }

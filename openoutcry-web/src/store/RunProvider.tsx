@@ -95,6 +95,11 @@ export const useRunStore = create<RunStoreState>((set) => {
       )
     },
 
+    observeOpen: (scope = 'training') => {
+      dispatchScope(scope, { type: 'observeOpen' })
+      useToastStore.getState().notifyKey('toasts.observedOpen', 'info')
+    },
+
     match: (scope = 'training') => {
       dispatchScope(scope, { type: 'fill' })
       useToastStore.getState().notifyKey('toasts.orderFilled', 'success')
@@ -155,6 +160,13 @@ export const useRunStore = create<RunStoreState>((set) => {
       dispatchScope(scope, { type: 'goalMode' })
       useToastStore.getState().notifyKey('toasts.enteredGoalMode', 'success')
     },
+
+    resetDemo: () => {
+      set({
+        training: createInitialRun('native'),
+        live: createInitialLiveRun('native'),
+      })
+    },
   }
 })
 
@@ -166,6 +178,7 @@ function bindScopeActions(scope: WorkspaceKind): RunActions {
     approve: (quantity, actor) => useRunStore.getState().approve(quantity, actor, scope),
     undoApprove: () => useRunStore.getState().undoApprove(scope),
     reject: () => useRunStore.getState().reject(scope),
+    observeOpen: () => useRunStore.getState().observeOpen(scope),
     match: () => useRunStore.getState().match(scope),
     advanceClose: () => useRunStore.getState().advanceClose(scope),
     completeGoalRun: () => useRunStore.getState().completeGoalRun(scope),

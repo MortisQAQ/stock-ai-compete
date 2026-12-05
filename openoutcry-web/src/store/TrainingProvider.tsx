@@ -2,10 +2,22 @@ import { useMemo } from 'react'
 import { create } from 'zustand'
 import { useShallow } from 'zustand/react/shallow'
 
+import { NAV_SERIES, RUN_B_NAV_SERIES, synthesizeVariantNav } from '../data/market'
 import { TRAINING_SEED, type TrainingRecord } from '../data/trainings'
 import { useRunStore, useWorkspaceKind } from './RunProvider'
+import { useToastStore } from './ToastProvider'
 import { LIVE_TASK_ID, LIVE_WORKSPACE_ID, liveTasksOf, trainingTasksOf } from './trainingTasks'
-import type { AgentId, I18nParams, MandatePayload, TrainingConversation, TrainingTask, TranslationKey } from '../types'
+import type {
+  AgentDraftOverride,
+  AgentId,
+  I18nParams,
+  MandatePayload,
+  TrainingConversation,
+  TrainingTask,
+  TranslationKey,
+} from '../types'
+
+export type { AgentDraftOverride } from '../types'
 
 export interface CompareRunItem {
   id: string
@@ -22,9 +34,11 @@ export interface CompareRunItem {
   trades: number
   fees: number
   isCurrent?: boolean
+  navSeries: number[]
+  colorVar?: string
 }
 
-const INITIAL_COMPARE_RUNS: CompareRunItem[] = [
+export const INITIAL_COMPARE_RUNS: CompareRunItem[] = [
   {
     id: 'run-a',
     no: '№ 0042',
@@ -38,6 +52,8 @@ const INITIAL_COMPARE_RUNS: CompareRunItem[] = [
     trades: 5,
     fees: 207,
     isCurrent: true,
+    navSeries: NAV_SERIES,
+    colorVar: '--chart-agent',
   },
   {
     id: 'run-b',
@@ -51,24 +67,48 @@ const INITIAL_COMPARE_RUNS: CompareRunItem[] = [
     maxDrawdownPct: -0.74,
     trades: 7,
     fees: 268,
+    navSeries: RUN_B_NAV_SERIES,
+    colorVar: '--warn',
   },
 ]
+
+const VARIANT_COLORS = ['--accent', '--lime-dim', '--up'] as const
+
+export type DayFlowStage = 'idle' | 'researching' | 'awaiting_open' | 'settling_close'
 
 export interface TrainingStoreState {
   records: TrainingRecord[]
   draftAgent: AgentId
+  draftOverrides: Partial<Record<AgentId, AgentDraftOverride>>
   compareRuns: CompareRunItem[]
   taskId: string
   convId: string
   liveTaskId: string
   liveConvId: string
+  replayDate: string | null
+  isPlaying: boolean
+  /** 盘前流式研究演示进度（null 表示全部展示，1..N 表示逐条流式展开） */
+  demoRevealCount: number | null
+  dayFlowStage: DayFlowStage
+  hasPlayedIntroFlow: boolean
+  timelineExpanded: boolean
   setDraftAgent: (id: AgentId) => void
+  saveAgentDraft: (id: AgentId, patch: Partial<AgentDraftOverride>) => void
   issueMandate: (mandate: Omit<MandatePayload, 'no'>) => MandatePayload
-  addCompareVariant: (variant: Omit<CompareRunItem, 'id' | 'no'>) => void
+  addCompareVariant: (variant: Omit<CompareRunItem, 'id' | 'no' | 'navSeries'>) => void
   selectTask: (taskId: string) => void
   selectConversation: (taskId: string, convId: string) => void
   selectLiveTask: (taskId: string) => void
   selectLiveConversation: (taskId: string, convId: string) => void
+  setReplayDate: (date: string | null) => void
+  setIsPlaying: (playing: boolean) => void
+  startPreMarketFlow: () => void
+  advancePreMarketReveal: (totalEvents: number) => void
+  skipPreMarketFlow: () => void
+  setDayFlowStage: (stage: DayFlowStage) => void
+  setTimelineExpanded: (expanded: boolean) => void
+  toggleTimelineExpanded: () => void
+  resetTrainingDemo: () => void
 }
 
 export interface TrainingCtxValue {
@@ -78,12 +118,31 @@ export interface TrainingCtxValue {
   nextMandateNo: string
   /** Step 1 选中的预选 Agent，带入 Step 2 委托单 */
   draftAgent: AgentId
+  draftOverrides: Partial<Record<AgentId, AgentDraftOverride>>
   setDraftAgent: (id: AgentId) => void
+  saveAgentDraft: (id: AgentId, patch: Partial<AgentDraftOverride>) => void
   /** 开具新委托单：写入台账并同步到历史训练场状态机 */
   issueMandate: (mandate: Omit<MandatePayload, 'no'>) => MandatePayload
   /** 同口径对照运行列表（Step 4 复盘页展示 & 单变量重跑追加） */
   compareRuns: CompareRunItem[]
-  addCompareVariant: (variant: Omit<CompareRunItem, 'id' | 'no'>) => void
+  addCompareVariant: (variant: Omit<CompareRunItem, 'id' | 'no' | 'navSeries'>) => void
+
+  /** 历史训练场单日时间轴回溯与当日流式演示状态 */
+  replayDate: string | null
+  isPlaying: boolean
+  demoRevealCount: number | null
+  dayFlowStage: DayFlowStage
+  hasPlayedIntroFlow: boolean
+  timelineExpanded: boolean
+  setReplayDate: (date: string | null) => void
+  setIsPlaying: (playing: boolean) => void
+  startPreMarketFlow: () => void
+  advancePreMarketReveal: (totalEvents: number) => void
+  skipPreMarketFlow: () => void
+  setDayFlowStage: (stage: DayFlowStage) => void
+  setTimelineExpanded: (expanded: boolean) => void
+  toggleTimelineExpanded: () => void
+  resetTrainingDemo: () => void
 
   /** 历史训练场：全部任务（当前运行 + 冻结档案） */
   tasks: TrainingTask[]
@@ -108,14 +167,33 @@ function nextMandateNoOf(records: TrainingRecord[]): string {
 export const useTrainingStore = create<TrainingStoreState>((set, get) => ({
   records: TRAINING_SEED,
   draftAgent: 'native',
+  draftOverrides: {},
   compareRuns: INITIAL_COMPARE_RUNS,
   taskId: LIVE_TASK_ID,
   convId: '',
   liveTaskId: LIVE_WORKSPACE_ID,
   liveConvId: '',
+  replayDate: null,
+  isPlaying: false,
+  demoRevealCount: null,
+  dayFlowStage: 'idle',
+  hasPlayedIntroFlow: false,
+  timelineExpanded: false,
 
   setDraftAgent: (id: AgentId) => {
     set({ draftAgent: id })
+  },
+
+  saveAgentDraft: (id: AgentId, patch: Partial<AgentDraftOverride>) => {
+    set((prev) => ({
+      draftOverrides: {
+        ...prev.draftOverrides,
+        [id]: {
+          ...prev.draftOverrides[id],
+          ...patch,
+        },
+      },
+    }))
   },
 
   issueMandate: (draft: Omit<MandatePayload, 'no'>): MandatePayload => {
@@ -147,14 +225,22 @@ export const useTrainingStore = create<TrainingStoreState>((set, get) => ({
         ),
       ],
       taskId: LIVE_TASK_ID,
+      replayDate: null,
+      isPlaying: false,
+      demoRevealCount: 1,
+      dayFlowStage: 'researching',
+      hasPlayedIntroFlow: true,
+      timelineExpanded: false,
     }))
     useRunStore.getState().applyMandate(mandate, 'training')
     return mandate
   },
 
-  addCompareVariant: (variant: Omit<CompareRunItem, 'id' | 'no'>) => {
+  addCompareVariant: (variant: Omit<CompareRunItem, 'id' | 'no' | 'navSeries'>) => {
     set((prev) => {
       const seq = 42 + prev.compareRuns.length
+      const extraIndex = Math.max(0, prev.compareRuns.length - 2)
+      const colorVar = VARIANT_COLORS[extraIndex % VARIANT_COLORS.length]
       return {
         compareRuns: [
           ...prev.compareRuns,
@@ -162,6 +248,8 @@ export const useTrainingStore = create<TrainingStoreState>((set, get) => ({
             ...variant,
             id: 'run-' + (prev.compareRuns.length + 1),
             no: `№ ${String(seq).padStart(4, '0')}`,
+            navSeries: synthesizeVariantNav(variant.returnPct, variant.maxDrawdownPct),
+            colorVar,
           },
         ],
       }
@@ -174,6 +262,10 @@ export const useTrainingStore = create<TrainingStoreState>((set, get) => ({
     set({
       taskId: id,
       convId: next?.conversations[0]?.id ?? '',
+      replayDate: null,
+      isPlaying: false,
+      demoRevealCount: null,
+      dayFlowStage: 'idle',
     })
   },
 
@@ -193,6 +285,87 @@ export const useTrainingStore = create<TrainingStoreState>((set, get) => ({
   selectLiveConversation: (id: string, next: string) => {
     set({ liveTaskId: id, liveConvId: next })
   },
+
+  setReplayDate: (date: string | null) => {
+    set((prev) => ({
+      replayDate: date,
+      timelineExpanded: date !== null ? true : prev.timelineExpanded,
+      demoRevealCount: date !== null ? null : prev.demoRevealCount,
+      dayFlowStage: date !== null ? 'idle' : prev.dayFlowStage,
+    }))
+  },
+
+  setIsPlaying: (playing: boolean) => {
+    set((prev) => ({
+      isPlaying: playing,
+      timelineExpanded: playing ? true : prev.timelineExpanded,
+      demoRevealCount: playing ? null : prev.demoRevealCount,
+      dayFlowStage: playing ? 'idle' : prev.dayFlowStage,
+    }))
+  },
+
+  startPreMarketFlow: () => {
+    set({
+      taskId: LIVE_TASK_ID,
+      replayDate: null,
+      isPlaying: false,
+      demoRevealCount: 1,
+      dayFlowStage: 'researching',
+      hasPlayedIntroFlow: true,
+    })
+  },
+
+  advancePreMarketReveal: (totalEvents: number) => {
+    set((prev) => {
+      if (prev.dayFlowStage !== 'researching' || prev.demoRevealCount === null) return prev
+      const next = prev.demoRevealCount + 1
+      if (next >= totalEvents) {
+        return { demoRevealCount: null, dayFlowStage: 'idle' }
+      }
+      return { demoRevealCount: next }
+    })
+  },
+
+  skipPreMarketFlow: () => {
+    set({
+      demoRevealCount: null,
+      dayFlowStage: 'idle',
+      hasPlayedIntroFlow: true,
+    })
+  },
+
+  setDayFlowStage: (stage: DayFlowStage) => {
+    set({ dayFlowStage: stage })
+  },
+
+  setTimelineExpanded: (expanded: boolean) => {
+    set({ timelineExpanded: expanded })
+  },
+
+  toggleTimelineExpanded: () => {
+    set((prev) => ({ timelineExpanded: !prev.timelineExpanded }))
+  },
+
+  resetTrainingDemo: () => {
+    set({
+      records: TRAINING_SEED,
+      draftAgent: 'native',
+      draftOverrides: {},
+      compareRuns: INITIAL_COMPARE_RUNS,
+      taskId: LIVE_TASK_ID,
+      convId: '',
+      liveTaskId: LIVE_WORKSPACE_ID,
+      liveConvId: '',
+      replayDate: null,
+      isPlaying: false,
+      demoRevealCount: null,
+      dayFlowStage: 'idle',
+      hasPlayedIntroFlow: false,
+      timelineExpanded: false,
+    })
+    useRunStore.getState().resetDemo()
+    useToastStore.getState().notifyKey('toasts.demoReset', 'success')
+  },
 }))
 
 export function useTraining(): TrainingCtxValue {
@@ -201,34 +374,68 @@ export function useTraining(): TrainingCtxValue {
   const {
     records,
     draftAgent,
+    draftOverrides,
     compareRuns,
     taskId,
     convId,
     liveTaskId,
     liveConvId,
+    replayDate,
+    isPlaying,
+    demoRevealCount,
+    dayFlowStage,
+    hasPlayedIntroFlow,
+    timelineExpanded,
     setDraftAgent,
+    saveAgentDraft,
     issueMandate,
     addCompareVariant,
     selectTask,
     selectConversation,
     selectLiveTask,
     selectLiveConversation,
+    setReplayDate,
+    setIsPlaying,
+    startPreMarketFlow,
+    advancePreMarketReveal,
+    skipPreMarketFlow,
+    setDayFlowStage,
+    setTimelineExpanded,
+    toggleTimelineExpanded,
+    resetTrainingDemo,
   } = useTrainingStore(
     useShallow((s) => ({
       records: s.records,
       draftAgent: s.draftAgent,
+      draftOverrides: s.draftOverrides,
       compareRuns: s.compareRuns,
       taskId: s.taskId,
       convId: s.convId,
       liveTaskId: s.liveTaskId,
       liveConvId: s.liveConvId,
+      replayDate: s.replayDate,
+      isPlaying: s.isPlaying,
+      demoRevealCount: s.demoRevealCount,
+      dayFlowStage: s.dayFlowStage,
+      hasPlayedIntroFlow: s.hasPlayedIntroFlow,
+      timelineExpanded: s.timelineExpanded,
       setDraftAgent: s.setDraftAgent,
+      saveAgentDraft: s.saveAgentDraft,
       issueMandate: s.issueMandate,
       addCompareVariant: s.addCompareVariant,
       selectTask: s.selectTask,
       selectConversation: s.selectConversation,
       selectLiveTask: s.selectLiveTask,
       selectLiveConversation: s.selectLiveConversation,
+      setReplayDate: s.setReplayDate,
+      setIsPlaying: s.setIsPlaying,
+      startPreMarketFlow: s.startPreMarketFlow,
+      advancePreMarketReveal: s.advancePreMarketReveal,
+      skipPreMarketFlow: s.skipPreMarketFlow,
+      setDayFlowStage: s.setDayFlowStage,
+      setTimelineExpanded: s.setTimelineExpanded,
+      toggleTimelineExpanded: s.toggleTimelineExpanded,
+      resetTrainingDemo: s.resetTrainingDemo,
     })),
   )
 
@@ -260,10 +467,27 @@ export function useTraining(): TrainingCtxValue {
       records,
       nextMandateNo,
       draftAgent,
+      draftOverrides,
       setDraftAgent,
+      saveAgentDraft,
       issueMandate,
       compareRuns,
       addCompareVariant,
+      replayDate,
+      isPlaying,
+      demoRevealCount,
+      dayFlowStage,
+      hasPlayedIntroFlow,
+      timelineExpanded,
+      setReplayDate,
+      setIsPlaying,
+      startPreMarketFlow,
+      advancePreMarketReveal,
+      skipPreMarketFlow,
+      setDayFlowStage,
+      setTimelineExpanded,
+      toggleTimelineExpanded,
+      resetTrainingDemo,
       tasks,
       current,
       conversation,
@@ -279,10 +503,27 @@ export function useTraining(): TrainingCtxValue {
       records,
       nextMandateNo,
       draftAgent,
+      draftOverrides,
       setDraftAgent,
+      saveAgentDraft,
       issueMandate,
       compareRuns,
       addCompareVariant,
+      replayDate,
+      isPlaying,
+      demoRevealCount,
+      dayFlowStage,
+      hasPlayedIntroFlow,
+      timelineExpanded,
+      setReplayDate,
+      setIsPlaying,
+      startPreMarketFlow,
+      advancePreMarketReveal,
+      skipPreMarketFlow,
+      setDayFlowStage,
+      setTimelineExpanded,
+      toggleTimelineExpanded,
+      resetTrainingDemo,
       tasks,
       current,
       conversation,

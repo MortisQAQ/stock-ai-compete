@@ -2,16 +2,16 @@
    openOutcry · 设计令牌（唯一真源）
 
    美术基调：Signal Grid
-   （赛博朋克 × 几何美学 / 墨绿黑底 × 酸橙绿结构线 × 电光青交互）
+   （赛博朋克 × 几何美学 / 墨绿黑底 × 酸橙绿结构线 × 翡翠绿交互）
 
    参考基准：用户个人博客（娄宿三）——
-   绿黑底 #070A08 / 酸橙 #B4EE83 / 鼠尾草灰 #97A393 / 电光青 #18D1FF。
+   绿黑底 #070A08 / 酸橙 #B4EE83 / 鼠尾草灰 #97A393 / 翡翠绿 #63DB8A。
 
    四条硬纪律（改这里之前先读）：
    1. 页面是绿的，不是灰的。底色带绿相（R<G>B），所有表面色同族，
       不要引入中性灰蓝，否则整页会「脏」。
-   2. 结构用酸橙（--lime），交互用电光青（--accent）。
-      两者分工不重叠：lime 只画线、序号、标记、进度；cyan 只做可点的东西。
+   2. 结构用酸橙（--lime），交互用翡翠绿（--accent）。
+      两者分工不重叠：lime 只画线、序号、标记、进度；accent 只做可点的东西。
    3. 涨跌用 --up 红 / --down 翠绿，且只出现在数字上。
       中性文字一律 --fg-*，一屏里信号色不超过三种。
    4. 字色对比度 ≥ 4.5:1（WCAG AA），控件轮廓 ≥ 3:1（1.4.11）。
@@ -56,11 +56,11 @@
   --lime-glow: rgba(180, 238, 131, 0.35);
   --on-lime: #08110a;
 
-  /* ---------- 交互色：电光青 ---------- */
-  --accent: #18d1ff;
-  --accent-hover: #5ce0ff;
-  --accent-soft: rgba(24, 209, 255, 0.14);
-  --on-accent: #04070d;
+  /* ---------- 交互色：翡翠绿 ---------- */
+  --accent: #63db8a;
+  --accent-hover: #84e8a4;
+  --accent-soft: rgba(99, 219, 138, 0.14);
+  --on-accent: #05120a;
 
   /* ---------- 信号色：只给有方向的数字 ---------- */
   --up: #ff5c52;
@@ -125,7 +125,7 @@
 
   /* ---------- 光与影 ----------
      柔化霓虹光晕，保持克制的层次与清晰的焦点轮廓。 */
-  --glow-accent: 0 0 0 1px var(--accent-soft), 0 4px 14px rgba(24, 209, 255, 0.12);
+  --glow-accent: 0 0 0 1px var(--accent-soft), 0 4px 14px rgba(99, 219, 138, 0.14);
   --glow-lime: 0 0 0 1px var(--lime-soft), 0 4px 16px rgba(180, 238, 131, 0.1);
   --shadow-pop: 0 24px 56px rgba(0, 0, 0, 0.56);
 
@@ -157,6 +157,8 @@
   --control-h-md: 40px;
   --control-h-lg: 46px;
 
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
 
   /* ---------- 字号（v3 · Signal Grid 高可读标尺） ----------
@@ -219,9 +221,9 @@
   --lime-glow: rgba(28, 107, 64, 0.2);
   --on-lime: #ffffff;
 
-  --accent: #096191;
-  --accent-hover: #074e75;
-  --accent-soft: rgba(11, 110, 164, 0.12);
+  --accent: #136537;
+  --accent-hover: #0e522d;
+  --accent-soft: rgba(19, 101, 55, 0.11);
   --on-accent: #ffffff;
 
   --up: #a6231a;
@@ -240,6 +242,7 @@
   --chart-value: #132119;
   --chart-tool: #35493d;
 
+  --glow-accent: 0 0 0 1px var(--accent-soft), 0 4px 14px rgba(19, 101, 55, 0.14);
   --shadow-pop: 0 20px 50px rgba(19, 33, 25, 0.18);
 }
 

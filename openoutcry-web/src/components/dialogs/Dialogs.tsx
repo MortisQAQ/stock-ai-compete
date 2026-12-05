@@ -11,8 +11,6 @@ import { AbortDialog, GoalDialog, SwitchAgentDialog } from './ConfirmDialogs'
 
 /**
  * 全站弹窗集中挂载：任何页面都可通过 useDialog().open() 唤起。
- * 若唤起时携带了 scope（例如文档页内嵌的实战工作台演示），
- * 在弹窗子树内覆盖 WorkbenchScopeProvider，保证读写对应的 store。
  */
 export function Dialogs() {
   const { dialog } = useDialog()
@@ -38,6 +36,7 @@ export function Dialogs() {
       <AgentConfigDialog
         open={dialog.kind === 'agent'}
         agentId={dialog.kind === 'agent' ? dialog.agentId : 'native'}
+        mode={dialog.kind === 'agent' ? (dialog.mode ?? 'rerun') : 'rerun'}
       />
       <OnboardAgentDialog open={dialog.kind === 'onboard'} />
     </WorkbenchScopeProvider>

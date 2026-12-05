@@ -11,27 +11,39 @@ interface PitPriceStripProps {
   limitPrice: number
   phase: TrainingPhase
   filled: boolean
+  history?: ReadonlyArray<{ date: string; close: number }>
+  revealedPoint?: { date: string; open: number; close: number }
+  isHistoricalReplay?: boolean
 }
 
 /**
  * 标的 PIT 截断走势条（借鉴 TradingView Bar Replay）：
  * - 盘前研究态：垂直虚线右侧覆半透明未来遮罩，标明「04-23 开盘尚未揭示」；
- * - 推进至 09:30 开盘撮合后：遮罩解开，实时渲染 ¥20.36 开盘成交点与标记；
- * - 推进至 15:00 尾盘结算后：同步显示收盘价 ¥20.18。
+ * - 推进至 09:30 开盘撮合后（含拒绝后观察行情）：遮罩解开，实时渲染开盘点与标记；
+ * - 推进至 15:00 尾盘结算后或历史回放态：同步显示当日开盘与收盘价。
  */
-export function PitPriceStrip({ asset, costBasis, limitPrice, phase, filled }: PitPriceStripProps) {
+export function PitPriceStrip({
+  asset,
+  costBasis,
+  limitPrice,
+  phase,
+  filled,
+  history = PIT_PRICE_HISTORY,
+  revealedPoint = PIT_REVEALED_OPEN,
+  isHistoricalReplay = false,
+}: PitPriceStripProps) {
   const hatchId = 'pit-mask-hatch-' + useId().replace(/:/g, '')
   const { t } = useTranslation()
-  const revealed = phase !== 'pre_market' || filled
-  const settled = phase === 'close_settle'
+  const revealed = isHistoricalReplay || phase !== 'pre_market' || filled
+  const settled = isHistoricalReplay || phase === 'close_settle'
   const assetLabel = formatAsset(asset, t)
 
   const allValues = [
-    ...PIT_PRICE_HISTORY.map((p) => p.close),
+    ...history.map((p) => p.close),
     costBasis,
     limitPrice,
-    PIT_REVEALED_OPEN.open,
-    PIT_REVEALED_OPEN.close,
+    revealedPoint.open,
+    revealedPoint.close,
   ]
   const minVal = Math.min(...allValues) - 0.35
   const maxVal = Math.max(...allValues) + 0.35
@@ -48,9 +60,9 @@ export function PitPriceStrip({ asset, costBasis, limitPrice, phase, filled }: P
   const closeX = W - padR
 
   const yOf = (price: number) => padT + ((maxVal - price) / span) * (H - padT - padB)
-  const stepX = (cutoffX - padL) / (PIT_PRICE_HISTORY.length - 1)
+  const stepX = history.length > 1 ? (cutoffX - padL) / (history.length - 1) : 0
 
-  const histPoints = PIT_PRICE_HISTORY.map((p, idx) => ({
+  const histPoints = history.map((p, idx) => ({
     x: padL + idx * stepX,
     y: yOf(p.close),
     ...p,
@@ -61,12 +73,12 @@ export function PitPriceStrip({ asset, costBasis, limitPrice, phase, filled }: P
     .join(' ')
 
   const costY = yOf(costBasis)
-  const openY = yOf(PIT_REVEALED_OPEN.open)
-  const closeY = yOf(PIT_REVEALED_OPEN.close)
+  const openY = yOf(revealedPoint.open)
+  const closeY = yOf(revealedPoint.close)
   const lastHist = histPoints[histPoints.length - 1]
 
   const closePart = settled
-    ? t('pitChart.revealedClosePart', { close: PIT_REVEALED_OPEN.close.toFixed(2) })
+    ? t('pitChart.revealedClosePart', { close: revealedPoint.close.toFixed(2) })
     : ''
 
   return (
@@ -76,9 +88,15 @@ export function PitPriceStrip({ asset, costBasis, limitPrice, phase, filled }: P
           {assetLabel} · {t('pitChart.titleSuffix')}
         </span>
         <span className={revealed ? 'font-mono tabular-nums text-[var(--lime)]' : 'font-mono tabular-nums text-[var(--warn)]'}>
-          {revealed
-            ? t('pitChart.revealedStatus', { open: PIT_REVEALED_OPEN.open.toFixed(2), closePart })
-            : t('pitChart.maskedStatus')}
+          {isHistoricalReplay
+            ? t('pitChart.replayOpenStatus', {
+                date: revealedPoint.date,
+                open: revealedPoint.open.toFixed(2),
+                close: revealedPoint.close.toFixed(2),
+              })
+            : revealed
+              ? t('pitChart.revealedStatus', { open: revealedPoint.open.toFixed(2), closePart })
+              : t('pitChart.maskedStatus')}
         </span>
       </div>
 
@@ -106,7 +124,7 @@ export function PitPriceStrip({ asset, costBasis, limitPrice, phase, filled }: P
           />
 
           <path d={histPath} fill="none" stroke="var(--chart-agent)" strokeWidth="2.2" strokeLinejoin="round" />
-          <circle cx={lastHist.x} cy={lastHist.y} r="3.5" fill="var(--chart-agent)" />
+          {lastHist ? <circle cx={lastHist.x} cy={lastHist.y} r="3.5" fill="var(--chart-agent)" /> : null}
 
           <line
             x1={cutoffX}
@@ -126,7 +144,7 @@ export function PitPriceStrip({ asset, costBasis, limitPrice, phase, filled }: P
               height={H}
               fill={`url(#${hatchId})`}
             />
-          ) : (
+          ) : lastHist ? (
             <>
               <line
                 x1={lastHist.x}
@@ -152,7 +170,7 @@ export function PitPriceStrip({ asset, costBasis, limitPrice, phase, filled }: P
                 </>
               ) : null}
             </>
-          )}
+          ) : null}
         </svg>
 
         {!revealed ? (

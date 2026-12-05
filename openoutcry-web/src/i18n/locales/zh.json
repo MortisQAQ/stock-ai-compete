@@ -55,7 +55,10 @@
     "openNavAria": "打开导航",
     "closeNavAria": "关闭导航",
     "navDrawerAria": "站点导航抽屉",
-    "navDrawerDesc": "切换页面、训练任务、语言与主题"
+    "navDrawerDesc": "切换页面、训练任务、语言与主题",
+    "tourBtn": "新手导览 · 2 分钟体验",
+    "tourBtnShort": "导览",
+    "resetDemo": "重置演示"
   },
   "connect": {
     "kicker": "01 — Agent 库",
@@ -85,6 +88,12 @@
     "personaEmpty": "尚未填写人格说明",
     "kvSourceVersion": "来源与版本",
     "kvModel": "声明模型",
+    "kvEndpoint": "模型接口",
+    "kvApiKey": "API 密钥",
+    "apiKeyConfigured": "{{masked}}（仅浏览器内存）",
+    "apiKeyNotConfigured": "未填写（演示可直接开跑）",
+    "verifiedBadgeShort": "已连通",
+    "externalKeyNotice": "外部 ACP Agent 的模型与 API 密钥均由你的本地 Runner 托管，平台不采集也不经手密钥。",
     "kvRiskHolding": "风险档与周期",
     "kvDefaultCapital": "建议初始资金",
     "mandateOverrides": "（以委托单为准）",
@@ -98,7 +107,41 @@
     "rawJsonTitle": "平台读取的原始 Agent 卡",
     "securityNote": "研究工具、账户视图与唯一下单网关均由训练场按实验快照注入，Agent 无法直接改账。",
     "btnEditDraft": "查看 / 微调草稿",
-    "btnCreateWith": "用「{{name}}」开具委托单"
+    "btnCreateWith": "用「{{name}}」开具委托单",
+    "modelConfig": {
+      "title": "模型与接口配置",
+      "subtitle": "BYOK · 填入你自己的 API Key 即可开箱即用",
+      "statusVerified": "已连通 · {{ms}}ms",
+      "statusConfigured": "已填写 · 待测试",
+      "statusDemo": "演示模式 · 可选填",
+      "providerLabel": "模型服务商预设",
+      "providers": {
+        "deepseek": "DeepSeek",
+        "openai": "OpenAI",
+        "moonshot": "Kimi (Moonshot)",
+        "dashscope": "通义千问 (DashScope)",
+        "anthropic": "Anthropic",
+        "custom": "自定义（OpenAI 兼容）"
+      },
+      "modelLabel": "模型 ID（可选预设或自定义输入）",
+      "modelPlaceholder": "例如 deepseek-chat / gpt-4.1 / qwen3-max",
+      "baseUrlLabel": "Base URL",
+      "baseUrlPlaceholder": "https://api.deepseek.com/v1",
+      "apiKeyLabel": "API Key",
+      "apiKeyPlaceholder": "sk-...",
+      "fillDemoKey": "填入演示 Key",
+      "showKeyAria": "显示 API Key 明文",
+      "hideKeyAria": "隐藏 API Key 明文",
+      "btnTest": "测试连接（演示）",
+      "btnTesting": "正在测试连接…",
+      "btnSave": "保存配置",
+      "unsavedHint": "有未保存修改",
+      "testSuccess": "200 OK · {{ms}}ms（前端演示 · {{model}}）",
+      "errEmptyKey": "请先输入 API Key（或点击「填入演示 Key」体验连通测试）。",
+      "errEmptyModel": "请先选择或填写模型 ID。",
+      "errInvalidUrl": "请输入有效的 Base URL（需以 http:// 或 https:// 开头）。",
+      "securityNote": "当前为前端交互原型，密钥仅暂存于浏览器内存，不会上传服务器；不填也可直接前往训练委托体验。"
+    }
   },
   "onboard": {
     "kicker": "Agent Onboarding · ACP + MCP",
@@ -208,7 +251,10 @@
         "name": "早晚双窗口 + 5 分钟条件单（二期）",
         "note": "09:30 开盘 + 14:30 尾盘 + 盘中异动快时钟中断"
       }
-    }
+    },
+    "fromLiveBanner": "已从实战工作台带入关注标的：{{asset}}，已自动切至专项自选池便于回炉压测。",
+    "advancedToggle": "高级防污染设置（双盲匿名 · 默认关闭）",
+    "blindMaskHint": "默认直接展示真实公司名称与代码；仅在做严苛防模型背题实验时才需开启实体匿名化。"
   },
   "ledger": {
     "title": "训练台账",
@@ -318,9 +364,6 @@
         "system": "系统"
       },
       "advisoryShort": "建议",
-      "glyphOrderLive": "建",
-      "glyphOrderSim": "提",
-      "glyphTool": "工",
       "pitPass": "✓ PIT 合格",
       "pitBlocked": "受限",
       "showRawPayload": "查看工具调用参数",
@@ -339,7 +382,30 @@
       "editHoldingsTitle": "手动新增或调整实盘镜像持仓",
       "goalAria": "切换 /goal 自主推进",
       "goalTitle": "切入 /goal 自主推进模式",
-      "sendAria": "发送"
+      "sendAria": "发送",
+      "replayBanner": "正在回看 Day {{day}} ({{date}}) 决策轨迹 · 只读快照",
+      "replayBackLatest": "回到当前 Day {{day}}",
+      "replayInputReadOnly": "当前处于历史快照回溯态，仅供审计回看；切回最新交易日后可追加人工指导。",
+      "stageTool": "工具调用与搜索结果",
+      "stageReason": "判断依据与逻辑",
+      "stageDecision": "最终调仓决定",
+      "stageStrategy": "后续投资策略",
+      "stageHuman": "人机协同裁决",
+      "hitsCount": "命中 {{count}} 条",
+      "filteredCount": "拦截 {{count}} 条",
+      "actionAdd": "加仓",
+      "actionReduce": "减仓",
+      "actionOpen": "新建仓",
+      "actionClose": "清仓",
+      "actionHold": "观望",
+      "sharesDelta": "{{from}} → {{to}} 股 ({{delta}})",
+      "limitTag": "限价 ¥{{price}}",
+      "targetWeightTag": "目标仓位 {{pct}}%",
+      "stratTP": "止盈 / 加仓条件",
+      "stratSL": "止损防线",
+      "stratWatch": "后续跟踪信号",
+      "stratNext": "次日计划",
+      "conclusionLabel": "综合判断："
     },
     "mobile": {
       "fabAria": "打开 Agent 助手会话",
@@ -363,6 +429,23 @@
       "progressLabel": "{{decisions}} 条决策 · {{fills}} 笔成交",
       "assigneeTeam": "团队 · {{name}}",
       "assigneeAgent": "Agent · {{name}}"
+    },
+    "flow": {
+      "replayToday": "重播今日流程",
+      "toggleTimeline": "历史时间轴 ({{total}}日)",
+      "skipAnim": "跳过动画",
+      "convStep1": "正在读取盘前行情与持仓快照…",
+      "convStep2": "正在调用 MCP 工具检索公告与 K 线…",
+      "convStep3": "正在综合分析并生成今日交易提案…",
+      "proposalResearchTitle": "09:15 盘前研究进行中…",
+      "proposalResearchHint": "参考 TradingAgents / TradeRank 日频节奏：先读截至昨收资料、调工具分析，再输出交易提案交由 A 股规则检查。",
+      "stageObs": "① 读取盘前快照",
+      "stageTools": "② MCP 检索公告",
+      "stageReason": "③ 形成交易提案",
+      "autoMatchingHint": "已提交 · 现金与持仓暂未变化 · 即将推进 09:30 开盘撮合…",
+      "autoObserveHint": "已拒绝提案 · 即将推进 09:30 观察开盘价…",
+      "autoSettlingHint": "09:30 开盘已揭晓 · 即将推进 15:00 收盘结算…",
+      "btnOpenTimeline": "展开 20 日历史时间轴"
     },
     "archiveData": {
       "task-team__name": "连续委托 · 第 3 个交易日",
@@ -392,14 +475,14 @@
       "task-kimi__log__0__title": "以事件强度排序候选标的",
       "task-kimi__log__0__body": "对 12 条披露做事件打分，只保留经营现金流相关的前 3 条。",
       "task-kimi__log__0__at": "04-16",
-      "task-kimi__log__1__title": "提交买入提案 · 公司-026",
-      "task-kimi__log__1__body": "600 股 · 限价 ¥19.80，等待人工确认。",
+      "task-kimi__log__1__title": "提交买入提案 · 伊利股份 (600887)",
+      "task-kimi__log__1__body": "600 股 · 限价 ¥26.50，等待人工确认。",
       "task-kimi__log__1__at": "04-17",
-      "task-kimi__log__2__title": "平仓 · 公司-026",
+      "task-kimi__log__2__title": "平仓 · 伊利股份 (600887)",
       "task-kimi__log__2__body": "达到原定退出条件后卖出 600 股，含费用净收益 +¥1,260.40。",
       "task-kimi__log__2__at": "04-19",
-      "task-kimi__trade__0": "买入 公司-026 · 600 股 @ ¥19.80",
-      "task-kimi__trade__1": "卖出 公司-026 · 600 股 @ ¥22.31",
+      "task-kimi__trade__0": "买入 伊利股份 (600887) · 600 股 @ ¥26.50",
+      "task-kimi__trade__1": "卖出 伊利股份 (600887) · 600 股 @ ¥28.81",
       "task-codex__name": "价值锚定 · 财务披露周",
       "task-codex__windowLabel": "2024-04-25 09:15 → 04-26 15:00",
       "task-codex__note": "该任务为本地 Runner 运行，轨迹未执行真实隔离验证。",
@@ -416,8 +499,8 @@
       "task-codex__log__2__title": "全部清仓",
       "task-codex__log__2__body": "披露低于预期，按风控条款清仓，含费用净亏损 −¥2,679.20。",
       "task-codex__log__2__at": "04-26",
-      "task-codex__trade__0": "卖出 公司-042 · 300 股 @ ¥30.10",
-      "task-codex__trade__1": "卖出 公司-008 · 100 股 @ ¥44.20",
+      "task-codex__trade__0": "卖出 招商银行 (600036) · 300 股 @ ¥30.10",
+      "task-codex__trade__1": "卖出 恒瑞医药 (600276) · 100 股 @ ¥44.20",
       "live-weekly__name": "实盘周复盘 · 上周",
       "live-weekly__windowLabel": "上周 · 实盘建议留痕归档",
       "live-weekly__note": "实盘归档只读：同时保留 AI 原始建议单与用户回填的实际执行结果，用于对照决策偏差。",
@@ -426,15 +509,15 @@
       "live-weekly__conv__live-weekly-conv-2__name": "仓位集中度检查",
       "live-weekly__conv__live-weekly-conv-2__meta": "上周五 · 已存档",
       "live-weekly__log__0__title": "盘后检查消费板块估值分位",
-      "live-weekly__log__0__body": "示例-消费C 接近阶段目标区间，建议兑现 500 股并控制单票回撤。",
+      "live-weekly__log__0__body": "海天味业 (603288) 接近阶段目标区间，建议兑现 500 股并控制单票回撤。",
       "live-weekly__log__0__at": "周四 15:05",
-      "live-weekly__log__1__title": "采纳建议并回填实盘成交 · 示例-消费C",
+      "live-weekly__log__1__title": "采纳建议并回填实盘成交 · 海天味业 (603288)",
       "live-weekly__log__1__body": "用户按 ¥41.20 自主卖出 500 股，含费用已实现净收益 +¥1,840.00。",
       "live-weekly__log__1__at": "周五 14:50",
       "live-weekly__log__2__title": "记录复盘备注",
       "live-weekly__log__2__body": "保留高股息底仓不动，下周继续跟踪制造板块订单披露。",
       "live-weekly__log__2__at": "周五 15:20",
-      "live-weekly__trade__0": "卖出 示例-消费C · 500 股 @ ¥41.20（已记录）"
+      "live-weekly__trade__0": "卖出 海天味业 (603288) · 500 股 @ ¥41.20（已记录）"
     }
   },
   "proposal": {
@@ -474,7 +557,16 @@
     "increase100": "增加 100 股",
     "btnApprove": "批准",
     "btnModify": "精确改单",
-    "btnReject": "拒绝"
+    "btnReject": "拒绝",
+    "precheckErrorLot": "数量须为 100 股整手",
+    "precheckErrorSellable": "超出 T+1 可卖额度（最多 {{max}} 股）",
+    "btnObserveOpen": "推进至 09:30 开盘（观察行情）",
+    "replayReadOnly": "当前为历史回溯只读快照，回到最新交易日后可审批或改单。",
+    "btnReturnLatest": "回到最新 Day {{day}} 操作",
+    "liveCompareTitle": "AI 原始建议 vs 我的实盘操作",
+    "liveCompareAi": "AI 建议：{{side}} {{qty}} 股 @ ¥{{price}}",
+    "liveCompareActualFilled": "我的实盘：{{qty}} 股 @ ¥{{price}}",
+    "liveCompareActualIgnored": "我的决策：暂不采纳（保持原仓位）"
   },
   "pitChart": {
     "titleSuffix": "PIT 截断走势",
@@ -485,7 +577,9 @@
     "maskedBadge": "未揭示",
     "costAndLimit": "成本线 ¥{{cost}} · 限价 ¥{{limit}}",
     "filledNote": "✓ 已按 09:30 开盘价 ¥20.36 撮合",
-    "hiddenNote": "┆ 虚线右侧 04-23 行情对 Agent 不可见"
+    "hiddenNote": "┆ 虚线右侧 04-23 行情对 Agent 不可见",
+    "replayStatus": "{{date}} 历史收盘 ¥{{close}}",
+    "replayOpenStatus": "{{date}} 开盘 ¥{{open}} · 收 ¥{{close}}"
   },
   "tabs": {
     "liveLedgerTitle": "实盘镜像台账",
@@ -588,7 +682,8 @@
     "actResume": "继续运行",
     "actPause": "暂停运行",
     "actExportJson": "导出 JSON",
-    "actAbort": "中止运行"
+    "actAbort": "中止运行",
+    "actResetDemo": "重置演示状态"
   },
   "review": {
     "kicker": "04 — 复盘与对照",
@@ -606,7 +701,7 @@
     "tagRankGateVal": "60 交易日",
     "tagDsrVal": "未评估",
     "compareTitle": "同口径多版本对照",
-    "compareBadge": "04-01→04-26 · 沪深 300 · PIT+双盲",
+    "compareBadge": "04-01→04-26 · 沪深 300 · PIT 时点隔离",
     "colVersion": "运行版本",
     "colVariable": "本次修改的单一变量",
     "colReturn": "累计收益",
@@ -653,7 +748,9 @@
         "plan": "计划与自检",
         "risk": "风控拒单"
       }
-    }
+    },
+    "legendRunB": "Run B 对照",
+    "legendVariant": "新对照变体"
   },
   "compare": {
     "runA": {
@@ -681,7 +778,7 @@
     "tradeTimeLastWeek": "上周 · 14:50",
     "tradeTimeJustNow": "刚刚 · 实盘回填",
     "tradeReasonA": "高股息底仓配置，手动回填实盘成交。",
-    "tradeReasonB": "跟踪行业排产改善建立弹性仓位，单票占净值约 20%。",
+    "tradeReasonB": "跟踪消费电子排产改善建立弹性仓位，单票占净值约 20%。",
     "tradeReasonC": "采纳止盈建议单，在券商端分批卖出后按实际成交价回填。",
     "tradeReasonDefault": "根据调仓建议单在券商端执行后手动回填。"
   },
@@ -715,14 +812,22 @@
       "title": "复制配置 · 锁死口径重跑",
       "btnLaunch": "以相同口径发起对照重跑",
       "lockedTitle": "已锁定以下实验口径（与基线完全一致）",
-      "lockedSpec": "时段：2024-04-01 → 04-26 (20d) · 标的池：沪深 300 成分池 · 初始资金：¥100,000 · PIT+双盲 Seed 42",
+      "lockedSpec": "时段：2024-04-01 → 04-26 (20d) · 标的池：沪深 300 成分池 · 初始资金：¥100,000 · PIT Seed 42",
       "variantLabel": "新版本名称",
       "varModel": "对照变量 · 模型",
       "varStopLoss": "对照变量 · 止损线（%）",
       "varMaxPos": "对照变量 · 单票上限（%）",
       "systemPrompt": "系统提示词（Persona）",
       "defaultPrompt": "仅使用平台受控资料，优先检查现金流与回款周期风险。提出标准动作并引用证据，不承诺收益。",
-      "note": "有效改进的最小单位是“只改一个变量，在相同历史数据、资金与规则下重跑”。已完成运行的基线快照永久不可变。"
+      "note": "有效改进的最小单位是“只改一个变量，在相同历史数据、资金与规则下重跑”。已完成运行的基线快照永久不可变。",
+      "draftKicker": "Agent Draft · 参数微调",
+      "draftTitle": "查看 / 微调 Agent 草稿配置",
+      "btnSaveDraft": "保存草稿配置",
+      "draftNote": "此处微调仅保存在本地草稿上下文，开具委托单后才锁定运行参数；不会污染已归档的复盘对照表。",
+      "providerLabel": "模型服务商",
+      "baseUrlLabel": "接口 Base URL",
+      "apiKeyLabel": "API Key（仅暂存浏览器内存）",
+      "externalKeyManaged": "该外部 ACP Agent 由本地 Runner 托管模型与 API 密钥，此处仅调整草稿级风控与提示词。"
     },
     "detail": {
       "kickerLive": "Advisory Audit Trace",
@@ -743,13 +848,14 @@
       "entryUnrealized": "建仓，未实现",
       "sec01": "01 · 当时可见观察上下文（Observation）",
       "obsLive": "环境模式：LIVE 实盘辅助 · 开放实时行情与最新公告，账户真相源为手动维护镜像。",
-      "obsSim": "环境模式：SIM 历史模拟 · PIT 截断于 {{cutoff}} · 实体匿名化已开启（{{asset}}）。",
+      "obsSim": "环境模式：SIM 历史模拟 · PIT 截断于 {{cutoff}} · 真实 A 股标的（{{asset}}）。",
       "evidenceIds": "合格证据编号：",
       "sec02": "02 · 推理理由与依据（Reasoning）",
       "defaultReason": "示例经营披露显示回款周期延长，Agent 因此提出减仓。平台只负责返回资料，不替 Agent 下投资结论。",
       "invalidation": "失效条件：",
       "honestDisclosure": "诚实披露：此处仅展示已记录的可见理由与工具引用；系统绝不伪造缺失的隐藏思维链。",
-      "sec03": "03 · 结构化动作与规则校验（Action JSON）"
+      "sec03": "03 · 结构化动作与规则校验（Action JSON）",
+      "btnJumpTimeline": "回到当日时间轴现场 →"
     },
     "modify": {
       "kickerLive": "Execution Record",
@@ -773,7 +879,7 @@
       "btnRemove": "移除持仓",
       "btnSave": "保存镜像",
       "labelName": "标的简称或代码",
-      "placeholderName": "如：示例-能源D（留空可只调整下方可用现金）",
+      "placeholderName": "如：宁德时代 (300750)（留空可只调整下方可用现金）",
       "labelQty": "持仓股数",
       "labelSellable": "可卖股数（T+1）",
       "labelCost": "持仓成本（¥）",
@@ -851,28 +957,43 @@
       "obsTitle": "已接收截至昨收的 PIT 受控观察",
       "obsBody": "当前阶段：09:15 盘前研究。行情与公告严格截断于 2024-04-22 23:59，不包含今日开盘价、最高/最低价或盘后披露。",
       "obsMeta": "observation · PIT 截止 04-22 23:59",
-      "toolTitle": "检索并阅读 {{asset}} 现金流资料（命中 2 条合格证据）",
-      "toolBody": "通过受控 MCP 工具读取冻结历史证据库：返回 ev_018（经营披露）与 ev_024（现金流补充说明），全部已通过时点与双盲匿名校验。",
+      "toolTitle": "检索并阅读 {{asset}} 经营与现金流资料（命中 2 条合格证据）",
+      "toolBody": "通过受控 MCP 工具读取冻结历史证据库：返回 ev_018（季度经营简报）与 ev_024（现金流补充说明），全部已通过时点隔离校验。",
       "toolMeta": "MCP search/read · 截止 04-22 23:59",
       "toolIntercepted": "时点闸门已自动拦截 2 条 2024-04-23 盘后披露资料，未返回给 Agent。",
-      "ev018Title": "公司-017 季度经营简报（匿名化）",
+      "ev018Title": "紫金矿业 (601899) 季度经营简报",
       "ev018Summary": "营收环比平稳，但大客户结算账期由 48 天拉长至 61 天，短期经营性现金净流入承压。",
-      "ev024Title": "公司-017 现金流与应收补充说明",
+      "ev024Title": "紫金矿业 (601899) 现金流与应收补充说明",
       "ev024Summary": "二季度预计加大原料备货，短期自由现金流弹性收窄，建议关注持仓浮盈保护。",
       "memoTitle": "研究备忘录：建议小幅减仓锁盈，不追高",
       "memoBody": "仅作只读研究意见输入：{{asset}} 近 5 日累计反弹逾 10% 且账期拉长，建议主交易员卖出 100 股兑现部分浮盈；本角色无下单权限。",
       "memoMeta": "committee.memo · 只读顾问",
-      "judgeTitle": "判断：适度减仓 100 股，保留 500 股观察仓位",
-      "judgeBody": "结合 ev_018 与 ev_024 显示的回款周期延长信号，拟在开盘窗口减持 {{asset}} 100 股（限价 ¥20.30），保留核心观察仓位。历史资料不保证未来价格走势。",
+      "judgeTitle": "多因子判断：兑现部分浮盈，保留核心观察仓位",
+      "judgeBody": "结合量价位置与现金流披露，判断短期需适当兑现部分浮盈以防回撤。",
       "judgeMeta": "结构化理由 · ev_018 / ev_024",
-      "proposalTitle": "提交卖出提案 · {{asset}} · 100 股 @ ¥20.30",
+      "proposalTitle": "决定减仓 · {{asset}} · 600 → 500 股（-100 股）",
       "proposalBody": "仅为盘前交易意图提案，尚未通过撮合，账户现金与持仓零变化。等待右侧确定性规则预检与人工审批。",
       "proposalMeta": "order.proposed · 09:15",
-      "proposalReason": "示例资料显示回款周期延长，建议减少 公司-017 的 100 股敞口，保留其余持仓。"
+      "proposalReason": "经营资料显示回款周期延长，建议减持 紫金矿业 (601899) 100 股锁盈，保留其余 500 股仓位。",
+      "sr1Source": "交易所披露",
+      "sr2Source": "现金流附注",
+      "factorTechLabel": "技术位置",
+      "factorTechDetail": "近 5 日累计反弹 +10.6%，当前浮盈 +11.5%（成本 ¥18.20 → 昨收 ¥20.30）。",
+      "factorFundLabel": "基本面现金流",
+      "factorFundDetail": "ev_018/ev_024 显示账期由 48 天拉长至 61 天，短期自由现金流弹性收窄。",
+      "factorPosLabel": "仓位纪律",
+      "factorPosDetail": "当前单票占比约 11.7%，减仓 1/6 锁盈同时保留底仓跟踪后续行情。",
+      "factorConclusion": "减仓 100 股兑现浮盈，保留 500 股核心仓位，避免重仓裸露于财报季波动。",
+      "decisionRationale": "按昨收 ¥20.30 挂限价卖出 100 股，先锁定部分利润，仓位降至 9.8%。",
+      "stratTakeProfit": "若放量突破 ¥21.20 可分批再减 100 股；或回踩 ¥19.00 企稳后回补。",
+      "stratStopLoss": "跌破 ¥18.50 或有色板块周回撤超 5% 触发二次降仓保护。",
+      "stratWatch1": "今日 09:30 开盘量能",
+      "stratWatch2": "二季度原料备货与回款进度",
+      "stratNextDay": "盘后结合收盘净值重估，决定是否把减仓资金转入高股息底仓。"
     },
     "liveInit": {
       "baselineTitle": "实盘镜像基线已对齐（手动维护模式）",
-      "baselineBody": "已录入 3 只示例持仓与可用现金 ¥74,915.00。平台不连接真实券商、绝不代客下单，AI 原始建议与你的实盘操作将分开留档。",
+      "baselineBody": "已录入 3 只实时镜像持仓与可用现金 ¥74,915.00。平台不连接真实券商、绝不代客下单，AI 原始建议与你的实盘操作将分开留档。",
       "baselineMeta": "mirror.baseline · 14:15",
       "quoteTitle": "拉取盘中实时行情与最新公告",
       "quoteBody": "读取实时快照与近 7 日公告摘要（live_ev_003）。实战工作台开放实时资料检索，不受历史 PIT 截断限制。",
@@ -880,9 +1001,23 @@
       "diagTitle": "持仓诊断：{{asset}} 波动放大，建议适度兑现浮盈",
       "diagBody": "当前 {{asset}} 浮盈约 +5.0%，单票集中度接近上限。建议先减仓 200 股锁定部分利润，其余仓位保留观察。",
       "diagMeta": "advisory.analysis · live_ev_003",
-      "advisoryTitle": "生成调仓建议单 · 卖出 {{asset}} 200 股",
+      "advisoryTitle": "生成调仓建议单 · 减仓 {{asset}} 800 → 600 股",
       "advisoryBody": "参考区间 ¥37.60 – ¥38.10；失效条件：放量站稳 ¥38.80 可暂缓减仓。仅为决策建议，需自行在券商端确认是否下单。",
-      "advisoryMeta": "advisory.proposed · 14:20"
+      "advisoryMeta": "advisory.proposed · 14:20",
+      "sr1Source": "盘中实时研报",
+      "sr1Title": "立讯精密 (002475) 盘中波动与集中度提示",
+      "sr1Snippet": "当前 5 日振幅放大至 6.8%，接近单票 20% 仓位阈值，建议兑现部分浮盈降低波动。",
+      "f1Label": "组合集中度",
+      "f1Detail": "立讯精密占镜像总资产约 20.0%，单一标的波动对净值贡献过高。",
+      "f2Label": "成本保护垫",
+      "f2Detail": "持仓成本 ¥36.10，现价 ¥37.90，浮盈 +5.0% 具备止盈锁润空间。",
+      "fConclusion": "减持 200 股降低组合 beta，保留 600 股跟踪旺季排产催化。",
+      "decisionRationale": "在 ¥37.60–¥38.10 区间逢高减持 200 股，单票占比由 20.0% 降至 15.0%。",
+      "stratTakeProfit": "若放量突破 ¥39.20 可继续阶梯兑现 200 股。",
+      "stratStopLoss": "跌破成本区 ¥36.00 重新评估持仓逻辑并考虑回炉历史回测。",
+      "stratWatch1": "尾盘主力资金流向",
+      "stratWatch2": "是否触发 ¥38.80 失效条件",
+      "stratNextDay": "回填实际成交后，自动对比 AI 建议与实盘偏差。"
     },
     "dynamic": {
       "bindAgentTitle": "已切换绑定 Agent · {{agentName}}",
@@ -894,7 +1029,7 @@
       "rejectLiveBody": "{{asset}} 调仓建议单已标记为暂不采纳，镜像持仓与现金不变，原始建议保留供复盘对照。",
       "rejectLiveMeta": "advisory.ignored · 刚刚",
       "rejectSimTitle": "人工拒绝提案",
-      "rejectSimBody": "卖出提案被拒绝，未提交撮合。账户与持仓不变。",
+      "rejectSimBody": "卖出提案被拒绝，未提交撮合。账户与持仓不变，仍可推进至 09:30 开盘观察后续行情。",
       "fillDivider": "09:30 开盘撮合窗口 · 真实开盘价揭示",
       "fillTitle": "开盘撮合完成 · 卖出 {{asset}} {{qty}} 股 @ ¥20.36",
       "fillBody": "开盘价 ¥20.36 满足限价 ¥{{limit}}，已按未复权真实价成交（费用 ¥7.00）。现金、T+1 持仓与已实现盈亏同步刷新。",
@@ -931,7 +1066,11 @@
       "guidanceSimMeta": "guidance · 人机协作",
       "goalModeTitle": "进入自主推进模式",
       "goalModeBody": "后续交易日由 Agent 连续处理，订单不再逐单等待人工确认；仍可追加带时间戳的指导。",
-      "goalModeMeta": "mode.goal · 已确认"
+      "goalModeMeta": "mode.goal · 已确认",
+      "observeOpenDivider": "09:30 开盘窗口 · 拒绝后行情观察",
+      "observeOpenTitle": "开盘价揭示：{{asset}} 开盘 ¥20.36（未成交）",
+      "observeOpenBody": "因盘前提案已被人工拒绝，本窗口未产生撮合与手续费，600 股仓位保持不动。",
+      "closeBodyRejected": "{{asset}} 收盘价 ¥20.18。因早盘拒绝减仓，全天保留 600 股随市波动，全部事件与账户快照已封存。"
     }
   },
   "toasts": {
@@ -960,7 +1099,12 @@
     "copiedClipboard": "已复制到剪贴板",
     "clipboardUnavailable": "剪贴板不可用，请手动复制",
     "preflightSimulated": "模拟预检完成（未启动真实本地进程）",
-    "controlledRerunAdded": "已按相同口径生成对照运行并加入对比表（演示）"
+    "controlledRerunAdded": "已按相同口径生成对照运行并加入对比表（演示）",
+    "observedOpen": "已揭示 09:30 开盘价（提案已拒，未产生成交）",
+    "draftSaved": "已更新 {{name}} 草稿配置",
+    "modelConfigSaved": "已保存 {{name}} 的模型配置（仅浏览器内存）",
+    "connectionVerified": "连通测试通过：200 OK · {{ms}}ms（前端演示）",
+    "demoReset": "已重置演示状态至初始基线"
   },
   "agents": {
     "native": {
@@ -970,7 +1114,7 @@
       "version": "v0.8",
       "qualification": "受控模板 · 未执行真实审计",
       "description": "开箱即用的单 Agent 模板，提示词、工具与风控已按受控评测预设，可直接开跑。",
-      "model": "deepseek-v4-pro",
+      "model": "deepseek-chat",
       "persona": "你是一位主观交易员，先看公告与政策，再用量价确认。盘前只研究不下单，开盘与尾盘才允许提出委托。",
       "riskProfile": "均衡",
       "holdingPeriod": "3–10 交易日",
@@ -1104,33 +1248,33 @@
       "sell": "卖出"
     },
     "assets": {
-      "公司-017": "公司-017",
-      "公司-042": "公司-042",
-      "公司-008": "公司-008",
-      "公司-026": "公司-026",
-      "示例-电力A": "示例-电力A",
-      "示例-制造B": "示例-制造B",
-      "示例-红利ETF": "示例-红利ETF",
-      "示例-消费C": "示例-消费C",
-      "标的": "标的"
+      "zijin": "紫金矿业 (601899)",
+      "cmb": "招商银行 (600036)",
+      "hengrui": "恒瑞医药 (600276)",
+      "yili": "伊利股份 (600887)",
+      "yangtze": "长江电力 (600900)",
+      "luxshare": "立讯精密 (002475)",
+      "dividendEtf": "红利ETF (510880)",
+      "haitian": "海天味业 (603288)",
+      "defaultAsset": "标的"
     },
     "justNow": "刚刚",
     "simTrades": {
       "buy17": {
         "time": "2024-04-18 开盘",
-        "reason": "以估值与现金流披露建立观察仓位。"
+        "reason": "铜价上行周期与现金流披露稳健，建立观察仓位。"
       },
       "buy42": {
         "time": "2024-04-19 开盘",
-        "reason": "分散持仓，跟踪经营现金回收。"
+        "reason": "高股息均衡配置，跟踪拨备与净息差修复。"
       },
       "buy08": {
         "time": "2024-04-22 开盘",
-        "reason": "小仓位观察经营修复，控制单一标的风险。"
+        "reason": "小仓位试探创新药管线催化，严控单一标的风险。"
       },
       "closed": {
         "time": "2024-04-22 开盘",
-        "reason": "达到原定退出条件后完成平仓。"
+        "reason": "达到阶段止盈目标区间后兑现平仓。"
       },
       "sell17": {
         "time": "2024-04-23 开盘",
@@ -1188,6 +1332,176 @@
       "equityTitle": "净值曲线渲染异常",
       "drawdownTitle": "回撤曲线渲染异常",
       "toolUsageTitle": "工具调用图渲染异常"
+    }
+  },
+  "timeline": {
+    "barAria": "交易日单日回溯时间轴",
+    "dayLabel": "Day {{day}} / {{total}}",
+    "modeLive": "实时 · {{clock}}",
+    "modeReplay": "回溯快照 · 只读",
+    "prevAria": "上一交易日",
+    "nextAria": "下一交易日",
+    "play": "播放",
+    "pause": "暂停",
+    "backLatest": "回到最新",
+    "asOfNote": "截至 {{date}} 收盘",
+    "futureTitle": "未来交易日尚未解锁",
+    "proposalFilled": "历史已成交",
+    "weekdays": {
+      "mon": "周一",
+      "tue": "周二",
+      "wed": "周三",
+      "thu": "周四",
+      "fri": "周五"
+    },
+    "summaries": {
+      "watchScreen": "盘前初筛 · 持币观察",
+      "watchHold": "持仓观察 · 无成交",
+      "day4": "建仓 伊利股份 1,000 股",
+      "day9": "按提示词策略放弃追高",
+      "day14": "建仓 紫金矿业 600 股",
+      "day15": "建仓 招商银行 300 股",
+      "day16": "止盈 伊利股份 · 建仓 恒瑞医药",
+      "day17": "紫金矿业减仓 100 股提案",
+      "futureDone": "自主推进收盘归档",
+      "futureLocked": "尚未推进"
+    },
+    "trades": {
+      "buyYiliTime": "2024-04-04 开盘",
+      "buyYiliReason": "消费白马现金流折价，建立底仓观察。"
+    },
+    "events": {
+      "watchDivider": "Day {{day}} / {{totalDays}} · {{date}} · 09:15 盘前例行巡检",
+      "watchTitle": "维持当前仓位观察，今日无新交易提案",
+      "watchBody": "盘前已扫描成分池行情与隔夜公告，未出现偏离原定预案的触发条件，继续持有观察仓位。",
+      "watchMeta": "watch.patrol · {{date}}",
+      "day4Divider": "Day 4 / {{totalDays}} · {{date}} · 09:15 建仓研究",
+      "day4ToolTitle": "筛选消费龙头现金流与股息分位（命中 2 条合格资料）",
+      "day4ToolBody": "通过受控工具筛选沪深 300 现金流稳定标的，伊利股份 (600887) 分红率处于近 5 年高分位。",
+      "day4ToolMeta": "MCP search · 截止 04-03 23:59",
+      "day4SrSource": "年报现金流",
+      "day4SrTitle": "伊利股份 (600887) 现金分红与自由现金流摘要",
+      "day4SrSnippet": "经营活动现金流净额稳健覆盖资本开支，当前估值对应股息率具防御优势。",
+      "day4DecisionTitle": "决定新建底仓 · 伊利股份 (600887) 0 → 1,000 股 @ ¥26.50",
+      "day4DecisionBody": "按 ¥26.50 限价建仓 1,000 股（占总资产 ~26.5%），T+1 锁定至次日可卖。",
+      "day4DecisionMeta": "order.filled · 09:30",
+      "day4DecisionRationale": "以消费白马稳健分红作组合压舱石，首仓买入 1,000 股。",
+      "day4StratTP": "反弹至 ¥28.60–¥29.00 区间分批锁盈。",
+      "day4StratSL": "放量跌破 ¥25.20 止损离场。",
+      "day4Watch1": "乳制品动销高频跟踪",
+      "day4Watch2": "沪深 300 北向资金净流向",
+      "day4NextPlan": "T+1 锁定期间仅跟踪收盘估值，不做日内追涨。",
+      "day9Divider": "Day 9 / {{totalDays}} · {{date}} · 09:15 盘前评估",
+      "day9Title": "按提示词策略放弃追高短线题材股，维持持币观望",
+      "day9Body": "该短线标的 3 日振幅超 18% 且缺少基本面支撑，结合提示词中「不追高无基本面异动股」的约束，Agent 主动放弃买入，保留现金头寸。",
+      "day9Meta": "agent.hold · 09:15",
+      "day14Divider": "Day 14 / {{totalDays}} · {{date}} · 09:15 资源品建仓",
+      "day14ToolTitle": "检索 紫金矿业 (601899) 产量指引与有色库存（ev_011）",
+      "day14ToolBody": "铜矿产能稳步释放叠加海外库存去化，回踩 5 日均线给出较好盈亏比。",
+      "day14ToolMeta": "MCP search · 截止 04-17 23:59",
+      "day14SrSource": "公告披露",
+      "day14SrTitle": "紫金矿业 (601899) 一季度产量快报",
+      "day14SrSnippet": "矿产铜与矿产金产量同比稳步增长，单位开采成本保持同业低位。",
+      "day14DecisionTitle": "决定新建仓 · 紫金矿业 (601899) 0 → 600 股 @ ¥18.20",
+      "day14DecisionBody": "于 09:30 开盘按 ¥18.20 成交 600 股，当日收盘涨至 ¥19.12。",
+      "day14DecisionMeta": "order.filled · 09:30",
+      "day14DecisionRationale": "抓住前日缩量回踩 ¥18.40 后的开盘窗口建立 600 股观察仓。",
+      "day15Divider": "Day 15 / {{totalDays}} · {{date}} · 09:30 分散配置",
+      "day15Title": "决定新建仓 · 招商银行 (600036) 0 → 300 股 @ ¥31.60",
+      "day15Body": "平衡资源品波动，按 ¥31.60 买入 300 股高股息金融底仓（ev_012）。",
+      "day15Meta": "order.filled · 09:30",
+      "day15Rationale": "补充金融低波底仓，降低单一行业敞口。",
+      "day16Divider": "Day 16 / {{totalDays}} · {{date}} · 09:30 止盈换仓",
+      "day16Title": "平仓 伊利股份 1,000 股（+¥2,168.60）· 试探建仓 恒瑞医药 100 股",
+      "day16Body": "伊利股份达到 ¥28.81 目标区全额兑现，同时小仓位 ¥46.80 建仓恒瑞医药 (600276) 跟踪创新药催化。",
+      "day16Meta": "order.filled · 09:30",
+      "day16Rationale": "兑现消费底仓阶段收益，释放现金至 ¥77,028.60。"
+    }
+  },
+  "tour": {
+    "nudgeText": "首次来访？2 分钟看懂如何验证投资 Agent",
+    "nudgeStart": "开始体验",
+    "nudgeDismissAria": "关闭提示",
+    "dialogAria": "openOutcry 互动导览",
+    "stepsAria": "导览步骤跳转",
+    "stepCounter": "步骤 {{current}} / {{total}}",
+    "skip": "关闭导览",
+    "prev": "上一步",
+    "next": "下一步",
+    "finish": "完成体验",
+    "resetAndClose": "重置演示并关闭",
+    "resetDemoAria": "重置演示状态（保持导览开启）",
+    "collapseAria": "收起为底部精简条",
+    "expandAria": "展开导览说明卡片",
+    "tryItLabel": "动手试一下 · 页面可直接交互",
+    "archiveViewingHint": "当前正在浏览历史归档场景（只读档案）",
+    "offRouteHint": "当前已切换至其他页面自由浏览",
+    "backToMainRun": "切回 20 日主任务",
+    "locateStep": "定位本步页面",
+    "actions": {
+      "openOnboard": "打开接入新 Agent 弹窗",
+      "replayFlow": "重播盘前研究动画",
+      "day16Rotate": "Day 16 止盈换仓",
+      "autoPlay": "自动播放 20 日",
+      "pausePlay": "暂停播放",
+      "switchArchive": "切看历史归档场景",
+      "day4Entry": "Day 04 建仓研究",
+      "day14Zijin": "Day 14 紫金矿业建仓",
+      "day17Live": "回到今日 Day 17",
+      "openRerun": "复制配置新增对比曲线",
+      "openTrace": "查看紫金建仓三段溯源"
+    },
+    "checks": {
+      "proposalStep1Todo": "① 点右侧「批准」（批准瞬间资金不变，随后自动推进 09:30 开盘撮合）",
+      "proposalStep1Done": "① 已审批提交，正在自动串联 09:30 开盘撮合与 15:00 收盘结算",
+      "proposalStep2Todo": "② 等待自动走完 09:30 撮合与 15:00 收盘，看走势解罩与账本刷新",
+      "proposalStep2Done": "② 今日交易已收盘结算，可一键跑完剩余交易日或展开时间轴回查",
+      "liveLoggedTodo": "试试点右侧「按建议记账」或「按实际录入」，看下方生成建议与实盘对照",
+      "liveLoggedDone": "已分别记录 AI 建议与你的实际成交，有问题随时可带回训练场重调"
+    },
+    "steps": {
+      "connect": {
+        "req": "容易接入",
+        "short": "接入 Agent",
+        "title": "配好模型直接用，或接进你自己的 Agent",
+        "body": "懒得自己开发 Agent？选内置模板，填好模型、Base URL 和 API Key 测试连通就能跑；自己开发了 Agent，点「接入新 Agent」通过本地 Runner 接入，密钥留在本机不上传。"
+      },
+      "studio": {
+        "req": "锁定测试条件",
+        "short": "训练委托单",
+        "title": "把考场条件锁成一份固定委托单",
+        "body": "开跑前先把历史时段、沪深 300 标的池、1–3 个 Agent 的分工和初始资金固定下来；后面改完提示词或换模型，才能在完全相同的条件下公平重跑。"
+      },
+      "trace": {
+        "req": "完整交易流程",
+        "short": "盘前研究流",
+        "title": "先看 AI 现场做完盘前研究",
+        "body": "进场直接按真实日频节奏流式演示：先读截至昨收快照，再调工具查公告和 K 线，最后给出分析与买卖提案，全程截断未来信息。可点下方按钮随时重播。"
+      },
+      "proposal": {
+        "req": "真实规则与撮合",
+        "short": "审批与撮合",
+        "title": "点一次批准，自动走完开盘撮合与收盘",
+        "body": "盘前遮住未发生的开盘价，先跑 A 股真实交易规则检查（整手 / T+1 / 涨跌停）。点一次「批准」：先看到余额不变，随后自动推进 09:30 开盘成交与 15:00 收盘结算。"
+      },
+      "timeline": {
+        "req": "历史回溯复查",
+        "short": "20 日时间轴",
+        "title": "跑完当天，随时展开时间轴翻看历史",
+        "body": "想查前面哪天建仓、哪天止盈？随时展开 20 日时间轴，点任意交易日或按下播放键同步还原当天状态，也能在左栏切看其他历史归档场景。"
+      },
+      "review": {
+        "req": "可重复对照",
+        "short": "复盘与对照",
+        "title": "改一个配置重跑，好不好同图对比",
+        "body": "改了提示词、止损线或换了模型，到底有没有变强？点「复制配置重跑」在相同历史条件下生成新曲线并叠在同一张图上，点任意成交还能跳回当日现场。"
+      },
+      "live": {
+        "req": "实盘辅助",
+        "short": "实战工作台",
+        "title": "练顺手再带进实盘，只给建议不代下单",
+        "body": "沿用同样的界面跟踪手动维护的真实持仓，不连券商、不代下单。在自己券商操作完回来记一笔，系统把 AI 建议和你的实际操作分开留档，有问题随时带回训练场重调。"
+      }
     }
   }
 }

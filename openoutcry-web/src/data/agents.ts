@@ -41,7 +41,7 @@ export const AGENTS: Record<AgentId, AgentMeta> = {
     budgetTotal: 20,
     lastSession: '今天',
     builtin: true,
-    model: 'deepseek-v4-pro',
+    model: 'deepseek-chat',
     tools: 6,
     persona: '你是一位主观交易员，先看公告与政策，再用量价确认。盘前只研究不下单，开盘与尾盘才允许提出委托。',
     strategyTags: ['主观', '事件驱动'],

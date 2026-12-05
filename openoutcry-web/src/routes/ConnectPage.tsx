@@ -1,15 +1,17 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
-import { ArrowRight, Code2, Plus, SlidersHorizontal } from 'lucide-react'
+import { ArrowRight, CheckCircle2, Code2, Plus, ShieldCheck, SlidersHorizontal } from 'lucide-react'
 
 import { AGENT_ORDER, cardPathOf } from '../data/agents'
+import { maskApiKey, providerPresetOf, resolveNativeModelDraft } from '../data/models'
 import { formatAgent, formatAgentCardJson } from '../i18n/helpers'
 import { money } from '../lib/format'
 import { cn } from '../lib/utils'
 import { useDialog } from '../store/DialogProvider'
 import { useRun } from '../store/RunProvider'
 import { useTraining } from '../store/TrainingProvider'
+import { BuiltinModelConfigPanel } from '../components/connect/BuiltinModelConfigPanel'
 import { Badge } from '../components/ui/Badge'
 import { Button } from '../components/ui/Button'
 import { Card, CardContent, CardHeader } from '../components/ui/Card'
@@ -37,7 +39,7 @@ function KV({ k, v, last = false }: { k: string; v: string; last?: boolean }) {
  */
 export function ConnectPage() {
   const { state } = useRun('training')
-  const { records, setDraftAgent } = useTraining()
+  const { records, draftOverrides, setDraftAgent, saveAgentDraft } = useTraining()
   const { open } = useDialog()
   const { t } = useTranslation()
   const navigate = useNavigate()
@@ -45,8 +47,10 @@ export function ConnectPage() {
   const [selected, setSelected] = useState<AgentId>(state.agent)
   const [inspectTab, setInspectTab] = useState<'card' | 'json'>('card')
 
-  const card = formatAgent(selected, t)
-  const cardJson = formatAgentCardJson(selected, t)
+  const selectedOverride = draftOverrides[selected]
+  const card = formatAgent(selected, t, selectedOverride)
+  const cardJson = formatAgentCardJson(selected, t, selectedOverride)
+  const resolvedModel = card.builtin ? resolveNativeModelDraft(selectedOverride) : null
   const quotes = records.filter((r) => r.team.includes(selected)).map((r) => r.no)
 
   const goToMandate = () => {
@@ -73,12 +77,14 @@ export function ConnectPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)]">
+      <div data-tour="connect-roster" className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)]">
         <section aria-label={t('connect.listAria')} className="flex min-w-0 flex-col gap-3">
           {AGENT_ORDER.map((id) => {
-            const meta = formatAgent(id, t)
+            const override = draftOverrides[id]
+            const meta = formatAgent(id, t, override)
             const active = selected === id
             const inUse = state.agent === id
+            const verified = meta.builtin && Boolean(override?.connectionVerified)
             return (
               <Card
                 key={id}
@@ -95,13 +101,21 @@ export function ConnectPage() {
                     <span className="font-sans text-body font-semibold text-[var(--fg-0)]">
                       {meta.name}
                     </span>
-                    <Badge variant={inUse ? 'pine' : meta.cardOrigin === 'builtin' ? 'pine' : 'outline'}>
-                      {inUse
-                        ? t('connect.activeBadge')
-                        : meta.cardOrigin === 'builtin'
-                          ? t('connect.builtinBadge')
-                          : t('connect.localAcpBadge')}
-                    </Badge>
+                    <div className="flex items-center gap-1.5">
+                      {verified ? (
+                        <span className="inline-flex items-center gap-1 rounded-sm border border-[var(--line-lime)] bg-[var(--lime-soft)] px-2 py-0.5 font-mono text-micro font-medium text-[var(--lime)]">
+                          <CheckCircle2 size={11} aria-hidden />
+                          {t('connect.verifiedBadgeShort')}
+                        </span>
+                      ) : null}
+                      <Badge variant={inUse ? 'pine' : meta.cardOrigin === 'builtin' ? 'pine' : 'outline'}>
+                        {inUse
+                          ? t('connect.activeBadge')
+                          : meta.cardOrigin === 'builtin'
+                            ? t('connect.builtinBadge')
+                            : t('connect.localAcpBadge')}
+                      </Badge>
+                    </div>
                   </div>
 
                   <p className="mt-2 line-clamp-2 text-note leading-relaxed text-[var(--fg-2)]">
@@ -109,7 +123,7 @@ export function ConnectPage() {
                   </p>
 
                   <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-micro text-[var(--fg-2)]">
-                    <span className="font-mono">{meta.model}</span>
+                    <span className="font-mono text-[var(--fg-1)]">{meta.model}</span>
                     <span>{meta.riskProfile}</span>
                     <span className="font-mono tabular-nums">
                       {t('connect.capShort', { pct: meta.maxPositionPct })}
@@ -181,9 +195,39 @@ export function ConnectPage() {
                     </p>
                   </div>
 
+                  {card.builtin ? (
+                    <BuiltinModelConfigPanel
+                      agentId={selected}
+                      shortName={card.shortName}
+                      savedOverride={selectedOverride}
+                      onSave={(patch) => saveAgentDraft(selected, patch)}
+                    />
+                  ) : (
+                    <div className="flex items-start gap-2.5 rounded-xl border border-[var(--line-soft)] bg-[var(--bg-1)] px-4 py-3 text-micro leading-relaxed text-[var(--fg-2)]">
+                      <ShieldCheck size={15} aria-hidden className="mt-0.5 shrink-0 text-[var(--lime)]" />
+                      <span>{t('connect.externalKeyNotice')}</span>
+                    </div>
+                  )}
+
                   <div>
                     <KV k={t('connect.kvSourceVersion')} v={`${card.source} · ${card.version}`} />
                     <KV k={t('connect.kvModel')} v={card.model} />
+                    {resolvedModel ? (
+                      <>
+                        <KV
+                          k={t('connect.kvEndpoint')}
+                          v={`${t(providerPresetOf(resolvedModel.provider).labelKey)} · ${resolvedModel.baseUrl || '—'}`}
+                        />
+                        <KV
+                          k={t('connect.kvApiKey')}
+                          v={
+                            resolvedModel.apiKey
+                              ? t('connect.apiKeyConfigured', { masked: maskApiKey(resolvedModel.apiKey) })
+                              : t('connect.apiKeyNotConfigured')
+                          }
+                        />
+                      </>
+                    ) : null}
                     <KV k={t('connect.kvRiskHolding')} v={`${card.riskProfile} · ${card.holdingPeriod}`} />
                     <KV k={t('connect.kvDefaultCapital')} v={money(card.initialCash)} />
                     <KV
@@ -216,7 +260,7 @@ export function ConnectPage() {
               )}
 
               <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-[var(--line-soft)] pt-5">
-                <Button variant="ghost" size="sm" onClick={() => open({ kind: 'agent', agentId: selected })}>
+                <Button variant="ghost" size="sm" onClick={() => open({ kind: 'agent', agentId: selected, mode: 'draft' })}>
                   {t('connect.btnEditDraft')}
                 </Button>
                 <Button variant="solid" size="sm" onClick={goToMandate}>

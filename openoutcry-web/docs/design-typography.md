@@ -1,289 +1,264 @@
 # 排版与响应式规范（design-typography）
 
 > 适用：openOutcry Web 原型（`openoutcry-web/`）
-> 生效日期：2026-10-29（第二版：字号整体上调 + 最小字号升级为全局硬约束）
-> 落地位置：`src/styles/tokens.css`（令牌）、`src/styles/index.css`（`text-*` 工具类）
-> 一句话原则：**字号放不下就删元素，永远不要缩字。**
+> 版本与生效日期：**v3（2026-11-25 · Signal Grid 深色仪器高可读标尺）**
+> 唯一真源：`src/styles/tokens.css`（`--fs-*`、`--lh-*`、`--control-h-*`、`--rail`）与 `src/styles/index.css`（`text-*` 工具类）
+> 一句话原则：**字号放不下就改容器或删元素，永远不要缩字。**
 
 ---
 
 ## 0. 全局硬约束（先读这一段）
 
-**任何可见文字，计算后的 `font-size` 不得低于 13px。** 这不是建议，是构建约束：
-`npm run check:type` 会逐路由、逐文本节点测量，出现 1 处违例即退出码 1。
+**任何可见文字，计算后的 `font-size` 不得低于 `14px`（`--fs-min`）。** 这不是建议，是构建门禁：
+`npm run check:type` 会静态扫描源码并启动无头浏览器逐路由、逐文本节点测量，出现 1 处违例即退出码 `1`。
 
 | # | 约束 | 数值 | 由谁保证 |
 |---|---|---|---|
-| C1 | **最小字号**：任何可见文字（含微标签、图表刻度、时间戳） | **≥ 13px** | `--fs-micro` 下限 13px + `check:type` 运行时断言 |
-| C2 | 正文/读数类文字 | ≥ 17px | `--fs-body` |
-| C3 | 说明、副行、表格注释 | ≥ 15px | `--fs-sm` |
-| C4 | **不许写死 px 字号**：`text-[12px]`、`font-size: 12px` 一律驳回 | 0 处 | `check:type` 静态扫描（仅 `tokens.css` 的 clamp 允许出现 px） |
-| C5 | 字号只从令牌/工具类里选：`text-micro / note / data / body / row / h2 / kpi / h1 / display` | — | 代码评审 + 静态扫描 |
-| C6 | 装不下时**删元素或压 padding**，不许缩字、不许改行高凑数 | — | 密度预算（第 4 节） |
-| C7 | 横向溢出 0，且 200% 缩放不丢内容 | 0px | `check:type` + `audit:ui` |
+| C1 | **全局最小字号**：任何可见文字（含微标签、图表刻度、时间戳、Mermaid 边标签） | **≥ 14px** | `--fs-min` / `--fs-micro` 下限 14px + `check:type` 运行时断言 |
+| C2 | **正文与对话类文字** | **≥ 16.5px（1440 桌面 18px）** | `--fs-body`（`clamp(16.5px, 0.16vw + 15.7px, 18.5px)`） |
+| C3 | **说明、副行、按钮、表格注释** | **≥ 15px（1440 桌面 16.2px）** | `--fs-sm`（`clamp(15px, 0.14vw + 14.2px, 16.5px)`） |
+| C4 | **数据与金额读数** | **≥ 16px（1440 桌面 17px）** | `--fs-data`（`clamp(16px, 0.14vw + 15px, 17.5px)`） |
+| C5 | **禁止写死 px 字号**：TSX 里 `text-[12px]`、CSS 里 `font-size: 12px` 一律驳回 | **0 处** | `check:type` 静态扫描（仅 `tokens.css` 的令牌定义允许写 `px`） |
+| C6 | **字号只从九个语义类里选**：`text-micro / note / data / body / row / h2 / kpi / h1 / display` | — | 代码评审 + `check:type` 静态扫描 |
+| C7 | **空间不够只准调布局或删信息，不准缩字**（含 `@media (max-height)` 矮屏场景） | — | 容器查询（`@container`）+ 密度预算（第 4 节） |
+| C8 | **横向溢出 0px，且 200% 缩放不丢内容** | **0px** | `check:type` + `audit:ui`（7 路由 × 5 视口） |
 
-为什么会违反 C1：写死的 `text-[10px]` 会绕过 `clamp()` 的下限，于是同一个页面在
-2560 宽屏和 390 手机上都是 10px——这就是 2026-10-29 之前工作室页面的状态
-（212 个文本节点里 176 个 ≤ 12.5px，最小 10px）。现在这类写法在源码里已经清零。
+### 背景：为什么从 v2（13px）升级到 v3（14px / 18px）
+
+2026-11-11 的「Signal Grid」深色重构把底色换成墨绿黑 `#070a08`，但同时把字号整体回缩到了 `--fs-body: 14–15px`、`--fs-sm: 13–13.5px`、`--fs-micro: 13px`，导致 1440 桌面下 **96%–98% 的文本节点落在 13–15px 区间**。在深色低反差表面、中文方块字扫读以及投影答辩场景下，这种字号偏小且层级拉不开。v3 重新把桌面正文拉回 **18px**、把全局硬下限从 13px 提到 **14px**，同时通过容器查询与 SVG `viewBox` 协同防止放大后发生裁切。
 
 ### 怎么用（给写代码的人）
 
 ```tsx
-// ❌ 一律不许
-<span className="text-[10px]">交易日历受控</span>
+// ❌ 一律不许：写死 px、使用 Tailwind 默认字号类（text-xs / text-sm / text-base），或用 text-[length:var(--fs-*)] 绕路
+<span className="text-[12px]">交易日历受控</span>
+<p className="text-sm">说明文字</p>
 
-// ✅ 微标签（13–14px，等宽大写 + 字距）
+// ✅ 微标签 / 铭牌 / 时间戳（14–15px，1440 下 14.6px）
 <span className="font-mono text-micro uppercase tracking-[0.1em]">交易日历受控</span>
 
-// ✅ 说明 / 选项 / 数值（15–16px）
+// ✅ 说明 / 按钮 / 表单值 / 表格值（15–16.5px，1440 下 16.2px）
 <span className="text-note">09:15 研究 · 09:30 起撮合</span>
 
-// ✅ 正文 / 读数（17–18px）
+// ✅ 独立金融数值（16–17.5px，1440 下 17px，等宽数字对齐）
+<span className="font-mono text-data tabular-nums">+¥3,762.60</span>
+
+// ✅ 正文 / 对话 / 字段标题（16.5–18.5px，1440 下 18px）
 <p className="text-body">选一段时间、一篮子标的、一队 Agent。</p>
 ```
 
 ---
 
-## 1. 最小字号表（硬下限）
+## 1. 九级字号标尺与硬下限表
 
-| 类别 | 变量 | 工具类 | 硬下限 | 用在哪 | 不许低于的理由 |
-|---|---|---|---|---|---|
-| 列表行主名 row | `--fs-row` | `text-row` | **21px** | 台账一行的主标题、委托单摘要句 | 行标题是一屏内最强的扫读锚点，需明显高于正文 |
-| 正文 body | `--fs-body` | `text-body` | **17px** | 段落、对话正文、事件正文、指南文字 | GOV.UK 正文 19px、Material body-large 16sp、Apple 17pt，本项目取 17px 作下限；也是 iOS 输入框不触发缩放的 16px 门槛之上 |
-| 数据数字 data | `--fs-data` | `text-data` | **16px** | 金额、比率、表格数值（等宽 + tabular-nums） | 数字要能逐位比对，小于 15px 时 0/8、1/7 易混 |
-| 辅助说明 sm | `--fs-sm` | `text-note` | **15px** | 选项说明、表格副行、卡片注释、提示条 | CJK 在 100% 缩放下 15px 是「扫读不费力」的门槛；13px 只能算「勉强辨认」 |
-| 等宽微标签 micro | `--fs-micro` | `text-micro` | **13px** | `.label`/`.chip`/`.tag`/时间戳/大写 + 字距的拉丁标签 | 大写字母 + 字距本身降低可读性，13px 是它的补偿下限，也是**全局绝对下限** |
-| KPI 显示值 | `--fs-kpi` | `text-kpi` | **24px** | 账户净值、净收益等大数字 | 一级信息必须一眼可读 |
-| 页面标题 h1 | `--fs-h1` | `text-h1` | **30px** | 页面主标题 | 与正文形成 ≥1.6 倍层级差 |
-| 区块标题 h2 | `--fs-h2` | `text-h2` | **20px** | 卡片/区块标题、弹窗标题 | 与正文形成 ≥1.1 倍层级差且不低于 20px |
-| 大标题 display | `--fs-display` | `text-display` | **40px** | 页面 hero 主句 | 只在 hero 出现一次，避免和 h1 抢位 |
-| 纯装饰 | — | — | 不限 | 分隔符、印章边角、图形内无信息线条 | 不承载信息，故不受限；**任何承载信息的文字都不许低于 13px** |
+v3 修正了早期标尺中「`row (21–26px)` 反超 `h2 (20–23px)`」的倒挂问题，保证九级字号在视觉权重上**严格单调递增**。
 
-### 依据（公开规范，链接已核实）
+| 层级 | CSS 变量 | Tailwind 工具类 | 硬下限（390px） | 1440px 实算 | 上限（1920px） | 用在哪 | 不可低于的理由 |
+|---|---|---|---|---|---|---|---|
+| 微标签 micro | `--fs-micro` | `text-micro` | **14.0px** | **14.6px** | 15.0px | `.label`、`.chip`、`.stamp`、时间戳、图表刻度、Mermaid 边标签 | 深底大写 + 字距降低识别度，14px 是暗底 CJK/拉丁混排的安全底线 |
+| 辅助说明 sm | `--fs-sm` | `text-note` | **15.0px** | **16.2px** | 16.5px | 选项名、按钮、页签、KV 键值、表格行、卡片注释、提示条 | 中文 100% 缩放下「不费力扫读」门槛，兼顾按钮与表格清晰度 |
+| 数据数值 data | `--fs-data` | `text-data` | **16.0px** | **17.0px** | 17.5px | 盈亏/金额读数、状态卡数字、`run-cell b`（配 `tabular-nums`） | 金融数值需逐位比对，17px 让 `0/8`、`1/7`、`+/-` 在暗底上清晰区分 |
+| 正文 body | `--fs-body` | `text-body` | **16.5px** | **18.0px** | 18.5px | 段落、`.deck`、对话正文、输入框（移动端自动跳过 iOS <16px 缩放）、字段标题 | 对齐桌面舒适阅读基准（18px）与移动 ≥16px 门槛 |
+| 列表行主名 row | `--fs-row` | `text-row` | **18.0px** | **20.0px** | 21.0px | 台账行主标题、提案/建议单主标题、委托摘要句、MDX `h3` | 一屏内的次级扫读锚点，明显高于正文但严禁反超区块 `h2` |
+| 区块标题 h2 | `--fs-h2` | `text-h2` | **20.0px** | **23.0px** | 24.0px | `.sect-hd` / `.page h2`、品牌名 `openOutcry`、弹窗标题 | 建立分节坐标系，保持大于 `row` 的层级秩序 |
+| KPI 显示值 | `--fs-kpi` | `text-kpi` | **22.0px** | **26.4px** | 29.0px | 顶部 `StatBand` 净值/收益（工作台内按 `0.88×` 缩放约 23.2px） | 第一眼判读指标，不靠变色抢眼而靠字号与等宽字重 |
+| 页面标题 h1 | `--fs-h1` | `text-h1` | **28.0px** | **34.0px** | 36.0px | 各路由 `.pagehead h1`、模拟时钟 `.big-clock`、窄屏 Hero 主句 | 与 18px 正文形成约 1.89× 层级差 |
+| 主视觉 display | `--fs-display` | `text-display` | **36.0px** | **48.0px** | 52.0px | 委托台 Hero 主句、步骤序号 `.step-no` | 仅作页面首屏主锚点，避免与常规 `h1` 抢位 |
+| 纯装饰 | — | — | 不限 | — | — | 6px 方点、分隔线、非文本图形 | 不承载可阅读文字即可；**任何承载信息的文本均 ≥ 14px** |
 
-- WCAG 2.2 · 1.4.4 Resize Text（文本可放大到 200% 而不丢内容）：<https://www.w3.org/WAI/WCAG22/Understanding/resize-text>
-- WCAG 2.2 · 1.4.12 Text Spacing（行高、字距、段距可调）：<https://www.w3.org/WAI/WCAG22/Understanding/text-spacing>
-- WCAG 2.2 · 1.4.3 Contrast Minimum（对比度 4.5:1 / 大字 3:1）：<https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum>
-- GOV.UK Design System · Type scale（正文 19px，明确拒绝“为了塞内容缩小字号”）：<https://design-system.service.gov.uk/styles/type-scale>
-- GOV.UK 设计笔记 · 把排版标尺做得更可访问：<https://designnotes.blog.gov.uk/2022/12/12/making-the-gov-uk-frontend-typography-scale-more-accessible>
-- iOS Safari 输入框小于 16px 会触发页面自动缩放：<https://css-tricks.com/16px-or-larger-text-prevents-ios-form-zoom/>
-- 最小可读字号的实务综述：<https://www.a11y-collective.com/blog/wcag-minimum-font-size>
+### 依据（公开规范）
 
-> 注：Apple HIG 正文基准 17pt、Material 3 body-large 16sp。本项目把 17px 定为正文**下限**、
-> 18px 定为大屏上限；13px 只是「微标签」的下限，不是正文的下限。
+- WCAG 2.2 · 1.4.4 Resize Text（200% 缩放不丢内容）：<https://www.w3.org/WAI/WCAG22/Understanding/resize-text>
+- WCAG 2.2 · 1.4.12 Text Spacing：<https://www.w3.org/WAI/WCAG22/Understanding/text-spacing>
+- WCAG 2.2 · 1.4.3 Contrast Minimum（正文 ≥4.5:1，大字 ≥3:1）& 1.4.11 Non-text Contrast（控件轮廓 ≥3:1）
+- GOV.UK Design System · Type scale：<https://design-system.service.gov.uk/styles/type-scale>
+- iOS Safari 输入框 `<16px` 自动缩放规避：<https://css-tricks.com/16px-or-larger-text-prevents-ios-form-zoom/>
 
 ---
 
-## 2. 流体字号标尺与工具类
+## 2. 流体字号公式、工具类与五视口实算值
 
-根字号 16px。所有级别用 `clamp(下限, 流式, 上限)`，**下限即第 1 节的硬下限**，
-因此任何视口都不会跌破。令牌在 `src/styles/tokens.css`：
+根字号 `16px`。所有字号均由 `src/styles/tokens.css` 的 `clamp(下限, 流式, 上限)` 生成：
 
 ```css
 :root {
-  --fs-min:     13px;                                  /* 全局绝对下限 */
-  --fs-display: clamp(40px, 1.18vw + 35.4px, 56px);
-  --fs-h1:      clamp(30px, 0.52vw + 27.97px, 38px);
-  --fs-h2:      clamp(20px, 0.26vw + 18.98px, 23px);
-  --fs-kpi:     clamp(24px, 0.52vw + 21.97px, 32px);
-  --fs-row:     clamp(21px, 0.45vw + 19.2px, 26px);
-  --fs-body:    clamp(17px, 0.10vw + 16.6px, 18px);
-  --fs-sm:      clamp(15px, 0.10vw + 14.6px, 16px);
-  --fs-data:    clamp(16px, 0.10vw + 15.6px, 17px);
-  --fs-micro:   clamp(13px, 0.10vw + 12.6px, 14px);
+  --fs-min:     14px;
+  --fs-display: clamp(36px, 1.3vw + 29.3px, 52px);
+  --fs-h1:      clamp(28px, 0.7vw + 23.9px, 36px);
+  --fs-h2:      clamp(20px, 0.32vw + 18.4px, 24px);
+  --fs-kpi:     clamp(22px, 0.55vw + 18.5px, 29px);
+  --fs-row:     clamp(18px, 0.22vw + 16.8px, 21px);
+  --fs-body:    clamp(16.5px, 0.16vw + 15.7px, 18.5px);
+  --fs-data:    clamp(16px, 0.14vw + 15px, 17.5px);
+  --fs-sm:      clamp(15px, 0.14vw + 14.2px, 16.5px);
+  --fs-micro:   clamp(14px, 0.08vw + 13.4px, 15px);
 
-  --lh-body: 1.6;  --lh-sm: 1.5;  --lh-micro: 1.3;  --lh-data: 1.25;
+  --lh-body:  1.65;
+  --lh-sm:    1.55;
+  --lh-micro: 1.35;
+  --lh-data:  1.25;
 }
 ```
 
-`src/styles/index.css` 把标尺映射成 Tailwind 工具类（`@theme inline`），
-TSX 里只认这九个类：
+`src/styles/index.css` 的 `@theme inline` 将上述令牌映射为九个 Tailwind 工具类：`text-micro`、`text-note`（对应 `--fs-sm`）、`text-data`、`text-body`、`text-row`、`text-h2`、`text-kpi`、`text-h1`、`text-display`。
 
-| 令牌 | 工具类 | 用途 |
-|---|---|---|
-| `--fs-micro` | `text-micro` | 微标签、时间戳、序号、图表刻度 |
-| `--fs-sm` | `text-note` | 说明、副行、选项名、表格值 |
-| `--fs-data` | `text-data` | 金额/比率（配 `font-mono tabular-nums`） |
-| `--fs-body` | `text-body` | 正文、对话、字段标题 |
-| `--fs-row` | `text-row` | 台账行主名、委托单摘要 |
-| `--fs-h2` | `text-h2` | 区块标题、弹窗标题 |
-| `--fs-kpi` | `text-kpi` | KPI 数字 |
-| `--fs-h1` | `text-h1` | 页面标题 |
-| `--fs-display` | `text-display` | hero 主句 |
-
-### 五个视口的实际计算值（已复核）
+### 五个视口的计算字号（px）
 
 | 级别 | 390 | 768 | 1280 | 1440 | 1920 |
 |---|---|---|---|---|---|
-| display | 40.0 | 44.5 | 50.5 | 52.4 | 56.0 |
-| h1 | 30.0 | 32.0 | 34.6 | 35.5 | 38.0 |
-| h2 | 20.0 | 21.0 | 22.3 | 22.7 | 23.0 |
-| kpi | 24.0 | 26.0 | 28.6 | 29.5 | 32.0 |
-| row | 21.0 | 22.7 | 25.0 | 25.7 | 26.0 |
-| body | 17.0 | 17.4 | 17.9 | 18.0 | 18.0 |
-| data | 16.0 | 16.4 | 16.9 | 17.0 | 17.0 |
-| note（sm） | 15.0 | 15.4 | 15.9 | 16.0 | 16.0 |
-| micro | 13.0 | 13.4 | 13.9 | 14.0 | 14.0 |
+| `display` | 36.0 | 39.3 | 45.9 | 48.0 | 52.0 |
+| `h1` | 28.0 | 29.3 | 32.9 | 34.0 | 36.0 |
+| `h2` | 20.0 | 20.9 | 22.5 | 23.0 | 24.0 |
+| `kpi` | 22.0 | 22.7 | 25.5 | 26.4 | 29.0 |
+| `row` | 18.0 | 18.5 | 19.6 | 20.0 | 21.0 |
+| `body` | 16.5 | 16.9 | 17.7 | 18.0 | 18.5 |
+| `data` | 16.0 | 16.1 | 16.8 | 17.0 | 17.5 |
+| `note (sm)` | 15.0 | 15.3 | 16.0 | 16.2 | 16.5 |
+| `micro` | 14.0 | 14.0 | 14.4 | 14.6 | 14.9 |
 
-**行高**：正文 1.6；说明 1.5；微标签 1.3；数据 1.25；标题 1.15–1.3。
-**条数**：同一屏出现的字号档位不超过 4 档（例如 22.7 / 18 / 16 / 14），
-再多就是层级失控，不是信息量大。
+**同屏字号档位**：单屏核心层级控制在 4 档左右（例如 `34 / 23 / 18 / 16.2` 或 `26.4 / 20 / 18 / 14.6`），避免层级碎片化。
 
 ---
 
-## 3. 密度预算（回答“元素过多”）
+## 3. 组件、容器与图表联动规范（v3 新增）
 
-字号定死之后，密度只能靠**删元素**解决。规则：
+字号放大后，如果不同步调整外框宽度、容器查询与 SVG `viewBox`，必然出现「字变大了但数字被裁、控件挤换行、图表刻度缩回 11px」的问题。必须同步遵守以下四条联动规则：
 
-1. **一屏（1440×900）内独立信息块 ≤ 12**。超了就必须合并卡片或折叠。
-2. **单卡数值 ≤ 6**。第 7 个开始就是噪音，改成展开区。
-3. **同一屏出现 ≥3 个同类微型标签**（chip/tag/stamp），合并成一行带分隔的快照行。
-4. **一屏最多 2 个主按钮**，其余收进「更多 ▾」（`<details>` 即可）。
-5. **同一个事实只出现一次**：状态如果在页头说了，卡片里就不再重复。
-6. 任何“为了塞下而缩小字号”的方案一律驳回——先删。
+1. **外壳与控件尺度同步上调（`tokens.css` / `geometry.css` / `chrome.css`）**：
+   - 左侧栏宽度 `--rail: 280px`（原 `268px`），保证 `16.2px` 导航项与两级任务树不提前截断；
+   - 内容页宽度 `.page { max-width: 1240px }`（原 `1120px`），长文档阅读容器 `.mdx-doc` 保持 `max-width: 960px` 控制行宽；
+   - 控件高度四档令牌：`--control-h-xs: 28px`、`--control-h-sm: 34px`、`--control-h-md: 40px`、`--control-h-lg: 46px`；步进器 `.stepper` 与工作台抽屉按钮 `.bench-act` 统一走 `--control-h-sm`（`34px`）；
+   - 双栏工作台 `.bench-grid` 左会话栏采用流式宽 `clamp(330px, 27vw, 410px)`，让 `1280px` 下右侧工作台保有更宽操作空间。
 
-### 已执行的删减记录
+2. **`StatBand` 使用容器查询而非仅靠视口宽度（`ui.css` / `training.css`）**：
+   - `.band` 开启 `container-type: inline-size`：容器宽 **`> 680px` 时 4 列**、**`≤ 680px` 折成 2×2**、**`≤ 380px` 折成单列**；
+   - `.band-cell b` 强制 `white-space: nowrap`，禁止 `+¥4,555.00` 的符号与数字断成两行；
+   - 训练场 / 实战工作台内 `.bench-band .band-cell b` 采用 `calc(var(--fs-kpi) * 0.88)`（1440 下约 `23.2px`）并收紧内距 `16px 14px 18px`，使 1440 桌面保住单排 4 列而 1280 桌面自动优雅折成 2×2（修复此前 1280px `/live` 净值裁切问题）。
 
-| 位置 | 删前 | 删后 | 理由 |
-|---|---|---|---|
-| 训练场右栏 | 预算卡 + 可信度卡 + 明细卡 = 3 张 | 运行状态卡 + 明细卡 = 2 张 | 两张卡讲的是同一件事（运行是否可信），合并 |
-| 运行状态卡内容 | 预算 2 条 meter + 可信度 3 行 | 预算 1 条 + 2 行（轨迹 / 协作） | 「资料时点」「研究出口」已在顶部 band 出现，卡片内删掉 |
-| 训练场页头 | 运行快照 / 回放轨迹 / 暂停 / 中止 = 4 个按钮 | 回放轨迹 + 更多 ▾（内含快照/暂停/中止） | 一屏主按钮 ≤2 |
-| 台账筛选 | 全部/思考/工具/订单/人工 = 5 个 chip | 全部/思考/工具与订单/人工 = 4 个 | 「工具」「订单」对用户是同一个心智：它做了操作 |
-| Agent 卡 facts | 版本 / 最近会话 / 资格 / 调用预算 = 4 格 | 版本 / 调用预算 = 2 格 | 最近会话并入描述句，资格改用印章表达 |
-| 顶部 band 标签 | 资料时点/研究出口/轨迹完整性/评测资格/协作方式 = 5 项 | 4 项 | 协作方式移到运行状态卡，避免同屏重复 |
-| 工作室运行卡卡头 | 「当前训练 № 0042」+「3 / 20 交易日」两个元素 | 卡头只留标题，进度改成卡内「进度 3 / 20 交易日 + 进度条」 | 字号放大后卡头装不下两件事，且进度条本来就在卡里，同一事实只说一次 |
+3. **SVG 图表 `viewBox` 视觉保真规范（`components/charts/*`）**：
+   - SVG `<text>` 里的 `var(--fs-micro)` 会按 `容器真实宽度 / viewBox.width` 等比例缩放；若 `viewBox` 过大（例如 720 塞进 520px 卡片），14.6px 刻度视觉上会缩成 `10.5px`；
+   - 约定：**图表 `viewBox` 宽度与 1440 桌面实际渲染宽度的缩放比应保持 `≥ 0.85×`**，并为刻度文字留足左右边距：
+     - `EquityChart`：`W = 600`（原 `720`），`P = { l: 74, r: 16, t: 16, b: 30 }`
+     - `DrawdownChart`：`W = 380`（原 `420`），`P = { l: 64, r: 16, t: 16, b: 30 }`
+     - `ToolUsageChart`：`W = 380`（原 `420`），`ROW = 42`，`P = { l: 124, r: 40, t: 14 }`
+
+4. **预渲染 Mermaid SVG 消费端兜底（`docs.css`）**：
+   - `build-diagrams.mjs` 烘出的 Mermaid SVG 内部带有 `10px`/`12px` 内联样式；`docs.css` 在消费端强制对 `.edgeLabel`、`span`、`p`、`.noteText`、`.loopText`、`.sequenceNumber` 覆写 `font-size: var(--fs-micro) !important`，保证 `/guide` 下的流程图同样满足 `≥ 14px` 硬约束。
 
 ---
 
-## 4. 间距、触控与行宽
+## 4. 密度预算（放不下就删，不许缩字）
 
-- **基栅格 4px**：间距取 4/8/12/16/24/32，不出现 5、7、13 这类值。
-- **段落间距** 0.75em；**卡片内距** ≥1em（当前 12–16px）。
-- **点击热区**：桌面 ≥40×40px，移动 ≥44×44px（按钮视觉高 30–36px + 外扩热区）。
-- **输入控件**：高度 36px，字号 ≥15px（移动端 17px，避免 iOS 自动缩放）。
-- **侧栏**：`--rail` 236px —— 15px 的索引说明要能一行放下「受控历史市场 · 可审计运行」。
-- **行宽**：正文 60–75ch，超过就分栏或收窄容器（当前 `.deck` 限制 54–64ch）。
-- **纵向节奏**：字号放大后，靠压缩 padding 而不是缩字来维持信息量。
+1. **一屏（1440×940）内独立信息块 ≤ 12**。超了优先合并卡片或折叠进抽屉。
+2. **单卡数值 ≤ 6**。超出改成可展开区。
+3. **同一屏出现 ≥ 3 个同类微型标签**（chip/tag/stamp），合并成一行带分隔的快照行。
+4. **一屏最多 2 个主按钮**，次级操作收进抽屉（`RunDrawer`）或折叠菜单。
+5. **同一个事实只出现一次**：状态在页头说了，卡片里不再重复。
+6. **任何“为了塞下而缩小字号”的方案一律驳回**——改容器或先删信息。
 
 ---
 
 ## 5. 断点策略
 
-| 断点 | 现状 | 结论 |
+| 断点 | 作用位置 | 行为 |
 |---|---|---|
-| max-width 900 | 侧栏收起、报头精简 | 保留，属于布局断点 |
-| max-width 1080 | 三栏 → 单栏、图表堆叠 | 保留 |
-| max-width 1240 | 工作台三栏 → 单栏 | 保留；可改为容器查询（卡片在窄容器里就该堆叠） |
-| max-height 1120 | 压缩页头与卡片内距，保证审批卡在首屏 | 保留，但**只压 padding，不压字号** |
-| max-height 820 / 760 | 进一步压缩、隐藏 band 标签 | 保留；隐藏的是次要信息而非正文 |
-
-后续可选：把卡片级布局（facts 几列、图表堆叠）改成 `@container`，与视口解耦。
+| `@container (max-width: 680px)` / `(max-width: 380px)` | `.band`（`ui.css`） | 按数字带实际宽度切换 4 列 → 2×2 → 1 列，不依赖猜测视口 |
+| `@media (max-width: 1240px)` | `.bench`（`training.css`） | 窄屏工作台流式单栏堆叠 |
+| `@media (max-width: 1080px)` | `.hero-grid` / `.charts` / `.steps` / `.cols` | 英雄区、图表双栏、三步卡（`minmax(0, 1fr)` + `.step { min-width: 0 }`）与双栏文本切单栏 |
+| `@media (max-width: 1023px)` | `.app-frame` / `.rail` / `.bench-grid` | 左侧常驻栏切为移动端抽屉，工作台切为 `MobileTaskView` + 助手浮动页 |
+| `@media (max-width: 900px)` | `.page` | 页面内边距收窄为 `22px 18px 72px` |
+| `@media (max-height: 1120px)` / `820px` | 仅限工作台滚动区 | **只压缩留白与 `.ledger-body` 高度，严禁再缩字号或单行截断 `.deck`** |
 
 ---
 
-## 6. 中文排版附则
+## 6. 中文排版与字体族规范（Signal Grid）
 
-- **中文不加 `letter-spacing`**（会变散）。字距只用于拉丁大写微标签（`.label`/`.chip`），取值 0.12–0.22em。
-- 数字一律 `font-variant-numeric: tabular-nums`，金额用等宽栈，保证纵向对齐。
-- 中英混排：中文与拉丁/数字之间留一个空格（源码里显式打，不依赖自动排版）。
-- 标点用全角；括号在中文语境用（）而不是 ()。
-- 标题用衬线（Georgia + Songti/SimSun），正文用系统中文（PingFang SC / Microsoft YaHei），数字用 JetBrains Mono / Cascadia / Consolas。**不联网加载字体**，保证离线可跑。
+- **字体族（全站只保留两套无衬线材质 + 一套等宽数字）**：
+  - 标题与正文（`--display` / `--sans`）：`'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, sans-serif`（已弃用斜体展示字与衬线大标题，标题层级靠字号、字重 `600` 与留白拉开）。
+  - 英文铭牌与序号（`--cond`）：本地打包 `'Oswald'`（`/fonts/oswald-500.woff2`，零外链依赖），仅用于短英文标签/序号，字距 `0.18em–0.2em`；中文主体**不加宽 `letter-spacing`**。
+  - 数值、时间与代码（`--mono`）：`'JetBrains Mono', 'Geist Mono', 'Cascadia Mono', Consolas, 'Courier New', monospace`，关键数值容器统一 `font-variant-numeric: tabular-nums`。
+- **行宽与断行**：`.deck` 限 `56ch–64ch`，`.mdx-doc` 限 `960px`，`text-wrap: pretty` 收回段尾孤字。
+- **中英混排与标点**：中文与英文/数字之间留一个半角空格；中文语境使用全角标点与中文括号 `（）`。
 
 ---
 
-## 7. 反模式清单（本项目已修正）
+## 7. 反模式清单（已修正与严禁回退项）
 
-| 反模式 | 修正前 | 现在 |
+| 反模式 | 曾经出现的问题 | v3 正确做法 |
 |---|---|---|
-| 整页写死 px，绕过 clamp | 工作室 28 处 `text-[10px]`…`text-[13px]`（实测最小 10px） | 全部改为 `text-micro/note/body/row`，源码 0 处写死 px |
-| 微标签缩到 8–9px | 对话面板 `.ev-seq 9.5px`、头像 9px、时间戳 9px | `text-micro`（13–14px） |
-| 说明文字当正文用小字 | `.note 11.5px`、`.agent-desc 12.5px` | `text-note`（15–16px） |
-| 事件正文比正文小两号 | `.ev-text 12.5px`、对话气泡 13px | `text-body`（17–18px） |
-| 图表刻度 11px | SVG `fontSize="11"/"11.5"/"12"` | 13px，并同步加大绘图区左侧留白（回撤 56 / 净值 68 / 工具 108） |
-| 写死 px 不随视口变化 | 静态扫描 0 处 | `check:type` 静态层守住 |
-| 矮屏缩字号 | 26px/22px/24px 硬覆盖 | `calc(var(--fs-h1) * 0.92)` 这类比例压缩 |
-
-**禁止**：任何新增的 `font-size: 12px` 之类硬编码；新增文字时必须从九个工具类里选一档。
+| 深色重构回缩基础令牌 | `--fs-body` 被压到 14–15px、`--fs-sm` 压到 13px，1440 下 96%+ 文本 ≤15px | `tokens.css` 全局上调至正文 18px、说明 16.2px、微标签下限 14px |
+| 写死 px 或 Tailwind 默认类 | `text-[10px]` / `text-xs` 绕过流体标尺 | 全站仅允许九个语义类，`check:type` 静态扫描 0 处违规 |
+| 矮屏媒体查询偷缩字号 | `@media (max-height: 820px)` 把 `h1` 乘以 0.84、把 `.deck` 截断成省略号 | 移除字号缩小与文本截断规则，只压缩滚动区高度 |
+| `StatBand` 只看视口不看容器 | `1280px` `/live` 卡片只有 ~606px 却硬排 4 列，右侧金额被裁掉 | `.band` 改用 `@container (max-width: 680px)` 自动折 2×2 + `white-space: nowrap` |
+| Grid 子项未设 `min-width: 0` | `390px` `/connect` 内 `pre.code` 撑出 8px 横向溢出 | `.steps` 改 `minmax(0, 1fr)` 且 `.step` 加 `min-width: 0` |
+| SVG `viewBox` 过度压缩文字 | 720 宽 `viewBox` 缩进 520px 卡片，刻度视觉掉到 ~10.5px | 收窄 `viewBox`（`600` / `380` / `380`），同步加宽左侧刻度边距 |
+| 旧版 `length` 内联映射残留 | 局部写 `text-[length:var(--fs-sm)]` | 统一收敛为 `text-micro / text-note / text-body` |
 
 ---
 
 ## 8. 验收标准与实测结果
 
-### 标准
+### 验收标准
 
-1. 六个路由 × 三个视口，**所有可见文本节点的 computed font-size ≥ 13px**；
-2. 承载信息的正文 ≥ 17px，说明 ≥ 15px；
-3. 200% 缩放后不出现横向滚动；
-4. 控制台零报错。
+1. 七个路由（`studio / training / live / review / connect / protocol / guide`）× 五个视口（`390 / 768 / 1280 / 1440 / 1920`）：**所有可见文本节点 computed `font-size` ≥ 14px**；
+2. 静态扫描：**0 处**源码硬编码 px 字号；
+3. **0px** 横向溢出，弹窗焦点陷阱/ESC/滚动锁定正常，文字/SVG/边界对比度全部达标；
+4. `tsc --noEmit`、`vitest run`、`vite build` 全部通过。
 
-### 实测（Chromium，2026-10-29，`npm run check:type -- --shots`）
+### 实测结果（Chromium 1243，2026-11-25，`npm run check:type -- --shots` & `npm run audit:ui`）
 
-页面最小字号（px）：
+各视口 × 路由实测最小字号（px）与横向溢出：
 
-| 视口 | studio | training | review | connect | protocol | guide |
-|---|---|---|---|---|---|---|
-| 390×844 | 13.0 | 13.0 | 13.0 | 13.0 | 13.0 | 13.0 |
-| 768×1024 | 13.4 | 13.4 | 13.0 | 13.4 | 13.4 | 13.4 |
-| 1280×800 | 13.9 | 13.9 | 13.0 | 13.9 | 13.9 | 13.9 |
-| 1440×940 | 14.0 | 14.0 | 13.0 | 14.0 | 14.0 | 14.0 |
-| 1920×1080 | 14.0 | 14.0 | 13.0 | 14.0 | 14.0 | 14.0 |
+| 视口 | studio | training | live | review | connect | protocol | guide | 横向溢出（全路由） |
+|---|---|---|---|---|---|---|---|---|
+| 390×844 | 14.0 | 14.0 | 14.0 | 14.0 | 14.0 | 14.0 | 14.0 | **0px** |
+| 768×1024 | 14.0 | 14.0 | 14.0 | 14.0 | 14.0 | 14.0 | 14.0 | **0px** |
+| 1280×800 | 14.4 | 14.4 | 14.4 | 14.4 | 14.4 | 14.4 | 14.4 | **0px** |
+| 1440×940 | 14.6 | 14.6 | 14.6 | 14.6 | 14.6 | 14.6 | 14.6 | **0px** |
+| 1920×1080 | 14.9 | 14.9 | 14.9 | 14.9 | 14.9 | 14.9 | 14.9 | **0px** |
 
-- 低于 13px 的节点：**0**；横向溢出：**0**（五个视口 × 六个路由）
-- 静态检查：写死 px 字号 **0 处**
-- 训练场回归点：「批准」按钮 1440×940 下 bottom=541（< 940），仍在首屏
-- 组件层 `npm run audit:ui`：对比度 / 点按尺寸 / 焦点契约 全部通过
-
-截图：`docs/shots/after-{390,768,1280,1440,1920}-{studio,training,review,connect,protocol,guide}.png`
-改前对照：`docs/shots/type-before-1440-studio.png`（本轮字号调整前）、`docs/shots/before-*.png`（更早一版版式）
+- **低于 14px 节点数**：`0`（35 组全覆盖，含 `/live` 与 `/guide` MDX 图表页）；
+- **横向溢出**：`0px`（所有 7 路由 × 5 视口）；
+- **静态扫描**：写死 px 字号 `0 处`；
+- **1440×940 下达到正文门槛（≥17px）的文本节点占比**：
+  - 改前（2026-11-25 调整前）：`studio 2% / training 4% / live 4% / review 4% / connect 3% / protocol 4% / guide 2%`
+  - 改后（v3）：**`studio 30% / training 20% / live 21% / review 10% / connect 17% / protocol 19% / guide 37%`**
+- **UI 组件层回归（`npm run audit:ui`）**：1440 / 768 / 390 三档 × 7 路由全绿——对比度（文字 / SVG / 占位符 / 控件边界）、点按尺寸、弹窗焦点契约全部通过；
+- **构建与单测**：`npm run typecheck` 通过、`npm run test:run`（3 files / 20 tests）通过、`npm run build` 通过；
+- **已刷新截图**：`docs/shots/after-{390,768,1280,1440,1920}-{studio,training,live,review,connect,protocol,guide}.png`。
 
 ---
 
 ## 9. 怎么执行（给后续开发者）
 
-1. 需要字号时，**只允许**从 `text-micro/note/data/body/row/h2/kpi/h1/display` 里选，不写 px。
-2. 新加一块内容前，先数一屏的信息块数量；超过 12 就先想怎么合并。
-3. 想缩字号之前，先问“这块能不能删”。
-4. 改完跑 `npm run check:type`（可加 `-- --shots` 顺便出截图）；
-   组件层再跑一次 `npm run audit:ui`。
-5. 加新控件时，先看 `src/components/ui/` 里是不是已经有令牌化的实现，别在页面里另写一套 px。
+1. 需要字号时，**只允许**从 `text-micro / text-note / text-data / text-body / text-row / text-h2 / text-kpi / text-h1 / text-display` 中选择，严禁写 px 或用 Tailwind 原生 `text-xs / text-sm / text-base`。
+2. 新加一块内容前，先检查同屏信息块数量；装不下先合并或收进 `RunDrawer`，**绝不缩字**。
+3. 新增图表必须按「渲染宽 / `viewBox` 宽 ≥ 0.85×」设定坐标与左边距，避免刻度被等比缩小。
+4. 改完后先确保预览服务在运行，再依次跑：
+   - `npm run typecheck && npm run test:run && npm run build`
+   - `npm run check:type -- --shots`（并目视核对关键路由截图）
+   - `npm run audit:ui`
 
 ---
 
-## 10. 本轮变更记录（2026-10-29 · 工作室字号上调）
+## 10. 变更记录
 
-工作室（Agent 工作室）是产品入口，也是原来字号最失控的页面：委托单里全是
-`text-[10px]`、`text-[10.5px]`、`text-[11.5px]`、`text-[12.5px]` 这类写死值，
-和规范里写的 16/13/11 完全对不上。
+### v3（2026-11-25 · Signal Grid 全局字号上调与容器联动）
 
-| 位置 | 改前 | 改后 | 位移 |
+解决 Signal Grid 深色重构后基础令牌回缩导致的整体偏小问题，将全站 7 路由字体整体放大至桌面 18px 正文基准并建立 14px 硬下限：
+
+| 位置 / 令牌 | 改前（深色初版） | 改后（v3） | 说明 |
 |---|---|---|---|
-| 委托单页眉 `TRAINING MANDATE` | 11px | 14px（`text-micro`） | +3 |
-| 字段标题「时段 / 标的池 / 团队 / 规则」 | 13px | 18px（`text-body`） | +5 |
-| 字段序号 01–04 | 11px | 14px | +3 |
-| 选项名「盘前至收盘」 | 12.5px | 16px（`text-note`） | +3.5 |
-| 选项说明「09:15 研究 · 09:30 起撮合」 | 11px | 14px（`text-micro`） | +3 |
-| 资金/模式按钮「¥100,000 / 逐案确认」 | 11.5px | 16px | +4.5 |
-| 费用/滑点/时段 行 | 11.5px | 16px | +4.5 |
-| 摘要句「20 个交易日 · 沪深 300 前 20 …」 | 19px | 25.7px（`text-row`） | +6.7 |
-| 台账行主名 | 18px | 25.7px（`text-row`） | +7.7 |
-| 台账列头 / Agent 徽记 | 10–10.5px | 14px | +3.5 |
-| 运行卡片键值 / 进度 | 11–12px | 14px | +2~3 |
-| 图表刻度 | 11–12px | 13px | +1~2 |
+| 全局硬下限 `--fs-min` / `--fs-micro` | `13px` 固定 | `clamp(14px, 0.08vw + 13.4px, 15px)`（1440 下 `14.6px`） | 微标签、刻度、时间戳、Mermaid 边标签整体抬升 |
+| 辅助说明 `--fs-sm`（`text-note`） | `13–13.5px` | `clamp(15px, 0.14vw + 14.2px, 16.5px)`（1440 下 `16.2px`） | 按钮、选项、KV 行、台账副行、页签 |
+| 数据数值 `--fs-data`（`text-data`） | `13–14px` | `clamp(16px, 0.14vw + 15px, 17.5px)`（1440 下 `17.0px`） | 金额/盈亏、`当前训练` 汇总值 |
+| 正文 `--fs-body`（`text-body`） | `14–15px` | `clamp(16.5px, 0.16vw + 15.7px, 18.5px)`（1440 下 `18.0px`） | 段落、对话正文、输入框、字段标题 |
+| 行标题 `--fs-row` / 区块 `h2` | `15–16px` / `16–18px` | `18–21px` / `20–24px`（1440 下 `20.0px` / `23.0px`） | 修复并确保 `h2 > row > body` 单调层级 |
+| KPI / `h1` / `display` | `18–24` / `21–28` / `30–44` | `22–29` / `28–36` / `36–52` | 1440 下分别对应 `26.4 / 34.0 / 48.0px` |
+| 侧栏 / 页面 / 控件高度 | `268px` / `1120px` / `24-30-36-44` | `280px` / `1240px` / `28-34-40-46` | 同步放大交互热区与版面余量 |
+| 图表 `viewBox` 与边距 | `720` / `420` / `420` | `600` / `380` / `380`（左边距 `74 / 64 / 124`） | 防止 SVG 缩放导致刻度变小或被裁切 |
+| `StatBand` 与 `connect/390` | 固定视口断点，1280 `/live` 裁切；390 `/connect` +8px | `@container`（`680px / 380px`）+ `min-width: 0` | 全 7 路由 × 5 视口 0px 横向溢出 |
 
-连带的布局调整（不缩字，只重排）：
+### v2（2026-10-29 · 浅纸原型字号硬下限落地，历史基线）
 
-- 运行卡卡头删掉「3 / 20 交易日」徽记，进度改成卡内一行「进度 3 / 20 交易日 + 进度条」（同一事实只说一次）。
-- 资金 chip 去掉 `¥` 后的空格、禁折行；委托单页眉右段 `whitespace-nowrap`，避免「交易日」被拆行。
-- 侧栏宽度 224 → 236px，让 15px 的索引说明一行放得下。
-- 输入框 34 → 36px，桌面字号 14 → 15px、移动端 16 → 17px。
-- 图表左侧刻度栏加宽（回撤 40 → 56、净值 56 → 68、工具 96 → 108），避免 13px 刻度被裁。
-
-改前 / 改后对照（1440×900，同一数据）：
-
-| 文件 | 内容 |
-|---|---|
-| `docs/shots/type-before-1440-studio.png` | 改前：最小 10px，212 个文本节点里 176 个 ≤12.5px |
-| `docs/shots/type-after-1440-studio.png` | 改后：最小 14px，正文 18px，摘要 25.7px |
-| `docs/shots/type-after-390-studio.png` | 改后移动端（390）：最小 13px，无横向溢出 |
-| `docs/shots/type-after-1440-training.png` | 同一套令牌带过去的训练场：对话正文 13 → 18px |
+首次将 `StudioPage` 内 28 处硬编码 `10–13px` 清零，引入 `tokens.css` 流体标尺、`check-type-floor.mjs` 自动门禁与密度删减机制（当时确立正文 17–18px、下限 13px）。该版本的「密度靠删减不靠缩字」和「禁止硬编码 px」两条铁律在 v3 中完整继承并强化。

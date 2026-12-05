@@ -13,9 +13,9 @@ import { money, signed, tone } from '../../lib/format'
 import { useDialog } from '../../store/DialogProvider'
 import { useLocale } from '../../store/LocaleProvider'
 import { useRun, useWorkspaceKind } from '../../store/RunProvider'
-import { proposalTextOf } from '../../store/derive'
+import { proposalTextOf, totalsOf } from '../../store/derive'
 import { holdingRowsOf, openFeesOf } from '../../store/selectors'
-import type { Trade, TranslationKey } from '../../types'
+import type { DaySnapshot, RunState, Trade, TranslationKey } from '../../types'
 import { Badge } from '../ui/Badge'
 import { Button } from '../ui/Button'
 import { Card, CardHeader } from '../ui/Card'
@@ -32,20 +32,35 @@ type TabId = (typeof TABS)[number]['id']
 
 const isTabId = (value: string): value is TabId => TABS.some((tab) => tab.id === value)
 
-export function WorkbenchTabs() {
+export function WorkbenchTabs({ replaySnapshot = null }: { replaySnapshot?: DaySnapshot | null }) {
   const kind = useWorkspaceKind()
   const { state, totals } = useRun()
   const { open } = useDialog()
   const { lang } = useLocale()
   const { t } = useTranslation()
   const [tab, setTab] = useState<TabId>('account')
-  const rows = holdingRowsOf(state, totals)
-  const openFees = openFeesOf(state)
-  const used = 12
-  const pctUsed = Math.round((used / 20) * 100)
-  const sealed = state.status === 'aborted'
+
   const isLive = state.kind === 'live'
-  const proposalView = formatProposal(state.proposal, t)
+  const isReplay = Boolean(!isLive && replaySnapshot && !replaySnapshot.isCurrentLiveDay)
+
+  const displayState: RunState = isReplay && replaySnapshot
+    ? {
+        ...state,
+        cash: replaySnapshot.cash,
+        realized: replaySnapshot.realized,
+        fees: replaySnapshot.fees,
+        holdings: replaySnapshot.holdings,
+        trades: replaySnapshot.trades,
+      }
+    : state
+
+  const displayTotals = isReplay ? totalsOf(displayState) : totals
+  const rows = holdingRowsOf(displayState, displayTotals)
+  const openFees = openFeesOf(displayState)
+  const used = isReplay && replaySnapshot ? Math.min(20, replaySnapshot.index) : 12
+  const pctUsed = Math.round((used / 20) * 100)
+  const sealed = displayState.status === 'aborted' || isReplay
+  const proposalView = formatProposal(displayState.proposal, t)
 
   const openTrade = (trade: Trade) => open({ kind: 'detail', id: trade.id, scope: kind })
 
@@ -54,11 +69,13 @@ export function WorkbenchTabs() {
       <CardHeader>
         <span>{isLive ? t('tabs.liveLedgerTitle') : t('tabs.simLedgerTitle')}</span>
         <Badge variant="outline">
-          {isLive
-            ? t('tabs.badgeLive')
-            : state.mode === 'goal'
-              ? t('tabs.badgeGoal')
-              : t('tabs.badgeHitl')}
+          {isReplay && replaySnapshot
+            ? t('timeline.asOfNote', { date: replaySnapshot.date.slice(5) })
+            : isLive
+              ? t('tabs.badgeLive')
+              : displayState.mode === 'goal'
+                ? t('tabs.badgeGoal')
+                : t('tabs.badgeHitl')}
         </Badge>
       </CardHeader>
 
@@ -81,35 +98,35 @@ export function WorkbenchTabs() {
           <div className="kv">
             <span>{isLive ? t('tabs.mirrorEquity') : t('tabs.totalEquity')}</span>
             <span className="dots" />
-            <b>{money(totals.equity)}</b>
+            <b>{money(displayTotals.equity)}</b>
           </div>
           <div className="kv">
             <span>{t('tabs.netPnl')}</span>
             <span className="dots" />
-            <b className={tone(totals.net)}>{signed(totals.net)}</b>
+            <b className={tone(displayTotals.net)}>{signed(displayTotals.net)}</b>
           </div>
           <div className="kv">
             <span>{t('tabs.realized')}</span>
             <span className="dots" />
-            <b className={tone(state.realized)}>{signed(state.realized)}</b>
+            <b className={tone(displayState.realized)}>{signed(displayState.realized)}</b>
           </div>
           <div className="kv">
             <span>{t('tabs.unrealized')}</span>
             <span className="dots" />
-            <b className={tone(totals.floating)}>{signed(totals.floating)}</b>
+            <b className={tone(displayTotals.floating)}>{signed(displayTotals.floating)}</b>
           </div>
           <div className="kv">
             <span>{t('tabs.totalFees')}</span>
             <span className="dots" />
-            <b>−{money(state.fees)}</b>
+            <b>−{money(displayState.fees)}</b>
           </div>
         </TabsContent>
 
         <TabsContent value="holdings" className="tabpane">
-          {isLive ? (
+          {isLive && !isReplay ? (
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--line-soft)] pb-2.5">
               <span className="font-mono text-micro text-[var(--fg-2)]">
-                {formatSyncLabel(state.syncKey, state.syncLabel, t)}
+                {formatSyncLabel(displayState.syncKey, displayState.syncLabel, t)}
               </span>
               <Button variant="outline" size="sm" onClick={() => open({ kind: 'editHolding', scope: kind })}>
                 {t('tabs.addEditHolding')}
@@ -136,7 +153,7 @@ export function WorkbenchTabs() {
                   <span>{t('tabs.sellable', { count: row.sellable })}</span>
                   <div className="flex items-center gap-2">
                     <Badge variant="outline">T+1</Badge>
-                    {isLive ? (
+                    {isLive && !isReplay ? (
                       <Button
                         variant="ghost"
                         size="sm"
@@ -153,41 +170,47 @@ export function WorkbenchTabs() {
         </TabsContent>
 
         <TabsContent value="trades" className="tabpane">
-          <button
-            className="rowlink"
-            type="button"
-            onClick={() => open({ kind: 'detail', id: 'proposal', scope: kind })}
-          >
-            <span>
-              <b>
-                {isLive ? t('tabs.advisoryLabel') : t('tabs.proposalLabel')} · {proposalView.side} {proposalView.asset} ·{' '}
-                {state.proposal.quantity} {t('proposal.sharesUnit')}
-              </b>
-              <small>
-                {proposalTextOf(state, lang)} · {isLive ? t('tabs.aiShort') : t('tabs.proposedShort')}{' '}
-                {state.proposal.original} {t('proposal.sharesUnit')}
-              </small>
-            </span>
-            <Badge variant="outline">{t('tabs.btnInspect')}</Badge>
-          </button>
-          {[...state.trades].reverse().map((trade) => {
-            const tv = formatTrade(trade, t)
-            return (
-              <button className="rowlink" type="button" key={trade.id} onClick={() => openTrade(trade)}>
-                <span>
-                  <b>
-                    {tv.side} {tv.name}
-                  </b>
-                  <small>
-                    {trade.quantity} {t('proposal.sharesUnit')} · {tv.time}
-                  </small>
-                </span>
-                <b className={trade.pnl === null ? 'dim' : tone(trade.pnl)}>
-                  {trade.pnl === null ? '—' : signed(trade.pnl)}
+          {!isReplay ? (
+            <button
+              className="rowlink"
+              type="button"
+              onClick={() => open({ kind: 'detail', id: 'proposal', scope: kind })}
+            >
+              <span>
+                <b>
+                  {isLive ? t('tabs.advisoryLabel') : t('tabs.proposalLabel')} · {proposalView.side} {proposalView.asset} ·{' '}
+                  {displayState.proposal.quantity} {t('proposal.sharesUnit')}
                 </b>
-              </button>
-            )
-          })}
+                <small>
+                  {proposalTextOf(displayState, lang)} · {isLive ? t('tabs.aiShort') : t('tabs.proposedShort')}{' '}
+                  {displayState.proposal.original} {t('proposal.sharesUnit')}
+                </small>
+              </span>
+              <Badge variant="outline">{t('tabs.btnInspect')}</Badge>
+            </button>
+          ) : null}
+          {displayState.trades.length === 0 ? (
+            <p className="note">{t('training.archive.noFills')}</p>
+          ) : (
+            [...displayState.trades].reverse().map((trade) => {
+              const tv = formatTrade(trade, t)
+              return (
+                <button className="rowlink" type="button" key={trade.id} onClick={() => openTrade(trade)}>
+                  <span>
+                    <b>
+                      {tv.side} {tv.name}
+                    </b>
+                    <small>
+                      {trade.quantity} {t('proposal.sharesUnit')} · {tv.time}
+                    </small>
+                  </span>
+                  <b className={trade.pnl === null ? 'dim' : tone(trade.pnl)}>
+                    {trade.pnl === null ? '—' : signed(trade.pnl)}
+                  </b>
+                </button>
+              )
+            })
+          )}
         </TabsContent>
 
         <TabsContent value="state" className="tabpane">
@@ -205,19 +228,19 @@ export function WorkbenchTabs() {
             <div className="report-row">
               <span>{t('tabs.marketFeed')}</span>
               <span className="dots" />
-              <b>{formatMarketSession(state.marketSessionKey, state.marketSession, t)}</b>
+              <b>{formatMarketSession(displayState.marketSessionKey, displayState.marketSession, t)}</b>
             </div>
           )}
 
           <div className="report-row">
             <span>{t('tabs.realizedPnl')}</span>
             <span className="dots" />
-            <b className={tone(state.realized)}>{signed(state.realized)}</b>
+            <b className={tone(displayState.realized)}>{signed(displayState.realized)}</b>
           </div>
           <div className="report-row">
             <span>{t('tabs.unrealizedPnl')}</span>
             <span className="dots" />
-            <b className={tone(totals.floating)}>{signed(totals.floating)}</b>
+            <b className={tone(displayTotals.floating)}>{signed(displayTotals.floating)}</b>
           </div>
           <div className="report-row">
             <span>{t('tabs.openEntryFees')}</span>
@@ -227,7 +250,7 @@ export function WorkbenchTabs() {
           <div className="report-row">
             <span>{t('tabs.cumulativeNetPnl')}</span>
             <span className="dots" />
-            <b className={tone(totals.net)}>{signed(totals.net)}</b>
+            <b className={tone(displayTotals.net)}>{signed(displayTotals.net)}</b>
           </div>
 
           <div className="trust">
@@ -238,7 +261,7 @@ export function WorkbenchTabs() {
                   <div>
                     <b>
                       {t('tabs.mirrorPrefix')}
-                      {formatSyncLabel(state.syncKey, state.syncLabel, t)}
+                      {formatSyncLabel(displayState.syncKey, displayState.syncLabel, t)}
                     </b>
                     <small>{t('tabs.mirrorDesc')}</small>
                   </div>
@@ -265,7 +288,7 @@ export function WorkbenchTabs() {
                   <div>
                     <b>
                       {t('tabs.collabPrefix')}
-                      {formatCollab(state.collaboration, t)}
+                      {formatCollab(displayState.collaboration, t)}
                     </b>
                     <small>{t('tabs.collabDesc')}</small>
                   </div>

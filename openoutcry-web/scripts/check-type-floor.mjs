@@ -1,6 +1,6 @@
-// 排版硬约束：全局最小字号 13px
+// 排版硬约束：全局最小字号 14px
 //   静态层：TSX/CSS 里不许出现写死的 px 字号（会绕过 clamp 下限）
-//   运行时：六个路由 × 三个视口，逐文本节点检查 computed font-size 与横向溢出
+//   运行时：七个路由 × 五个视口，逐文本节点检查 computed font-size 与横向溢出
 //
 //   node scripts/check-type-floor.mjs             # 只检查，有违例退出码 1
 //   node scripts/check-type-floor.mjs --shots     # 顺带把截图写到 docs/shots/
@@ -17,7 +17,7 @@ const ROOT_ = path.resolve(import.meta.dirname, '..')
 const FLOOR = (() => {
   const css = fs.readFileSync(path.join(ROOT_, 'src/styles/tokens.css'), 'utf8')
   const hit = css.match(/--fs-min:\s*(\d+(?:\.\d+)?)px/)
-  return hit ? Number(hit[1]) : 13
+  return hit ? Number(hit[1]) : 14
 })()
 /** 正文/说明的软下限，只做提示不判失败 */
 const SOFT = { body: 17, note: 15 }
@@ -26,7 +26,7 @@ const ROOT = ROOT_
 const SRC = path.join(ROOT, 'src')
 const SHOT_DIR = path.join(ROOT, 'docs', 'shots')
 const WANT_SHOTS = process.argv.includes('--shots')
-const ROUTES = ['studio', 'training', 'review', 'connect', 'protocol', 'guide']
+const ROUTES = ['studio', 'training', 'live', 'review', 'connect', 'protocol', 'guide']
 const VIEWPORTS = [
   [390, 844],
   [768, 1024],
@@ -38,10 +38,11 @@ const VIEWPORTS = [
 function resolveChromium() {
   if (process.env.CHECK_CHROME) return process.env.CHECK_CHROME
   const roots = [
+    process.env.LOCALAPPDATA ? path.join(process.env.LOCALAPPDATA, 'ms-playwright') : null,
     path.join(os.homedir(), 'AppData', 'Local', 'ms-playwright'),
     path.join(os.homedir(), 'Library', 'Caches', 'ms-playwright'),
     path.join(os.homedir(), '.cache', 'ms-playwright'),
-  ]
+  ].filter(Boolean)
   for (const root of roots) {
     if (!fs.existsSync(root)) continue
     const dirs = fs.readdirSync(root).filter((d) => d.startsWith('chromium-')).sort().reverse()

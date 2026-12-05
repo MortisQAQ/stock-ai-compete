@@ -1,0 +1,553 @@
+@layer components {
+/* ============================================================
+   新手教程（Guided Tour）与未触发轻量提示动效
+   遵循克制动效规范：仅动画 transform / opacity，不用 scale(0) 与 ease-in，
+   完整提供 prefers-reduced-motion 与 pointer 门控。
+   ============================================================ */
+
+.tour-trigger-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius-md);
+  background: var(--bg-2);
+  color: var(--fg-0);
+  font: 500 var(--fs-micro) / 1.25 var(--sans);
+  cursor: pointer;
+  transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out);
+}
+
+.tour-mobile-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  margin-left: auto;
+  padding: 0 10px;
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius-md);
+  background: var(--bg-2);
+  color: var(--fg-0);
+  font: 500 var(--fs-micro) / 1 var(--sans);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tour-trigger-btn:hover,
+  .tour-mobile-btn:hover {
+    background: var(--bg-3);
+    border-color: var(--lime);
+  }
+}
+
+.tour-dot {
+  position: relative;
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--lime);
+  flex: 0 0 auto;
+}
+
+.tour-dot--pulse::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--lime);
+  animation: tour-dot-pulse 2.6s var(--ease-out) infinite;
+}
+
+@keyframes tour-dot-pulse {
+  0% {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(2.15);
+  }
+}
+
+/* ---------- 未触发时的延迟引导气泡 ---------- */
+.tour-nudge-pill {
+  position: fixed;
+  top: 18px;
+  left: calc(var(--rail) + 14px);
+  z-index: 8200;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100vw - var(--rail) - 28px);
+  padding: 10px 12px 10px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  background: var(--bg-2);
+  color: var(--fg-0);
+  box-shadow: var(--shadow-pop);
+  animation: tour-nudge-in 220ms var(--ease-out) both;
+}
+
+@media (max-width: 1023px) {
+  .tour-nudge-pill {
+    top: auto;
+    bottom: 20px;
+    left: 12px;
+    right: 12px;
+    max-width: calc(100vw - 24px);
+    justify-content: space-between;
+  }
+}
+
+.tour-nudge-text {
+  font: 500 var(--fs-micro) / 1.4 var(--sans);
+  color: var(--fg-0);
+}
+
+.tour-nudge-start {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--on-accent);
+  font: 600 var(--fs-micro) / 1 var(--sans);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 150ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tour-nudge-start:hover {
+    background: var(--accent-hover);
+  }
+}
+
+.tour-nudge-dismiss {
+  display: grid;
+  place-items: center;
+  min-width: 32px;
+  min-height: 32px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--fg-2);
+  cursor: pointer;
+  transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tour-nudge-dismiss:hover {
+    background: var(--bg-3);
+    color: var(--fg-0);
+  }
+}
+
+@keyframes tour-nudge-in {
+  from {
+    opacity: 0;
+    transform: translate3d(-8px, 0, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+/* ---------- 聚光灯遮罩（点击穿透）+ 高亮框 + 气泡卡片 + 紧凑遥控条 ---------- */
+.tour-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9500;
+  width: 100vw;
+  height: 100dvh;
+  pointer-events: none;
+  animation: tour-fade-in 200ms var(--ease-out) both;
+}
+
+.tour-backdrop-fill {
+  fill: rgba(4, 7, 5, 0.34);
+}
+
+:root[data-theme='light'] .tour-backdrop-fill {
+  fill: rgba(19, 33, 25, 0.22);
+}
+
+.tour-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9501;
+  pointer-events: none;
+  border-radius: 12px;
+  border: 2px solid var(--lime);
+  box-shadow: 0 0 0 4px var(--lime-soft);
+  transition: transform 240ms var(--ease-in-out), opacity 180ms var(--ease-out);
+}
+
+.tour-ring--dock {
+  border-style: dashed;
+  box-shadow: 0 0 0 3px var(--lime-soft);
+}
+
+.tour-card {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9502;
+  width: min(416px, calc(100vw - 24px));
+  transition: transform 240ms var(--ease-in-out);
+}
+
+.tour-card-surface {
+  padding: 18px 20px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  background: var(--bg-1);
+  color: var(--fg-0);
+  box-shadow: var(--shadow-pop);
+  animation: tour-card-in 200ms var(--ease-out) both;
+}
+
+.tour-card-step {
+  font: 600 var(--fs-micro) / 1.2 var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--lime);
+}
+
+.tour-req-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border: 1px solid var(--line-lime);
+  border-radius: 999px;
+  background: var(--lime-soft);
+  color: var(--lime);
+  font: 600 var(--fs-micro) / 1.2 var(--sans);
+}
+
+.tour-card-title {
+  margin-top: 8px;
+  font: 600 var(--fs-body) / 1.35 var(--sans);
+  color: var(--fg-0);
+}
+
+.tour-card-body {
+  margin-top: 8px;
+  font: 400 var(--fs-sm) / 1.6 var(--sans);
+  color: var(--fg-1);
+}
+
+/* 交互式微进度（Step 5 审批撮合 / Step 7 实盘双轨对照） */
+.tour-checklist {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-md);
+  background: var(--bg-2);
+}
+
+.tour-check-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font: 500 var(--fs-micro) / 1.45 var(--sans);
+  color: var(--fg-2);
+}
+
+.tour-check-item svg {
+  margin-top: 2px;
+}
+
+.tour-check-item--next {
+  color: var(--fg-0);
+}
+
+.tour-check-item--done {
+  color: var(--lime);
+}
+
+.tour-icon-btn {
+  display: inline-grid;
+  place-items: center;
+  min-width: 32px;
+  min-height: 32px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--fg-2);
+  cursor: pointer;
+  transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out), border-color 140ms var(--ease-out);
+}
+
+.tour-icon-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tour-icon-btn:not(:disabled):hover {
+    background: var(--bg-3);
+    border-color: var(--line-soft);
+    color: var(--fg-0);
+  }
+}
+
+/* 可点击步骤进度点 */
+.tour-step-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.tour-step-dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--line-strong);
+  cursor: pointer;
+  transition: transform 160ms var(--ease-out), background-color 160ms var(--ease-out), width 160ms var(--ease-out);
+}
+
+.tour-step-dot--active {
+  width: 18px;
+  background: var(--lime);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tour-step-dot:not(.tour-step-dot--active):hover {
+    background: var(--fg-2);
+    transform: scale(1.18);
+  }
+}
+
+/* 自由探索快捷演示胶囊 + 归位条 */
+.tour-recovery-bar {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--line-lime);
+  border-radius: var(--radius-md);
+  background: var(--lime-soft);
+}
+
+.tour-recovery-text {
+  font: 500 var(--fs-micro) / 1.35 var(--sans);
+  color: var(--fg-0);
+}
+
+.tour-quick-bar {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-md);
+  background: var(--bg-2);
+}
+
+.tour-quick-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 600 var(--fs-micro) / 1.25 var(--sans);
+  color: var(--fg-2);
+}
+
+.tour-quick-chips {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tour-quick-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 4px 10px;
+  border: 1px solid var(--control-line);
+  border-radius: 999px;
+  background: var(--bg-1);
+  color: var(--fg-1);
+  font: 500 var(--fs-micro) / 1.2 var(--sans);
+  cursor: pointer;
+  transition: background-color 140ms var(--ease-out), border-color 140ms var(--ease-out), color 140ms var(--ease-out);
+}
+
+.tour-quick-chip--active {
+  border-color: var(--lime);
+  background: var(--lime-soft);
+  color: var(--fg-0);
+}
+
+.tour-quick-chip--primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tour-quick-chip:not(.tour-quick-chip--primary):hover {
+    background: var(--bg-3);
+    border-color: var(--lime);
+    color: var(--fg-0);
+  }
+
+  .tour-quick-chip--primary:hover {
+    background: var(--accent-hover);
+  }
+}
+
+/* 底部紧凑遥控条（演讲 / 自由探索 / 弹窗避让态） */
+.tour-dock {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translate3d(-50%, 0, 0);
+  z-index: 9502;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: calc(100vw - 24px);
+  padding: 8px 12px 8px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--bg-1);
+  color: var(--fg-0);
+  box-shadow: var(--shadow-pop);
+  animation: tour-dock-in 180ms var(--ease-out) both;
+}
+
+.tour-dock--dialog {
+  opacity: 0.92;
+}
+
+.tour-dock-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.tour-dock-badge {
+  font: 600 var(--fs-micro) / 1 var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--lime);
+  white-space: nowrap;
+}
+
+.tour-dock-title {
+  font: 600 var(--fs-micro) / 1.2 var(--sans);
+  color: var(--fg-0);
+  white-space: nowrap;
+}
+
+.tour-dock-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tour-dock-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--line-lime);
+  border-radius: 999px;
+  background: var(--lime-soft);
+  color: var(--fg-0);
+  font: 500 var(--fs-micro) / 1 var(--sans);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+@media (max-width: 767px) {
+  .tour-dock {
+    bottom: 10px;
+    width: calc(100vw - 20px);
+    border-radius: var(--radius-lg);
+    padding: 8px 10px;
+    gap: 8px;
+  }
+
+  .tour-dock .tour-step-dots {
+    display: none;
+  }
+}
+
+@keyframes tour-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes tour-card-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes tour-dock-in {
+  from {
+    opacity: 0;
+    transform: translate3d(-50%, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tour-dot--pulse::after {
+    animation: none;
+    opacity: 0;
+  }
+
+  .tour-nudge-pill,
+  .tour-card-surface,
+  .tour-backdrop,
+  .tour-dock {
+    animation: tour-fade-in 150ms ease both;
+  }
+
+  .tour-ring,
+  .tour-card {
+    transition: opacity 150ms ease;
+  }
+}
+}
