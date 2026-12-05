@@ -5106,28 +5106,73 @@ html[lang="en"] body.is-win .slide[data-slide-id="closing-thank-you"] .s20-mark 
 
 
 /* ============================================================================
-   English Deck Typography Tuning (prevent long Latin lines from wrapping poorly)
+   English Deck Typography Tuning (single-line parity & zero 720p overflow)
    ========================================================================== */
-html[lang="en"] .zh-title--52 { font-size: min(3.7vw, 6.2vh); line-height: 1.12; letter-spacing: -.02em; }
-html[lang="en"] .tq-title { font-size: min(3.4vw, 5.6vh); }
-html[lang="en"] .s07-title,
-html[lang="en"] .s09-title,
-html[lang="en"] .s12-title,
-html[lang="en"] .s13-title,
-html[lang="en"] .s14-title,
-html[lang="en"] .s15-title,
-html[lang="en"] .s16-title,
-html[lang="en"] .s17-title,
-html[lang="en"] .p18-title,
-html[lang="en"] .s19-title { font-size: min(3.4vw, 5.8vh); line-height: 1.12; }
+html[lang="en"] .zh-title--52 { font-size: min(3.4vw, 5.8vh); line-height: 1.12; letter-spacing: -.02em; }
+html[lang="en"] .cw-concl { font-size: max(17px, 1.08vw); white-space: nowrap; }
+html[lang="en"] .at-desc { font-size: max(17px, 1.08vw); white-space: nowrap; }
+html[lang="en"] .tq-title { font-size: min(3.1vw, 5.2vh); line-height: 1.12; }
+html[lang="en"] .tq-kpi-meta { font-size: max(16px, 1.00vw); }
+html[lang="en"] .tq-verdict { font-size: max(20px, 1.24vw); }
+html[lang="en"] .tq-fear { font-size: min(2.3vw, 4.0vh); line-height: 1.24; }
+html[lang="en"] .tq-reveal-v { font-size: max(22px, 1.38vw); }
+html[lang="en"] .tq-reveal-d { font-size: max(17px, 1.06vw); line-height: 1.38; }
+html[lang="en"] .th-node .name { font-size: max(18px, 1.12vw); }
+html[lang="en"] .th-node .desc { font-size: max(15px, .95vw); }
+html[lang="en"] .a2-title { font-size: min(5.0vw, 8.6vh); line-height: 1.06; }
+html[lang="en"] .s07-title { font-size: min(3.0vw, 5.0vh); line-height: 1.14; }
+html[lang="en"] .s07-list li { font-size: max(17px, 1.08vw); line-height: 1.36; }
+html[lang="en"] .s07-need-v { font-size: max(18px, 1.12vw); }
+html[lang="en"] .s07-foot { font-size: max(18px, 1.12vw); }
 html[lang="en"] .s08-title,
-html[lang="en"] .s08-gap-title,
-html[lang="en"] .s10-title,
-html[lang="en"] .s18-title { font-size: min(3.3vw, 5.6vh); line-height: 1.12; }
-html[lang="en"] .a2-title { font-size: min(5.4vw, 9.2vh); line-height: 1.06; }
-html[lang="en"] .s11-title { font-size: min(6.2vw, 10.6vh); line-height: 1.04; }
-html[lang="en"] .tq-fear { font-size: min(2.6vw, 4.4vh); line-height: 1.24; }
-html[lang="en"] .s15-hero-h { font-size: min(2.4vw, 4.0vh); line-height: 1.22; }
+html[lang="en"] .s08-gap-title { font-size: min(3.0vw, 5.0vh); line-height: 1.12; }
+html[lang="en"] .s08-v { font-size: max(17px, 1.05vw); line-height: 1.32; }
+html[lang="en"] .s08-gap-item .txt { font-size: max(18px, 1.12vw); }
+html[lang="en"] .s08-gap-foot { font-size: max(16px, .98vw); line-height: 1.35; }
+html[lang="en"] .s09-title { font-size: min(3.0vw, 5.0vh); line-height: 1.12; }
+html[lang="en"] .s09-name { font-size: max(22px, 1.34vw); }
+html[lang="en"] .s09-pts li { font-size: max(16px, 1.00vw); line-height: 1.34; }
+html[lang="en"] .s09-criterion strong { font-size: max(17px, 1.02vw); }
+html[lang="en"] .s10-title { font-size: min(3.3vw, 5.5vh); line-height: 1.12; }
+html[lang="en"] .s11-title { font-size: min(5.6vw, 9.6vh); line-height: 1.06; }
+html[lang="en"] .s12-title { font-size: min(3.3vw, 5.5vh); line-height: 1.12; }
+html[lang="en"] .s12-desc { font-size: max(16px, 1.02vw); }
+html[lang="en"] .s13-title { font-size: min(3.3vw, 5.5vh); line-height: 1.12; }
+html[lang="en"] .s13-node-h { font-size: max(19px, 1.18vw); }
+html[lang="en"] .s13-node-d { font-size: max(16px, 1.02vw); line-height: 1.32; }
+html[lang="en"] .s13-law-h { font-size: max(19px, 1.20vw); }
+html[lang="en"] .s13-law-d { font-size: max(16px, 1.02vw); line-height: 1.34; }
+html[lang="en"] .s14-title { font-size: min(3.3vw, 5.5vh); line-height: 1.12; }
+html[lang="en"] .s14-h { font-size: max(21px, 1.30vw); }
+html[lang="en"] .s14-pts li { font-size: max(17px, 1.06vw); line-height: 1.34; }
+html[lang="en"] .s14-anchor strong { font-size: max(18px, 1.10vw); }
+html[lang="en"] .act4-status { font-size: max(15px, .92vw); white-space: nowrap; }
+html[lang="en"] .s15-title { font-size: min(3.3vw, 5.5vh); line-height: 1.12; }
+html[lang="en"] .s15-hero-h { font-size: min(2.2vw, 3.7vh); line-height: 1.22; }
+html[lang="en"] .s15-fail-v { font-size: max(16px, .98vw); }
+html[lang="en"] .s15-pts li { font-size: max(17px, 1.05vw); line-height: 1.32; }
+html[lang="en"] .s16-title { font-size: min(3.2vw, 5.4vh); line-height: 1.12; }
+html[lang="en"] .s16-col-ttl { font-size: max(21px, 1.30vw); }
+html[lang="en"] .s16-item-d { font-size: max(17px, 1.04vw); line-height: 1.34; }
+html[lang="en"] .s16-pill-v { font-size: max(17px, 1.06vw); }
+html[lang="en"] .s17-title { font-size: min(3.3vw, 5.5vh); line-height: 1.12; }
+html[lang="en"] .s17-row-v { font-size: max(16px, 1.02vw); }
+html[lang="en"] .s17-tl .th-node .desc { font-size: max(15px, .94vw); }
+html[lang="en"] .p18-title { font-size: min(3.3vw, 5.5vh); line-height: 1.12; }
+html[lang="en"] .p18-h { font-size: max(22px, 1.34vw); }
+html[lang="en"] .p18-pts li { font-size: max(18px, 1.12vw); line-height: 1.34; }
+html[lang="en"] .p18-anchor strong { font-size: max(18px, 1.12vw); }
+html[lang="en"] .p18-foot { font-size: max(17px, 1.06vw); }
+html[lang="en"] .s18-title { font-size: min(3.1vw, 5.2vh); line-height: 1.12; }
+html[lang="en"] .s18-done-t { font-size: max(17px, 1.06vw); }
+html[lang="en"] .s18-item-h { font-size: max(20px, 1.24vw); }
+html[lang="en"] .s18-item-d { font-size: max(17px, 1.05vw); line-height: 1.34; }
+html[lang="en"] .s18-left-foot,
+html[lang="en"] .s18-right-foot { font-size: max(15px, .94vw); white-space: nowrap; }
+html[lang="en"] .s19-title { font-size: min(3.3vw, 5.5vh); line-height: 1.12; }
+html[lang="en"] .s19-pts li { font-size: max(16px, 1.00vw); line-height: 1.32; }
+html[lang="en"] .s19-anchor strong { font-size: max(17px, 1.02vw); }
+html[lang="en"] .s20-foot span { font-size: max(17px, 1.06vw); white-space: nowrap; }
 
 </style>
 </head>
@@ -5211,8 +5256,8 @@ html[lang="en"] .s15-hero-h { font-size: min(2.4vw, 4.0vh); line-height: 1.22; }
       </div>
 
       <div class="cover-row" data-anim="bottom" style="display:grid;grid-template-rows:auto auto auto;gap:2.4vh;border-top:1px solid rgba(var(--accent-on-rgb),.24);padding-top:2.4vh">
-        <div class="lead" style="max-width:30em;color:rgba(var(--accent-on-rgb),.94);font-weight:400;font-size:min(2.1vw,3.7vh);line-height:1.35">Watch your investment agent trade on real historical markets first.</div>
-        <div style="font-family:var(--font-sans);font-size:max(22px,1.42vw);line-height:1.5;font-weight:400;color:rgba(var(--accent-on-rgb),.88);max-width:36em">Inspect every trade and its evidence, then refine your configuration before risking capital.</div>
+        <div class="lead" style="color:rgba(var(--accent-on-rgb),.94);font-weight:400;font-size:min(2.05vw,3.6vh);line-height:1.35;white-space:nowrap">Watch any investment agent trade on historical markets first.</div>
+        <div style="font-family:var(--font-sans);font-size:max(21px,1.38vw);line-height:1.45;font-weight:400;color:rgba(var(--accent-on-rgb),.88);white-space:nowrap">Inspect every trade and its evidence, then refine your setup.</div>
         <div style="display:flex;justify-content:space-between;align-items:end;gap:2vw">
           <div class="t-meta" style="color:rgba(var(--accent-on-rgb),.86);font-weight:500">JIAO Haonan (1155211226) · Term 1 Defense</div>
           <div class="t-meta" style="color:rgba(var(--accent-on-rgb),.86);font-weight:500">2026.12.07</div>
@@ -5244,21 +5289,21 @@ html[lang="en"] .s15-hero-h { font-size: min(2.4vw, 4.0vh); line-height: 1.22; }
             <div class="prod-no">01</div>
             <div class="cw-cell">
               <div class="cw-name"><span class="prod-name">OpenAI</span><span class="cw-dash">—</span><span class="cw-tag">Institutional Suite</span></div>
-              <div class="prod-desc">Financial research &amp; statement modeling</div>
+              <div class="prod-desc">Financial research &amp; modeling</div>
             </div>
           </div>
           <div class="prod-row" data-anim="card">
             <div class="prod-no">02</div>
             <div class="cw-cell">
               <div class="cw-name"><span class="prod-name">Kimi</span><span class="cw-dash">—</span><span class="cw-tag">Deep Research</span></div>
-              <div class="prod-desc">Accessible filings &amp; valuation analysis</div>
+              <div class="prod-desc">Filings &amp; valuation analysis</div>
             </div>
           </div>
           <div class="prod-row is-evi" data-anim="card">
             <div class="prod-no">03</div>
             <div class="cw-cell">
               <div class="cw-name"><span class="prod-name">iWencai</span><span class="cw-dash">—</span><span class="cw-tag">SkillHub</span></div>
-              <div class="prod-desc">Copy-paste financial skills for retail agents</div>
+              <div class="prod-desc">Financial skills for retail agents</div>
             </div>
           </div>
         </div>
@@ -5305,7 +5350,7 @@ html[lang="en"] .s15-hero-h { font-size: min(2.4vw, 4.0vh); line-height: 1.22; }
           <span class="at-num" data-anim="num">122K+</span>
           <span class="at-unit">Stars</span>
         </div>
-        <p class="at-desc">TradingAgents · Multi-role framework</p>
+        <p class="at-desc">TradingAgents · Multi-role</p>
       </article>
 
       <article class="at-card" data-anim="img">
@@ -5318,9 +5363,9 @@ html[lang="en"] .s15-hero-h { font-size: min(2.4vw, 4.0vh); line-height: 1.22; }
         </div>
         <div class="at-kpi-row">
           <span class="at-num" data-anim="num">4.48M</span>
-          <span class="at-unit">Top Video Views</span>
+          <span class="at-unit">Top Views</span>
         </div>
-        <p class="at-desc">Retail live trials · CNBC feature (422K)</p>
+        <p class="at-desc">Retail trials · CNBC (422K)</p>
       </article>
 
       <article class="at-card is-evi" data-anim="img">
@@ -5333,9 +5378,9 @@ html[lang="en"] .s15-hero-h { font-size: min(2.4vw, 4.0vh); line-height: 1.22; }
         </div>
         <div class="at-kpi-row">
           <span class="at-num" data-anim="num">1.54M</span>
-          <span class="at-unit">Top Video Views</span>
+          <span class="at-unit">Top Views</span>
         </div>
-        <p class="at-desc">1,000+ "AI stock trading" trials</p>
+        <p class="at-desc">1,000+ "AI trading" trials</p>
       </article>
     </div>
 
@@ -5345,15 +5390,15 @@ html[lang="en"] .s15-hero-h { font-size: min(2.4vw, 4.0vh); line-height: 1.22; }
 
 <!-- ============ 04 · REALITY CHECK (DARK) ============ -->
 <section data-act="1" class="slide dark" data-slide-id="two-questions" data-layout="S08" data-animate="duo-mirror">
-  <div class="canvas-card" style="padding-bottom:8.6vh">
+  <div class="canvas-card" style="padding-bottom:7.6vh">
     <div class="chrome-min">
       <div class="l">ACT 01 · INVESTOR CONCERNS</div>
       <div class="r">04 / 21 · REALITY CHECK</div>
     </div>
 
-    <div data-anim="line" style="display:flex;flex-direction:column;gap:1.1vh">
+    <div data-anim="line" style="display:flex;flex-direction:column;gap:.9vh">
       <div class="t-meta">BENEATH THE HYPE · REALITY CHECK</div>
-      <h2 class="zh-title tq-title">Beneath the hype, what actually worries investors?</h2>
+      <h2 class="zh-title tq-title">Beneath the hype, what worries investors?</h2>
     </div>
 
     <div class="duo-compare tq-duo">
@@ -5364,7 +5409,7 @@ html[lang="en"] .s15-hero-h { font-size: min(2.4vw, 4.0vh); line-height: 1.22; }
           <span class="tq-kpi-num">38.9%</span>
           <span class="tq-kpi-unit">model-seasons profitable</span>
         </div>
-        <p class="tq-kpi-meta">11 seasons · 78 models · 3,131 trades · leader rotates almost every season</p>
+        <p class="tq-kpi-meta">11 seasons · 78 models · 3,131 trades · rotating #1</p>
 
         <div class="tq-regimes">
           <div class="tq-row">
@@ -5377,7 +5422,7 @@ html[lang="en"] .s15-hero-h { font-size: min(2.4vw, 4.0vh); line-height: 1.22; }
           </div>
         </div>
 
-        <p class="tq-verdict">AI is not a market oracle. "Vibe trading" does not hold up.</p>
+        <p class="tq-verdict">AI is no oracle. "Vibe trading" fails.</p>
       </div>
 
       <span class="vrule"></span>
@@ -5389,8 +5434,8 @@ html[lang="en"] .s15-hero-h { font-size: min(2.4vw, 4.0vh); line-height: 1.22; }
 
         <div class="tq-reveal">
           <div class="tq-reveal-k">OUR ANSWER · OPENOUTCRY</div>
-          <div class="tq-reveal-v">A Training Ground for Retail Investors</div>
-          <p class="tq-reveal-d">Plug in your own agent, watch how it performs on historical markets, then decide whether to trust it.</p>
+          <div class="tq-reveal-v">A Retail AI Training Ground</div>
+          <p class="tq-reveal-d">Plug in your agent, test on historical markets first, then decide whether to trust it.</p>
         </div>
       </div>
     </div>
@@ -5399,7 +5444,7 @@ html[lang="en"] .s15-hero-h { font-size: min(2.4vw, 4.0vh); line-height: 1.22; }
 
 <!-- ============ 05 · PRESENTATION ROADMAP ============ -->
 <section data-act="1" class="slide light" data-slide-id="presentation-roadmap" data-layout="S11" data-animate="timeline-walk">
-  <div class="canvas-card" style="padding-bottom:8.6vh">
+  <div class="canvas-card" style="padding-bottom:8.0vh">
     <div class="chrome-min">
       <div class="l">ACT 01 · ROADMAP</div>
       <div class="r">05 / 21 · OVERVIEW</div>
@@ -5411,7 +5456,7 @@ html[lang="en"] .s15-hero-h { font-size: min(2.4vw, 4.0vh); line-height: 1.22; }
         <h2 class="zh-title zh-title--52">Five parts, one clear thread.</h2>
       </div>
     </div>
-    <div class="lead" style="margin-top:max(24px,3.2vh);max-width:46em;color:var(--text-body);font-size:max(23px,1.45vw);line-height:1.46">Testable before trustworthy: an evaluation and training ground for retail investors with their own agents.</div>
+    <div class="lead" style="margin-top:max(22px,3.0vh);max-width:none;color:var(--text-body);font-size:max(21px,1.32vw);line-height:1.42">Testable before trustworthy: an evaluation ground for retail investors' own agents.</div>
 
     <div class="timeline-h" data-anim="up" style="margin-top:1.4vh">
       <div class="tl-row">
@@ -5427,32 +5472,32 @@ html[lang="en"] .s15-hero-h { font-size: min(2.4vw, 4.0vh); line-height: 1.22; }
           <span class="dot"></span>
           <span class="label">
             <span class="yr">02</span>
-            <span class="name">Pain Points &amp; Needs</span>
-            <span class="desc">Where users get stuck</span>
+            <span class="name">Pain Points</span>
+            <span class="desc">Where users stall</span>
           </span>
         </div>
         <div class="th-node up" data-anim="node">
           <span class="dot"></span>
           <span class="label">
             <span class="yr">03</span>
-            <span class="name">Product &amp; Live Demo</span>
-            <span class="desc">5-step interactive loop</span>
+            <span class="name">Live Demo</span>
+            <span class="desc">5-step prototype</span>
           </span>
         </div>
         <div class="th-node down" data-anim="node">
           <span class="dot"></span>
           <span class="label">
             <span class="yr">04</span>
-            <span class="name">Architecture &amp; Pilot</span>
-            <span class="desc">Core design &amp; findings</span>
+            <span class="name">Architecture</span>
+            <span class="desc">Design &amp; pilot</span>
           </span>
         </div>
         <div class="th-node up" data-anim="node">
           <span class="dot"></span>
           <span class="label">
             <span class="yr">05</span>
-            <span class="name">Summary &amp; Term 2</span>
-            <span class="desc">Integration &amp; criteria</span>
+            <span class="name">Term 2 Plan</span>
+            <span class="desc">Scope &amp; criteria</span>
           </span>
         </div>
       </div>
@@ -5488,7 +5533,7 @@ html[lang="en"] .s15-hero-h { font-size: min(2.4vw, 4.0vh); line-height: 1.22; }
 
 <!-- ============ 07 · USER RESEARCH ============ -->
 <section data-act="2" class="slide light" data-layout="S08" data-slide-id="one-good-call" data-animate="duo-mirror">
-  <div class="canvas-card s07-card">
+  <div class="canvas-card s07-card" style="padding-bottom:5.8vh">
     <div class="chrome-min">
       <div class="l">ACT 02 · USER RESEARCH</div>
       <div class="r">07 / 21</div>
@@ -5496,22 +5541,22 @@ html[lang="en"] .s15-hero-h { font-size: min(2.4vw, 4.0vh); line-height: 1.22; }
 
     <div class="s07-head" data-anim="line">
       <div class="t-meta">INTERVIEWS · SURVEY CORROBORATION</div>
-      <h2 class="s07-title">Easy to access. Hard to verify, trace, or improve.</h2>
+      <h2 class="s07-title">Accessible, yet hard to vet or improve.</h2>
     </div>
 
     <div class="duo-compare s07-duo" data-anim="up">
       <div class="col">
         <div class="s07-rule"></div>
         <div class="col-tag">01 · EVERYDAY RETAIL INVESTORS</div>
-        <div class="col-ttl">Already ask AI, still can't tell right from wrong</div>
+        <div class="col-ttl">Ask AI daily, still unsure who is right</div>
         <ul class="s07-list">
-          <li>Use Alipay / Tonghuashun AI to ask about stocks, yet hesitate to buy</li>
-          <li>Vanguard 2026: 44% of users cannot judge if AI advice is right</li>
-          <li>Without a track record or reasoning, vetting costs real money</li>
+          <li>Ask Alipay / iWencai AI, yet hesitate to buy</li>
+          <li>Vanguard 2026: 44% cannot tell right from wrong</li>
+          <li>No ledger or trace; vetting costs real money</li>
         </ul>
         <div class="s07-need">
           <span class="s07-need-k">GAP</span>
-          <span class="s07-need-v">Zero-setup vetting · Full reasoning trace</span>
+          <span class="s07-need-v">Zero-setup vetting · Full trace</span>
         </div>
       </div>
 
@@ -5520,20 +5565,20 @@ html[lang="en"] .s15-hero-h { font-size: min(2.4vw, 4.0vh); line-height: 1.22; }
       <div class="col accent">
         <div class="s07-rule"></div>
         <div class="col-tag">02 · TECHNICAL USERS &amp; DEVELOPERS</div>
-        <div class="col-ttl">Can tweak configs, can't tell if it improved</div>
+        <div class="col-ttl">Edit configs, can't measure real gain</div>
         <ul class="s07-list">
-          <li>Build frameworks, tune prompts, swap models, add financial skills</li>
-          <li>No locked historical testbed to separate skill from market luck</li>
-          <li>After every edit, no clear signal; building an arena is costly</li>
+          <li>Tune prompts, swap models, add financial skills</li>
+          <li>No locked history to separate skill from luck</li>
+          <li>No clear A/B signal; self-built arenas cost too much</li>
         </ul>
         <div class="s07-need">
           <span class="s07-need-k">GAP</span>
-          <span class="s07-need-v">Leak-free arena · Controlled single-variable reruns</span>
+          <span class="s07-need-v">Leak-free arena · Single-var reruns</span>
         </div>
       </div>
     </div>
 
-    <div class="s07-foot" data-anim="up"><span class="s07-tri">→</span> Shared gap: not another stock-picking model, but a safe, transparent, repeatable place to test and iterate.</div>
+    <div class="s07-foot" data-anim="up"><span class="s07-tri">→</span> Shared gap: a low-cost, transparent testbed for repeatable verification.</div>
   </div>
 </section>
 
@@ -5556,12 +5601,12 @@ html[lang="en"] .s15-hero-h { font-size: min(2.4vw, 4.0vh); line-height: 1.22; }
           <article class="s08-card">
             <div class="s08-card-top">
               <span class="s08-idx">01 / AI SERVICE</span>
-              <span class="s08-ex">Alipay · Tonghuashun AI · Research Bots</span>
+              <span class="s08-ex">Alipay · Tonghuashun · Research Bots</span>
             </div>
-            <h3 class="s08-name">Investment AI &amp; Research Assistants</h3>
+            <h3 class="s08-name">Investment AI Assistants</h3>
             <div class="s08-rows">
               <div class="s08-row"><span class="s08-k">PROS</span><span class="s08-v">Fast lookup &amp; readable analysis</span></div>
-              <div class="s08-row is-gap"><span class="s08-k">LIMIT</span><span class="s08-v">Compliance caps them at advice · No continuous track record</span></div>
+              <div class="s08-row is-gap"><span class="s08-k">LIMIT</span><span class="s08-v">Advice-only · No continuous track record</span></div>
             </div>
           </article>
 
@@ -5573,7 +5618,7 @@ html[lang="en"] .s15-hero-h { font-size: min(2.4vw, 4.0vh); line-height: 1.22; }
             <h3 class="s08-name">Paper Trading Accounts</h3>
             <div class="s08-rows">
               <div class="s08-row"><span class="s08-k">PROS</span><span class="s08-v">Realistic market rules for practice</span></div>
-              <div class="s08-row is-gap"><span class="s08-k">LIMIT</span><span class="s08-v">Manual human clicks only · Cannot plug in external agents</span></div>
+              <div class="s08-row is-gap"><span class="s08-k">LIMIT</span><span class="s08-v">Manual clicks only · No external agents</span></div>
             </div>
           </article>
         </div>
@@ -5593,11 +5638,11 @@ html[lang="en"] .s15-hero-h { font-size: min(2.4vw, 4.0vh); line-height: 1.22; }
 
           <ul class="s08-gap-list" data-anim="up">
             <li class="s08-gap-item"><span class="no">01</span><span class="txt">Plug in your own agent</span></li>
-            <li class="s08-gap-item"><span class="no">02</span><span class="txt">Run historical markets with full trade rationale</span></li>
-            <li class="s08-gap-item"><span class="no">03</span><span class="txt">Edit one setting and replay the same window</span></li>
+            <li class="s08-gap-item"><span class="no">02</span><span class="txt">Replay history &amp; log rationale</span></li>
+            <li class="s08-gap-item"><span class="no">03</span><span class="txt">Edit one setting &amp; rerun</span></li>
           </ul>
 
-          <div class="s08-gap-foot" data-anim="up">Neither category fills the need for a dedicated agent testing &amp; iteration platform.</div>
+          <div class="s08-gap-foot" data-anim="up">No dedicated platform lets retail users vet and iterate agents.</div>
         </div>
       </div>
     </div>
@@ -5615,7 +5660,7 @@ html[lang="en"] .s15-hero-h { font-size: min(2.4vw, 4.0vh); line-height: 1.22; }
     <div class="s09-head" data-anim="line">
       <div class="s09-rule"></div>
       <div class="s09-kicker">THREE CORE REQUIREMENTS</div>
-      <h2 class="s09-title">Realistic rules are baseline. These three are missing.</h2>
+      <h2 class="s09-title">Realistic rules are baseline. Three gaps remain.</h2>
     </div>
 
     <div class="stack-row s09-row">
@@ -5627,13 +5672,13 @@ html[lang="en"] .s15-hero-h { font-size: min(2.4vw, 4.0vh); line-height: 1.22; }
           </div>
           <h3 class="s09-name">Easy Access</h3>
           <ul class="s09-pts">
-            <li>Everyday investors start with built-in templates</li>
-            <li>Developers connect their own agents directly</li>
+            <li>Built-in templates for retail users</li>
+            <li>Direct plug-in for your own agents</li>
           </ul>
         </div>
         <div class="s09-criterion">
           <span>ACCEPTANCE</span>
-          <strong>Both user groups run immediately</strong>
+          <strong>Zero-friction start for both</strong>
         </div>
       </article>
 
@@ -5645,13 +5690,13 @@ html[lang="en"] .s15-hero-h { font-size: min(2.4vw, 4.0vh); line-height: 1.22; }
           </div>
           <h3 class="s09-name">Traceable Process</h3>
           <ul class="s09-pts">
-            <li>Record evidence behind every trade, not just PnL</li>
-            <li>Inputs read → order rationale → ledger impact</li>
+            <li>Log decision rationale, not just PnL</li>
+            <li>Inputs read → rationale → ledger change</li>
           </ul>
         </div>
         <div class="s09-criterion">
           <span>ACCEPTANCE</span>
-          <strong>Understand wins; diagnose losses</strong>
+          <strong>Explain wins; diagnose losses</strong>
         </div>
       </article>
 
@@ -5661,20 +5706,20 @@ html[lang="en"] .s15-hero-h { font-size: min(2.4vw, 4.0vh); line-height: 1.22; }
             <span class="s09-idx">03 / COMPARE</span>
             <i data-lucide="repeat-2" aria-hidden="true"></i>
           </div>
-          <h3 class="s09-name">Repeatable Comparison</h3>
+          <h3 class="s09-name">Fair Comparison</h3>
           <ul class="s09-pts">
-            <li>Lock historical window, capital, and rules</li>
-            <li>Change one setting and rerun under identical conditions</li>
+            <li>Lock date window, capital, and rules</li>
+            <li>Change one variable; rerun identically</li>
           </ul>
         </div>
         <div class="s09-criterion">
           <span>ACCEPTANCE</span>
-          <strong>Separate strategy skill from market luck</strong>
+          <strong>Separate skill from market luck</strong>
         </div>
       </article>
     </div>
 
-    <div class="s09-foot">→ Realistic market simulation is the floor; these three requirements drive our architecture.</div>
+    <div class="s09-foot">→ Realistic simulation is the floor; these three requirements drive our design.</div>
   </div>
 </section>
 
@@ -5695,7 +5740,7 @@ html[lang="en"] .s15-hero-h { font-size: min(2.4vw, 4.0vh); line-height: 1.22; }
       <div data-anim="up" class="s10-right">
         <span class="s10-rule"></span>
         <p class="s10-pos">A training ground for every retail investor:<br><strong>testable before trustworthy.</strong></p>
-        <p class="s10-note">We never tell you which stock to buy—we help you vet your own agent clearly.</p>
+        <p class="s10-note">We never pick stocks for you—we help you vet your own agent.</p>
       </div>
     </div>
 
@@ -5727,7 +5772,7 @@ html[lang="en"] .s15-hero-h { font-size: min(2.4vw, 4.0vh); line-height: 1.22; }
           <span class="s11-sq" aria-hidden="true"></span>
           <span class="s11-kicker">PART 03 · LIVE PRODUCT DEMO</span>
         </div>
-        <h1 class="s11-title" data-anim="up">Live demo.<br>Seeing is believing.</h1>
+        <h1 class="s11-title" data-anim="up">Live demo.<br>See it in action.</h1>
       </div>
 
       <div class="s11-aside" data-anim="up">
@@ -5753,7 +5798,7 @@ html[lang="en"] .s15-hero-h { font-size: min(2.4vw, 4.0vh); line-height: 1.22; }
 
     <div class="s12-head" data-anim="line">
       <div class="s12-rule"></div>
-      <div class="s12-kicker">FIVE-STEP LOOP · TUNING PROMPTS, TOOLS &amp; RISK RULES (NOT MODEL WEIGHTS)</div>
+      <div class="s12-kicker">FIVE-STEP LOOP · TUNING PROMPTS, TOOLS &amp; RISK RULES (NOT WEIGHTS)</div>
       <h2 class="s12-title">Five-step loop: test first, collaborate next.</h2>
     </div>
 
@@ -5766,7 +5811,7 @@ html[lang="en"] .s15-hero-h { font-size: min(2.4vw, 4.0vh); line-height: 1.22; }
               <div class="s12-name">Agent Roster</div>
               <div class="s12-tag">EASY ACCESS</div>
             </div>
-            <div class="s12-desc">Built-in templates or local external agents; keys stay local</div>
+            <div class="s12-desc">Templates or local external agents; keys stay local</div>
           </div>
         </div>
         <div class="s12-step">
@@ -5776,7 +5821,7 @@ html[lang="en"] .s15-hero-h { font-size: min(2.4vw, 4.0vh); line-height: 1.22; }
               <div class="s12-name">Training Desk</div>
               <div class="s12-tag">LOCK CONDITIONS</div>
             </div>
-            <div class="s12-desc">Fix window, stock universe, capital, and daily A-share cadence</div>
+            <div class="s12-desc">Fix window, universe, capital, and daily A-share rules</div>
           </div>
         </div>
         <div class="s12-step is-focus">
@@ -5786,7 +5831,7 @@ html[lang="en"] .s15-hero-h { font-size: min(2.4vw, 4.0vh); line-height: 1.22; }
               <div class="s12-name">Training Ground</div>
               <div class="s12-tag">CORE · TRACEABLE</div>
             </div>
-            <div class="s12-desc">Timeline replay · PIT evidence &amp; rule checks · Approved ≠ Filled</div>
+            <div class="s12-desc">Timeline replay · PIT evidence · Approved ≠ Filled</div>
           </div>
         </div>
         <div class="s12-step">
@@ -5806,7 +5851,7 @@ html[lang="en"] .s15-hero-h { font-size: min(2.4vw, 4.0vh); line-height: 1.22; }
               <div class="s12-name">Live Workbench</div>
               <div class="s12-tag">ADVICE ONLY</div>
             </div>
-            <div class="s12-desc">No broker execution; send anomalies back to historical arena</div>
+            <div class="s12-desc">No execution; send anomalies back to historical arena</div>
           </div>
         </div>
       </div>
@@ -5857,8 +5902,8 @@ html[lang="en"] .s15-hero-h { font-size: min(2.4vw, 4.0vh); line-height: 1.22; }
       <div class="s13-flow">
         <article class="s13-node card-fill">
           <div class="s13-node-k">MODULE 01 · AGENT SIDE</div>
-          <h3 class="s13-node-h">Agent Integration &amp; Harness</h3>
-          <p class="s13-node-d">External agent access · Config snapshots · Multi-role coordination</p>
+          <h3 class="s13-node-h">Agent Harness</h3>
+          <p class="s13-node-d">External access · Config snapshots · Multi-role flow</p>
         </article>
 
         <div class="s13-bridge" aria-hidden="true">
@@ -5867,8 +5912,8 @@ html[lang="en"] .s15-hero-h { font-size: min(2.4vw, 4.0vh); line-height: 1.22; }
 
         <article class="s13-node card-fill is-mid">
           <div class="s13-node-k">PROTOCOL · BOUNDARY</div>
-          <h3 class="s13-node-h">Protocol &amp; Controlled Gateway</h3>
-          <p class="s13-node-d">Unified session events · Workspace-scoped tools</p>
+          <h3 class="s13-node-h">Controlled Gateway</h3>
+          <p class="s13-node-d">Unified session stream · Scoped tools</p>
         </article>
 
         <div class="s13-bridge" aria-hidden="true">
@@ -5877,22 +5922,22 @@ html[lang="en"] .s15-hero-h { font-size: min(2.4vw, 4.0vh); line-height: 1.22; }
 
         <article class="s13-node card-fill">
           <div class="s13-node-k">MODULE 02 · ARENA SIDE</div>
-          <h3 class="s13-node-h">Simulation Arena Engine</h3>
-          <p class="s13-node-d">A-share PIT data · Market rules · Matching &amp; double-entry ledger</p>
+          <h3 class="s13-node-h">Arena Engine</h3>
+          <p class="s13-node-d">PIT data · Market rules · Double-entry ledger</p>
         </article>
       </div>
 
       <div class="s13-laws">
         <article class="s13-law card-ink">
           <div class="s13-law-k">TERM 1 · TWO INDEPENDENT TRACKS</div>
-          <h3 class="s13-law-h">Interactive frontend + standalone Python pilot</h3>
-          <p class="s13-law-d">Frontend validates the 5-step UX on preset data; Python pilot tests core backend mechanisms</p>
+          <h3 class="s13-law-h">Web prototype + standalone pilot</h3>
+          <p class="s13-law-d">Frontend validates UX on demo data; Python pilot tests core backend rules</p>
         </article>
 
         <article class="s13-law card-ink">
           <div class="s13-law-k">TERM 2 · NOT YET INTEGRATED</div>
-          <h3 class="s13-law-h">Full-stack integration into production backend</h3>
-          <p class="s13-law-d">Port validated engine to Node.js backend, wire to frontend, scale past 60 trading days</p>
+          <h3 class="s13-law-h">Full-stack backend integration</h3>
+          <p class="s13-law-d">Port engine to Node.js backend, wire frontend, scale past 60 trading days</p>
         </article>
       </div>
     </div>
@@ -5922,13 +5967,13 @@ html[lang="en"] .s15-hero-h { font-size: min(2.4vw, 4.0vh); line-height: 1.22; }
           </div>
           <h3 class="s14-h">Universal ACP Client</h3>
           <ul class="s14-pts">
-            <li>Avoids fragile per-CLI adapters (lesson from cc-connect)</li>
-            <li>One ACP client covers external agents; add new ones via YAML</li>
+            <li>Avoids fragile per-CLI adapters (cc-connect lesson)</li>
+            <li>One ACP client covers agents; add new via YAML</li>
           </ul>
         </div>
         <div class="s14-anchor">
           <span>CONTROL PLANE</span>
-          <strong>Always 1 adapter to maintain</strong>
+          <strong>1 adapter to maintain</strong>
         </div>
       </article>
 
@@ -5938,15 +5983,15 @@ html[lang="en"] .s15-hero-h { font-size: min(2.4vw, 4.0vh); line-height: 1.22; }
             <span class="s14-idx">02 / TOOLS</span>
             <i data-lucide="layers" aria-hidden="true"></i>
           </div>
-          <h3 class="s14-h">Workspace-Scoped MCP</h3>
+          <h3 class="s14-h">Scoped MCP Tools</h3>
           <ul class="s14-pts">
-            <li>Training Ground: injects PIT-locked research &amp; paper-order tools</li>
-            <li>Live Workbench: swaps in live prices &amp; latest news tools</li>
+            <li>Training: PIT-locked research &amp; paper-order tools</li>
+            <li>Live: swaps in real-time quotes &amp; latest news</li>
           </ul>
         </div>
         <div class="s14-anchor">
           <span>TOOL ISOLATION</span>
-          <strong>Same agent switches modes with zero code edits</strong>
+          <strong>Zero code edits across modes</strong>
         </div>
       </article>
 
@@ -5958,23 +6003,23 @@ html[lang="en"] .s15-hero-h { font-size: min(2.4vw, 4.0vh); line-height: 1.22; }
           </div>
           <h3 class="s14-h">No Native Web Search</h3>
           <ul class="s14-pts">
-            <li>Local tools stay observable and logged under policy</li>
-            <li>Hard red line: disable agent's own web search in historical runs</li>
+            <li>Local tools remain observable &amp; logged by policy</li>
+            <li>Red line: block agent web search in historical runs</li>
           </ul>
         </div>
         <div class="s14-anchor">
           <span>SAFETY BOUNDARY</span>
-          <strong>All historical data flows through platform gateway</strong>
+          <strong>All data via platform gateway</strong>
         </div>
       </article>
     </div>
 
     <div class="act4-status" data-anim="up">
       <span class="act4-badge">✓ PILOT VERIFIED</span>
-      <span>7 scoped MCP tools · 3 external CLIs run unmodified</span>
+      <span>7 scoped MCP tools · 3 CLIs run unmodified</span>
       <span class="act4-sep">|</span>
       <span class="act4-badge is-next">→ TERM 2</span>
-      <span>Production ACP client, reconnect recovery &amp; frontend wiring</span>
+      <span>Production ACP client &amp; frontend wiring</span>
     </div>
   </div>
 </section>
@@ -6000,16 +6045,16 @@ html[lang="en"] .s15-hero-h { font-size: min(2.4vw, 4.0vh); line-height: 1.22; }
         <div class="s15-hero-h">Cramming everything into one context<br>makes the model drift.</div>
         <ul class="s15-fails">
           <li>
-            <span class="s15-fail-k">01 · CONTEXT OVERLOAD</span>
-            <span class="s15-fail-v">Long filings dilute earlier risk rules</span>
+            <span class="s15-fail-k">01 · OVERLOAD</span>
+            <span class="s15-fail-v">Filings dilute earlier rules</span>
           </li>
           <li>
-            <span class="s15-fail-k">02 · ANCHORING BIAS</span>
-            <span class="s15-fail-v">Model fixates on the first headline read</span>
+            <span class="s15-fail-k">02 · ANCHORING</span>
+            <span class="s15-fail-v">Fixates on first headline read</span>
           </li>
           <li>
-            <span class="s15-fail-k">03 · MIXED PERMISSIONS</span>
-            <span class="s15-fail-v">Research and order execution share one loop</span>
+            <span class="s15-fail-k">03 · MIXED ROLES</span>
+            <span class="s15-fail-v">Read &amp; trade share one loop</span>
           </li>
         </ul>
       </div>
@@ -6023,8 +6068,8 @@ html[lang="en"] .s15-hero-h { font-size: min(2.4vw, 4.0vh); line-height: 1.22; }
               <span class="s15-tag">DEEPSEEK HARNESS / AGY</span>
             </div>
             <ul class="s15-pts">
-              <li>Read-only sub-agents digest filings and news separately</li>
-              <li>Return only concise conclusions &amp; source IDs to keep lead context clean</li>
+              <li>Read-only sub-agents digest long filings separately</li>
+              <li>Return concise briefs &amp; IDs; lead context stays clean</li>
             </ul>
           </div>
         </div>
@@ -6037,8 +6082,8 @@ html[lang="en"] .s15-hero-h { font-size: min(2.4vw, 4.0vh); line-height: 1.22; }
               <span class="s15-tag">TRADINGAGENTS / WORKFLOW</span>
             </div>
             <ul class="s15-pts">
-              <li>No open-ended multi-agent chat; prevents runaway token costs</li>
-              <li>Dedicated risk role challenges the thesis in one bounded round</li>
+              <li>No free-form chat; keeps token cost bounded</li>
+              <li>Risk role challenges the thesis in one round</li>
             </ul>
           </div>
         </div>
@@ -6051,8 +6096,8 @@ html[lang="en"] .s15-hero-h { font-size: min(2.4vw, 4.0vh); line-height: 1.22; }
               <span class="s15-tag">SINGLE ORDER GATE</span>
             </div>
             <ul class="s15-pts">
-              <li>Sub-agents have zero order tools; only lead trader proposes orders</li>
-              <li>All intermediate notes logged to compare single vs. multi-agent runs</li>
+              <li>Sub-agents lack order tools; lead proposes only</li>
+              <li>All notes logged to compare single vs. multi-agent</li>
             </ul>
           </div>
         </div>
@@ -6061,10 +6106,10 @@ html[lang="en"] .s15-hero-h { font-size: min(2.4vw, 4.0vh); line-height: 1.22; }
 
     <div class="act4-status">
       <span class="act4-badge">✓ PILOT VERIFIED</span>
-      <span>Read-only risk role deployed; unauthorized orders blocked &amp; sizing shift measured</span>
+      <span>Risk role deployed; rogue orders blocked &amp; sizing measured</span>
       <span class="act4-sep">|</span>
       <span class="act4-badge is-next">→ TERM 2</span>
-      <span>Context &amp; cost control across ≥60-day runs</span>
+      <span>≥60-day context &amp; cost control</span>
     </div>
   </div>
 </section>
@@ -6087,20 +6132,20 @@ html[lang="en"] .s15-hero-h { font-size: min(2.4vw, 4.0vh); line-height: 1.22; }
       <div class="col">
         <div class="s16-bar"></div>
         <div class="col-tag">01 / DATA · STORAGE &amp; RETRIEVAL</div>
-        <h3 class="s16-col-ttl">Local Offline Store + Scoped Search</h3>
+        <h3 class="s16-col-ttl">Local Store + Scoped Search</h3>
         <div class="s16-items">
           <div class="s16-item">
             <div class="s16-item-k">Prices &amp; Financials</div>
-            <p class="s16-item-d">BaoStock + AKShare stored offline locally; unadjusted historical prices &amp; constituents; financials indexed by actual filing date</p>
+            <p class="s16-item-d">BaoStock + AKShare local store; unadjusted prices &amp; constituents; indexed by filing date</p>
           </div>
           <div class="s16-item">
             <div class="s16-item-k">News Search</div>
-            <p class="s16-item-d">Financial feeds &amp; Zhipu search wrapped inside platform tools with server-side timestamp filtering</p>
+            <p class="s16-item-d">Feeds &amp; Zhipu search wrapped in platform tools with server-side date filtering</p>
           </div>
         </div>
         <div class="s16-pill">
           <span class="s16-pill-k">DATA BOUNDARY</span>
-          <span class="s16-pill-v">Agents never touch vendor keys or raw URLs</span>
+          <span class="s16-pill-v">No vendor keys or raw URLs exposed</span>
         </div>
       </div>
 
@@ -6109,30 +6154,30 @@ html[lang="en"] .s15-hero-h { font-size: min(2.4vw, 4.0vh); line-height: 1.22; }
       <div class="col accent">
         <div class="s16-bar"></div>
         <div class="col-tag">02 / ANTI-CHEAT · LOOK-AHEAD &amp; MEMORIZATION</div>
-        <h3 class="s16-col-ttl">Hard Time Lock × Double-Blind Masking</h3>
+        <h3 class="s16-col-ttl">Time Lock × Double-Blind</h3>
         <div class="s16-items">
           <div class="s16-item">
             <div class="s16-item-k">Line 1 · Anti-Lookahead</div>
-            <p class="s16-item-d">Day D visibility locked to D−1 23:59; blocked future items and real misses return identical empty payloads (no filter counts)</p>
+            <p class="s16-item-d">Day D locked to D−1 23:59; blocked &amp; real misses return identical empty payloads</p>
           </div>
           <div class="s16-item">
             <div class="s16-item-k">Line 2 · Anti-Memorization (Optional)</div>
-            <p class="s16-item-d">Double-blind switch replaces names &amp; dates with "Company-017 / D+0" to counter pretraining recall</p>
+            <p class="s16-item-d">Masks tickers &amp; dates as "Company-017 / D+0" to counter pretraining recall</p>
           </div>
         </div>
         <div class="s16-pill">
           <span class="s16-pill-k">INTEGRITY FLOOR</span>
-          <span class="s16-pill-v">Zero future hits · Zero side-channel leakage</span>
+          <span class="s16-pill-v">0 future hits · 0 side-channel leaks</span>
         </div>
       </div>
     </div>
 
     <div class="act4-status">
       <span class="act4-badge">✓ PILOT VERIFIED</span>
-      <span>Local store 3.57 ms median · PIT cutoff &amp; double-blind masking zero leakage</span>
+      <span>3.57 ms local store · PIT &amp; double-blind 0 leaks</span>
       <span class="act4-sep">|</span>
       <span class="act4-badge is-next">→ TERM 2</span>
-      <span>Scale to ≥60 days, wire production search &amp; audit filing dates</span>
+      <span>≥60-day store, prod search &amp; filing audit</span>
     </div>
   </div>
 </section>
@@ -6157,11 +6202,11 @@ html[lang="en"] .s15-hero-h { font-size: min(2.4vw, 4.0vh); line-height: 1.22; }
         <div class="s17-rows">
           <div class="s17-row">
             <span class="s17-row-k">Slow · LLM</span>
-            <span class="s17-row-v">Daily 3-stage cycle: Pre-market → Open Match → Close</span>
+            <span class="s17-row-v">Daily: Pre-market → Open Match → Close</span>
           </div>
           <div class="s17-row">
             <span class="s17-row-k">Fast · Code</span>
-            <span class="s17-row-v">Term 2 deterministic 5-min stop-loss scans (no LLM burn)</span>
+            <span class="s17-row-v">Term 2 5-min stop-loss scan (zero LLM burn)</span>
           </div>
         </div>
       </div>
@@ -6171,11 +6216,11 @@ html[lang="en"] .s15-hero-h { font-size: min(2.4vw, 4.0vh); line-height: 1.22; }
         <div class="s17-rows">
           <div class="s17-row">
             <span class="s17-row-k">Constraints</span>
-            <span class="s17-row-v">T+1 settlement · Daily price limits · Trading halts</span>
+            <span class="s17-row-v">T+1 · Daily price limits · Halts</span>
           </div>
           <div class="s17-row">
             <span class="s17-row-k">Execution</span>
-            <span class="s17-row-v">100-share lots · Stamp duty, commission &amp; slippage</span>
+            <span class="s17-row-v">100-share lots · Stamp duty &amp; slippage</span>
           </div>
         </div>
       </div>
@@ -6188,7 +6233,7 @@ html[lang="en"] .s15-hero-h { font-size: min(2.4vw, 4.0vh); line-height: 1.22; }
           <span class="label">
             <span class="yr">01 · proposed</span>
             <span class="name">Agent Proposal</span>
-            <span class="desc">Intent only; zero ledger change</span>
+            <span class="desc">Intent only; no book edit</span>
           </span>
         </div>
         <div class="th-node down">
@@ -6196,7 +6241,7 @@ html[lang="en"] .s15-hero-h { font-size: min(2.4vw, 4.0vh); line-height: 1.22; }
           <span class="label">
             <span class="yr">02 · approved</span>
             <span class="name">Human Review</span>
-            <span class="desc">Editable size; still no book change</span>
+            <span class="desc">Editable; still no book edit</span>
           </span>
         </div>
         <div class="th-node up">
@@ -6204,7 +6249,7 @@ html[lang="en"] .s15-hero-h { font-size: min(2.4vw, 4.0vh); line-height: 1.22; }
           <span class="label">
             <span class="yr">03 · submitted</span>
             <span class="name">Rules Passed</span>
-            <span class="desc">Awaiting 09:30 open match</span>
+            <span class="desc">Queued for 09:30 open</span>
           </span>
         </div>
         <div class="th-node down accent">
@@ -6212,7 +6257,7 @@ html[lang="en"] .s15-hero-h { font-size: min(2.4vw, 4.0vh); line-height: 1.22; }
           <span class="label">
             <span class="yr">04 · filled</span>
             <span class="name">Open Match &amp; Post</span>
-            <span class="desc">Decimal ledger; rejects never mutate</span>
+            <span class="desc">Decimal ledger; rejects isolated</span>
           </span>
         </div>
       </div>
@@ -6220,10 +6265,10 @@ html[lang="en"] .s15-hero-h { font-size: min(2.4vw, 4.0vh); line-height: 1.22; }
 
     <div class="act4-status">
       <span class="act4-badge">✓ PILOT VERIFIED</span>
-      <span>A-share rules &amp; decimal ledger audited at ¥0.00 discrepancy</span>
+      <span>A-share rules &amp; decimal ledger audited at ¥0.00 error</span>
       <span class="act4-sep">|</span>
       <span class="act4-badge is-next">→ TERM 2</span>
-      <span>Port to Node.js backend, wire frontend &amp; add 5-min conditional orders</span>
+      <span>Node.js migration &amp; 5-min triggers</span>
     </div>
   </div>
 </section>
@@ -6252,15 +6297,15 @@ html[lang="en"] .s15-hero-h { font-size: min(2.4vw, 4.0vh); line-height: 1.22; }
             <i data-lucide="terminal" aria-hidden="true"></i>
           </div>
           <div class="p18-kpi">3 CLIs · 4 Blocked</div>
-          <h3 class="p18-h">Zero-code 10-day runs; rogue calls caught live</h3>
+          <h3 class="p18-h">Zero-code 10-day runs; rogue calls caught</h3>
           <ul class="p18-pts">
-            <li>codex, claude, and agy completed 10 trading days unmodified (18 fills)</li>
-            <li>Caught agy attempting 4 unauthorized local shell / file-read calls + 1 timeout</li>
+            <li>codex, claude, agy finished 10 days unmodified (18 fills)</li>
+            <li>Blocked 4 unauthorized agy local shell/file calls + 1 timeout</li>
           </ul>
         </div>
         <div class="p18-anchor">
           <span>BOUNDARY ENFORCEMENT</span>
-          <strong>Blocked on the spot; zero ledger corruption after retry</strong>
+          <strong>Blocked live; zero ledger pollution</strong>
         </div>
       </article>
 
@@ -6271,20 +6316,20 @@ html[lang="en"] .s15-hero-h { font-size: min(2.4vw, 4.0vh); line-height: 1.22; }
             <i data-lucide="git-compare" aria-hidden="true"></i>
           </div>
           <div class="p18-kpi">16.3% → 11.5%</div>
-          <h3 class="p18-h">Single-variable reruns measure config impact</h3>
+          <h3 class="p18-h">Single-variable reruns quantify changes</h3>
           <ul class="p18-pts">
-            <li>Adding read-only risk role cut mean position size from 16.3% to 11.5%</li>
-            <li>Tightening single-stock cap (30% → 15%) cut max drawdown 0.89% → 0.18%</li>
+            <li>Read-only risk role cut mean sizing: 16.3% → 11.5%</li>
+            <li>Tighter stock cap (30%→15%) cut drawdown: 0.89%→0.18%</li>
           </ul>
         </div>
         <div class="p18-anchor">
-          <span>CONTROLLED RERUNS · 45 REPEATED TRIALS</span>
-          <strong>Double-blind zero leakage; rule &amp; strategy effects separated</strong>
+          <span>CONTROLLED RERUNS · 45 TRIALS</span>
+          <strong>0 leaks; rule &amp; strategy effects separated</strong>
         </div>
       </article>
     </div>
 
-    <div class="p18-foot"><strong>PILOT SCOPE</strong>10-day headless pilot on 6 unadjusted A-share stocks &amp; 30 controlled announcements; validates platform mechanisms, not model profitability.</div>
+    <div class="p18-foot"><strong>PILOT SCOPE</strong>10-day headless pilot (6 A-share stocks, 30 filings); validates platform mechanisms, not profit.</div>
   </div>
 </section>
 
@@ -6305,20 +6350,20 @@ html[lang="en"] .s15-hero-h { font-size: min(2.4vw, 4.0vh); line-height: 1.22; }
           <ul class="s18-done">
             <li>
               <span class="s18-done-no">01</span>
-              <span class="s18-done-t">Defined 3 core requirements &amp; 5-step product loop</span>
+              <span class="s18-done-t">Defined 3 requirements &amp; 5-step loop</span>
             </li>
             <li>
               <span class="s18-done-no">02</span>
-              <span class="s18-done-t">Built bilingual web prototype with order-edit state machine</span>
+              <span class="s18-done-t">Built bilingual UI &amp; order-edit state machine</span>
             </li>
             <li>
               <span class="s18-done-no">03</span>
-              <span class="s18-done-t">Validated standalone backend pilot with ¥0.00 audit error</span>
+              <span class="s18-done-t">Validated backend pilot at ¥0.00 audit error</span>
             </li>
           </ul>
         </div>
 
-        <div class="s18-left-foot">Current boundary: frontend uses preset demo data; full-stack integration is Term 2</div>
+        <div class="s18-left-foot">Scope: frontend uses demo data; integration in Term 2</div>
       </div>
 
       <div class="half s18-right">
@@ -6332,21 +6377,21 @@ html[lang="en"] .s15-hero-h { font-size: min(2.4vw, 4.0vh); line-height: 1.22; }
             <span class="s18-num">01</span>
             <div class="s18-item-body">
               <span class="s18-item-tag">STAGE 01 · FULL-STACK INTEGRATION</span>
-              <h3 class="s18-item-h">Production Backend &amp; Frontend Wiring</h3>
-              <p class="s18-item-d">Implement universal ACP client &amp; production search; port rules &amp; ledger to Node.js and replace demo data</p>
+              <h3 class="s18-item-h">Backend &amp; Frontend Wiring</h3>
+              <p class="s18-item-d">Ship universal ACP client &amp; prod search; port rules to Node.js and replace demo data</p>
             </div>
           </li>
           <li class="is-accent">
             <span class="s18-num">02</span>
             <div class="s18-item-body">
               <span class="s18-item-tag">STAGE 02 · 60-DAY VALIDATION</span>
-              <h3 class="s18-item-h">Scale Past 60 Trading Days &amp; Compare</h3>
-              <p class="s18-item-d">Audit filing dates · Control long-run context &amp; token cost · Add repeated-run variance &amp; DSR</p>
+              <h3 class="s18-item-h">Scale Past 60 Trading Days</h3>
+              <p class="s18-item-d">Audit filing dates · Bound long-run cost · Add repeated-run variance &amp; DSR</p>
             </div>
           </li>
         </ul>
 
-        <div class="s18-right-foot">→ Term 2 focus: end-to-end integration &amp; ≥60-day controlled runs</div>
+        <div class="s18-right-foot">→ Term 2: end-to-end integration &amp; ≥60-day runs</div>
       </div>
     </div>
   </div>
@@ -6380,14 +6425,14 @@ html[lang="en"] .s15-hero-h { font-size: min(2.4vw, 4.0vh); line-height: 1.22; }
             </div>
             <h3 class="s19-h">Final Deliverables</h3>
             <ul class="s19-pts">
-              <li>Fully integrated web evaluation platform</li>
-              <li>≥60-day A-share store &amp; filing-date audit set</li>
-              <li>Immutable event logs &amp; comparison reports</li>
+              <li>Integrated web evaluation platform</li>
+              <li>≥60-day A-share &amp; filing dataset</li>
+              <li>Event logs &amp; comparison reports</li>
             </ul>
           </div>
           <div class="s19-anchor">
             <span>FINAL FORM</span>
-            <strong>End-to-end, reproducible evaluation system</strong>
+            <strong>End-to-end reproducible system</strong>
           </div>
         </article>
 
@@ -6399,14 +6444,14 @@ html[lang="en"] .s15-hero-h { font-size: min(2.4vw, 4.0vh); line-height: 1.22; }
             </div>
             <h3 class="s19-h">Three Hard Criteria</h3>
             <ul class="s19-pts">
-              <li>Complete runs: ≥2 agents, ≥60 days, ¥0.00 audit error</li>
-              <li>Anti-cheat: 0 future/undated hits, read-only blocks</li>
-              <li>Comparison: first divergence day, variance &amp; DSR</li>
+              <li>Complete: ≥2 agents, ≥60d, ¥0.00 error</li>
+              <li>Anti-cheat: 0 leaks, read-only blocks</li>
+              <li>Compare: divergence day, variance &amp; DSR</li>
             </ul>
           </div>
           <div class="s19-anchor">
             <span>EVALUATION STANDARD</span>
-            <strong>Judged on engineering rigor, not trading profit</strong>
+            <strong>Verified rigor, not profit</strong>
           </div>
         </article>
 
@@ -6418,14 +6463,14 @@ html[lang="en"] .s15-hero-h { font-size: min(2.4vw, 4.0vh); line-height: 1.22; }
             </div>
             <h3 class="s19-h">Beyond Term 2</h3>
             <ul class="s19-pts">
-              <li>Intraday 5-minute deterministic conditional orders</li>
-              <li>Lightweight read-only live portfolio sync</li>
-              <li>Multi-market expansion &amp; open community benchmark</li>
+              <li>Intraday 5-min conditional orders</li>
+              <li>Read-only live portfolio sync</li>
+              <li>Multi-market &amp; open benchmark</li>
             </ul>
           </div>
           <div class="s19-anchor">
             <span>LONG-TERM VISION</span>
-            <strong>From personal arena to open benchmark</strong>
+            <strong>Personal arena to open benchmark</strong>
           </div>
         </article>
       </div>
@@ -6451,7 +6496,7 @@ html[lang="en"] .s15-hero-h { font-size: min(2.4vw, 4.0vh); line-height: 1.22; }
       </div>
 
       <div class="s20-foot" data-anim="line">
-        <span>openOutcry · Open Evaluation &amp; Training Ground for Investment Agents</span>
+        <span>openOutcry · Evaluation Ground for Investment Agents</span>
         <span>JIAO Haonan · 1155211226 · SHB 1037</span>
       </div>
     </div>
