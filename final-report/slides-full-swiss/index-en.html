@@ -4,6 +4,40 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>openOutcry · Open Evaluation &amp; Training Ground for Investment Agents · FYP Term 1 Defense 2026-12-07</title>
+<script>
+(function(){
+  try {
+    var sp = new URLSearchParams(location.search);
+    if (window.self !== window.top || sp.get('stage') === 'raw') return;
+    sp.set('stage', 'raw');
+    var base = location.href.split('?')[0].split('#')[0];
+    var rawSrc = base + '?' + sp.toString() + location.hash;
+    var esc = function(s){ return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); };
+    var shell = '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">' +
+      '<title>' + esc(document.title) + '</title>' +
+      '<style>html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#000;display:flex;align-items:center;justify-content:center}' +
+      '#stage{width:1920px;height:1080px;flex:0 0 auto;transform-origin:center center;background:#000;box-shadow:0 0 0 1px rgba(255,255,255,.06)}' +
+      '#stage iframe{width:1920px;height:1080px;border:0;display:block;background:#000}</style></head>' +
+      '<body><div id="stage"><iframe id="deck-frame" src="' + esc(rawSrc) + '" allowfullscreen></iframe></div>' +
+      '<script>(function(){var box=document.getElementById("stage"),ifr=document.getElementById("deck-frame");' +
+      'function fit(){var s=Math.min(window.innerWidth/1920,window.innerHeight/1080);box.style.transform="scale("+s+")";}' +
+      'function focusF(){try{ifr.focus();if(ifr.contentWindow)ifr.contentWindow.focus();}catch(e){}}' +
+      'fit();window.addEventListener("resize",fit);ifr.addEventListener("load",focusF);window.addEventListener("click",focusF);' +
+      'window.addEventListener("keydown",function(e){if(e.key==="F11")return;focusF();try{if(ifr.contentWindow){ifr.contentWindow.postMessage({__stageKey:{key:e.key,code:e.code,keyCode:e.keyCode,which:e.which,shiftKey:e.shiftKey,ctrlKey:e.ctrlKey,altKey:e.altKey,metaKey:e.metaKey}},"*");}}catch(err){}});' +
+      '})();<\/script></body></html>';
+    document.open();
+    document.write(shell);
+    document.close();
+  } catch (e) {}
+})();
+window.addEventListener('message', function(e){
+  if (e && e.data && e.data.__stageKey) {
+    var k = e.data.__stageKey;
+    k.bubbles = true;
+    document.dispatchEvent(new KeyboardEvent('keydown', k));
+  }
+});
+</script>
 <!-- GZ:FONTS:START · 字体由 guizang-design 字体清单生成；需要把字体内置进 HTML 时用 gz-fonts.mjs embed（卡片 skill 的 render.mjs 会自动内置） -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
