@@ -77,7 +77,7 @@ describe('timeline 20-day snapshots & tour i18n coverage', () => {
     expect(useTourStore.getState().active).toBe(false)
   })
 
-  it('localizes all 20 timeline snapshots and 7 guided tour steps into English with zero Chinese characters', () => {
+  it('localizes all 20 timeline snapshots and 5 guided tour steps into English with zero Chinese characters', () => {
     const t = fixedT('en')
     const snaps = buildTimelineSnapshots(createInitialRun('native'))
 

@@ -347,7 +347,6 @@ export function ProposalTicket({ replaySnapshot = null, onReturnLatest, liveDay 
           {!isLive && proposal.status === 'submitted' ? (
             <div className="flex w-full flex-wrap items-center justify-between gap-2.5 rounded-lg border border-[var(--accent)]/40 bg-[var(--accent-soft)] px-3.5 py-2.5">
               <span className="inline-flex items-center gap-2 text-micro font-medium text-[var(--fg-0)]">
-                <span aria-hidden className="flow-pulse-dot" />
                 {t('training.flow.autoMatchingHint')}
               </span>
               <Button variant="solid" size="sm" onClick={() => actions.match()}>
@@ -360,7 +359,6 @@ export function ProposalTicket({ replaySnapshot = null, onReturnLatest, liveDay 
           {canAdvancePostReject && phase === 'pre_market' ? (
             <div className="flex w-full flex-wrap items-center justify-between gap-2.5 rounded-lg border border-[var(--line)] bg-[var(--bg-2)] px-3.5 py-2.5">
               <span className="inline-flex items-center gap-2 text-micro font-medium text-[var(--fg-1)]">
-                <span aria-hidden className="flow-pulse-dot" />
                 {t('training.flow.autoObserveHint')}
               </span>
               <Button variant="outline" size="sm" onClick={() => actions.observeOpen()}>
@@ -373,7 +371,6 @@ export function ProposalTicket({ replaySnapshot = null, onReturnLatest, liveDay 
           {!isLive && (proposal.status === 'filled' || canAdvancePostReject) && phase === 'open_match' ? (
             <div className="flex w-full flex-wrap items-center justify-between gap-2.5 rounded-lg border border-[var(--line-lime)] bg-[var(--lime-soft)] px-3.5 py-2.5">
               <span className="inline-flex items-center gap-2 text-micro font-medium text-[var(--fg-0)]">
-                <span aria-hidden className="flow-pulse-dot" />
                 {t('training.flow.autoSettlingHint')}
               </span>
               <Button variant="outline" size="sm" onClick={() => actions.advanceClose()}>

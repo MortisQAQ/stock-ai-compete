@@ -442,9 +442,9 @@
       "stageObs": "1. Load Snapshot",
       "stageTools": "2. MCP Filings",
       "stageReason": "3. Emit Proposal",
-      "autoMatchingHint": "Submitted · Cash & holdings untouched · Advancing to 09:30 Open Match…",
-      "autoObserveHint": "Proposal rejected · Advancing to 09:30 open observation…",
-      "autoSettlingHint": "09:30 open revealed · Advancing to 15:00 Close Settle…",
+      "autoMatchingHint": "Submitted · Cash & holdings untouched — click to run 09:30 Open Match.",
+      "autoObserveHint": "Proposal rejected — click to advance to 09:30 open observation.",
+      "autoSettlingHint": "09:30 open revealed — click to run 15:00 Close Settle.",
       "btnOpenTimeline": "Open 20d History Timeline"
     },
     "archiveData": {
@@ -1419,7 +1419,7 @@
     }
   },
   "tour": {
-    "nudgeText": "First time here? See how openOutcry verifies trading Agents in 2 min",
+    "nudgeText": "First time here? See how openOutcry verifies investment agents in 2 min",
     "nudgeStart": "Start Tour",
     "nudgeDismissAria": "Dismiss prompt",
     "dialogAria": "openOutcry Interactive Tour",
@@ -1439,68 +1439,50 @@
     "backToMainRun": "Back to 20d Main Run",
     "locateStep": "Go to Step Page",
     "actions": {
-      "openOnboard": "Open Connect New Agent",
-      "replayFlow": "Replay Pre-Market Flow",
-      "day16Rotate": "Day 16 Profit Rotation",
-      "autoPlay": "Auto-Play 20d",
-      "pausePlay": "Pause Playback",
-      "switchArchive": "View Archive Scenario",
-      "day4Entry": "Day 04 Entry Research",
-      "day14Zijin": "Day 14 Zijin Entry",
-      "day17Live": "Back to Day 17",
-      "openRerun": "Clone & Add Variant Curve",
-      "openTrace": "Inspect Zijin 3-Stage Trace"
+      "openOnboard": "Open Connect Agent",
+      "replayFlow": "Replay Morning Research",
+      "toggleTimeline": "20-Day Timeline",
+      "openRerun": "Clone & Rerun",
+      "openTrace": "Inspect Trade Evidence"
     },
     "checks": {
-      "proposalStep1Todo": "1. Click Approve on the right (cash stays untouched, then auto-advances to 09:30 match)",
-      "proposalStep1Done": "1. Submitted — automatically advancing through 09:30 open match & 15:00 close",
-      "proposalStep2Todo": "2. Watch 09:30 price unmask and 15:00 close settlement complete automatically",
-      "proposalStep2Done": "2. Day settled! Continue remaining days to Review or inspect the history timeline",
-      "liveLoggedTodo": "Click Log as Suggested or Log Actual Fill to see AI vs actual tracking",
-      "liveLoggedDone": "Logged separately! AI advisory vs your actual fill are stored side-by-side"
+      "proposalStep1Todo": "1. Click Approve on the right — watch top cash stay untouched until 09:30 open",
+      "proposalStep1Done": "1. Order submitted — click Advance to 09:30 Open Match, then 15:00 Close Settle",
+      "proposalStep2Todo": "2. Step through 09:30 Open Match and 15:00 Close Settle to see the price unmask & ledger update",
+      "proposalStep2Done": "2. Day settled! Click /goal Finish Run → Review, or open the 20-day timeline",
+      "liveLoggedTodo": "Click Log as Suggested or Log Actual Fill to compare AI advice vs your real trade",
+      "liveLoggedDone": "Logged side-by-side! Click Replay in Arena anytime to retest a stock in history"
     },
     "steps": {
       "connect": {
-        "req": "Easy Onboarding",
-        "short": "Connect Agent",
-        "title": "Configure a Built-In Template, or Plug In Your Own",
-        "body": "Don't want to code an Agent? Pick the built-in template, set your model, Base URL, and API key, test the connection, and start. Already have your own? Connect via Local Runner with keys staying local."
+        "req": "Step 01 · Onboard",
+        "short": "Pick or Connect Agent",
+        "title": "Pick a Built-In Template, or Plug In Your Own Agent",
+        "body": "Don't code? Pick a built-in template on the right, click Fill Demo Key → Test Connection (Demo)—prompts, position caps, and tools are all transparent. Built your own agent? Click Connect Agent to link it locally so your keys never leave your machine."
       },
       "studio": {
-        "req": "Lock Test Setup",
-        "short": "Training Mandate",
-        "title": "Lock Test Conditions into One Fixed Mandate",
-        "body": "Fix the historical window, CSI 300 pool, 1–3 Agent roles, and starting capital upfront so future reruns after editing prompts or switching models stay apples-to-apples."
+        "req": "Step 02 · Set Up Test",
+        "short": "Set Up Historical Test",
+        "title": "Set the Historical Exam Before Starting",
+        "body": "Pick 20 historical trading days, CSI 300 stocks, starting cash, and real A-share rules on one card. Check a second agent to see it become a read-only researcher (Research·RO) while only the lead trader can place orders, then start the run."
       },
-      "trace": {
-        "req": "Live Trading Flow",
-        "short": "Pre-Market Flow",
-        "title": "Watch the Agent Run Pre-Market Research Live",
-        "body": "Entering the arena streams a real daily cycle: read prior-close snapshot, call tools for filings and K-lines, synthesize factors, and emit a trade proposal with future data blocked."
-      },
-      "proposal": {
-        "req": "Market Rules & Match",
-        "short": "Approve & Settle",
-        "title": "Approve Once — Auto-Flow Through Open & Close",
-        "body": "Unseen open prices stay masked while real A-share exchange rules (100-lot / T+1 / price limits) check the order. Click Approve once to watch submitted hold, 09:30 open fill, and 15:00 close settle automatically."
-      },
-      "timeline": {
-        "req": "History Replay",
-        "short": "20d Timeline",
-        "title": "Expand the Timeline Anytime to Inspect Earlier Days",
-        "body": "Want to check when earlier positions were opened or closed? Expand the 20-day timeline to jump to any past day, auto-play the window, or switch archived runs on the left."
+      "training": {
+        "req": "Step 03 · Simulated Day",
+        "short": "Watch & Steer Trading",
+        "title": "Watch Morning Research, Approve, and Step the Clock",
+        "body": "On the left, the agent reads yesterday's prices and filings with future data blocked. On the right, today's open is masked and A-share rules check the order first. Click Approve (cash stays unchanged), then step through 09:30 Open Match and 15:00 Close Settle."
       },
       "review": {
-        "req": "Repeatable Compare",
+        "req": "Step 04 · Compare & Tweak",
         "short": "Review & Compare",
-        "title": "Change One Knob, Compare on the Same Chart",
-        "body": "Not sure if a new prompt, stop-loss, or model actually helped? Click Clone & Rerun to overlay a new variant under the exact same historical window, or click any fill to jump back to its day."
+        "title": "Check Against CSI 300, Tweak One Rule, and Compare",
+        "body": "Click Clone & Rerun to freeze the exact same 20 days, stocks, and cash, change just one setting, and overlay the new curve right on top. Click any trade to see its evidence, then click Promote to Live once the agent earns your trust."
       },
       "live": {
-        "req": "Live Advisory",
+        "req": "Step 05 · Live Advisory",
         "short": "Live Workbench",
-        "title": "Take Proven Agents Live — Advisory Only",
-        "body": "Reuse the same layout on manually tracked live holdings with zero broker connection. Record your actual fills to compare against AI advisories, and send any symbol back to the arena anytime."
+        "title": "Use Safely in Today's Market — Advice Only",
+        "body": "Same screen, zero broker connection, and no auto-orders. Trade in your own brokerage app, then click Log as Suggested to compare AI advice against your real execution. If a call looks off, click Replay in Arena to retest that stock."
       }
     }
   }

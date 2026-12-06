@@ -24,12 +24,12 @@ function prefersReducedMotion(): boolean {
  *
  * 历史训练场支持：
  * 1. 进场盘前流式研究动画（行情快照 → 工具调用 → 分析 → 提案）；
- * 2. 批准/拒绝后自动串联 09:30 开盘撮合与 15:00 收盘结算（无需手点三步）；
+ * 2. 批准/拒绝后由用户手动点击推进 09:30 开盘撮合与 15:00 收盘结算，清晰呈现资产变更边界；
  * 3. 可折叠的 20 日单日时间轴回溯，并通过 ?as=YYYY-MM-DD 与 URL 双向同步。
  */
 export function BenchLayout({ task, srTitle }: { task: TrainingTask; srTitle: string }) {
   const wide = useMediaQuery('(min-width: 1024px)')
-  const { state, actions } = useRun()
+  const { state } = useRun()
   const {
     replayDate,
     isPlaying,
@@ -41,7 +41,6 @@ export function BenchLayout({ task, srTitle }: { task: TrainingTask; srTitle: st
     startPreMarketFlow,
     advancePreMarketReveal,
     skipPreMarketFlow,
-    setDayFlowStage,
   } = useTraining()
   const [searchParams, setSearchParams] = useSearchParams()
   const [assistantOpen, setAssistantOpen] = useState(assistantInHistory)
@@ -96,43 +95,6 @@ export function BenchLayout({ task, srTitle }: { task: TrainingTask; srTitle: st
     advancePreMarketReveal,
     skipPreMarketFlow,
   ])
-
-  // 批准/拒绝后自动贯通：提交（资产不变 1.1s）→ 09:30 开盘撮合（1.3s）→ 15:00 收盘结算
-  useEffect(() => {
-    if (!isTrainingLive || replayDate || state.status !== 'active') return
-    const phase = state.phase ?? 'pre_market'
-    const status = state.proposal.status
-    const reduced = prefersReducedMotion()
-
-    if (status === 'submitted' && phase === 'pre_market') {
-      if (dayFlowStage !== 'awaiting_open') setDayFlowStage('awaiting_open')
-      const timer = window.setTimeout(() => {
-        actions.match()
-      }, reduced ? 240 : 1100)
-      return () => window.clearTimeout(timer)
-    }
-
-    if (status === 'rejected' && phase === 'pre_market') {
-      if (dayFlowStage !== 'awaiting_open') setDayFlowStage('awaiting_open')
-      const timer = window.setTimeout(() => {
-        actions.observeOpen()
-      }, reduced ? 240 : 950)
-      return () => window.clearTimeout(timer)
-    }
-
-    if ((status === 'filled' || status === 'rejected') && phase === 'open_match') {
-      if (dayFlowStage !== 'settling_close') setDayFlowStage('settling_close')
-      const timer = window.setTimeout(() => {
-        actions.advanceClose()
-        setDayFlowStage('idle')
-      }, reduced ? 240 : 1350)
-      return () => window.clearTimeout(timer)
-    }
-
-    if (phase === 'close_settle' && (dayFlowStage === 'awaiting_open' || dayFlowStage === 'settling_close')) {
-      setDayFlowStage('idle')
-    }
-  }, [isTrainingLive, replayDate, state.status, state.phase, state.proposal.status, dayFlowStage, setDayFlowStage, actions])
 
   // 从外部跳转（如复盘交易明细 ?as=2024-04-18）同步初始回溯日期（仅在 URL 参数变化时触发）
   const appliedAsRef = useRef<string | null>(null)

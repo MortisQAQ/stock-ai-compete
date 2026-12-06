@@ -2,9 +2,9 @@ import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from
 import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate } from 'react-router-dom'
 import {
-  Archive,
   ArrowLeft,
   ArrowRight,
+  CalendarRange,
   CheckCircle2,
   Circle,
   Compass,
@@ -13,12 +13,10 @@ import {
   GitCompare,
   Maximize2,
   Minimize2,
-  Pause,
   Play,
   PlugZap,
   RotateCcw,
   Sparkles,
-  TrendingUp,
   X,
 } from 'lucide-react'
 import { useShallow } from 'zustand/react/shallow'
@@ -42,8 +40,6 @@ const PAD = 8
 const VIEW_MARGIN = 12
 const CARD_MAX_W = 416
 const CARD_EST_H = 290
-const ARCHIVE_DEMO_TASK_ID = 'task-kimi'
-const RICH_TRACE_DATES = new Set(['2024-04-04', '2024-04-18'])
 
 function clamp(val: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, val))
@@ -90,11 +86,13 @@ export function GuidedTour() {
       liveProposalStatus: s.live.proposal.status,
     })),
   )
-  const { taskId, replayDate, isPlaying } = useTrainingStore(
+  const { taskId, replayDate, isPlaying, dayFlowStage, timelineExpanded } = useTrainingStore(
     useShallow((s) => ({
       taskId: s.taskId,
       replayDate: s.replayDate,
       isPlaying: s.isPlaying,
+      dayFlowStage: s.dayFlowStage,
+      timelineExpanded: s.timelineExpanded,
     })),
   )
   const { pathname } = useLocation()
@@ -136,31 +134,34 @@ export function GuidedTour() {
   const isTrainingStep = step.route === '/training'
   const onArchiveTask = isTrainingStep && taskId !== LIVE_TASK_ID
 
+  // 第 3 步（历史训练场）页内自动随动：盘前研究流亮左栏 → 出提案后切亮右栏审批卡 → 回溯历史日时亮时间轴
+  const activeSelector =
+    step.id === 'training'
+      ? timelineExpanded && (replayDate !== null || isPlaying)
+        ? '[data-tour="training-timeline"]'
+        : dayFlowStage === 'researching'
+          ? '[data-tour="training-trace"]'
+          : '[data-tour="training-proposal"]'
+      : step.targetSelector
+  const activePlacement =
+    step.id === 'training'
+      ? timelineExpanded && (replayDate !== null || isPlaying)
+        ? 'bottom'
+        : dayFlowStage === 'researching'
+          ? 'right'
+          : 'bottom'
+      : step.placement
+
   // 仅在激活或切换步骤时自动对齐路由与必要前置态，不在步骤内强行打断用户自由探索
   useEffect(() => {
     if (!active) return
     const trainingStore = useTrainingStore.getState()
 
-    if (step.id === 'trace') {
+    if (step.id === 'training') {
       if (trainingStore.taskId !== LIVE_TASK_ID) {
         trainingStore.selectTask(LIVE_TASK_ID)
       }
       if (trainingStore.isPlaying) trainingStore.setIsPlaying(false)
-      if (trainingStore.replayDate !== null && !RICH_TRACE_DATES.has(trainingStore.replayDate)) {
-        trainingStore.setReplayDate(null)
-      }
-    } else if (step.id === 'proposal') {
-      if (trainingStore.taskId !== LIVE_TASK_ID) {
-        trainingStore.selectTask(LIVE_TASK_ID)
-      }
-      if (trainingStore.isPlaying) trainingStore.setIsPlaying(false)
-      if (trainingStore.replayDate !== null) trainingStore.setReplayDate(null)
-      if (trainingStore.dayFlowStage === 'researching') trainingStore.skipPreMarketFlow()
-    } else if (step.id === 'timeline') {
-      if (trainingStore.taskId !== LIVE_TASK_ID) {
-        trainingStore.selectTask(LIVE_TASK_ID)
-      }
-      trainingStore.setTimelineExpanded(true)
     } else if (step.id === 'live' && trainingStore.liveTaskId !== LIVE_WORKSPACE_ID) {
       trainingStore.selectLiveTask(LIVE_WORKSPACE_ID)
     }
@@ -171,7 +172,7 @@ export function GuidedTour() {
     }
   }, [active, stepIndex, step.id, step.route, navigate])
 
-  // 正向路由自动跟随：用户在页面内点击主流程按钮进入下一阶段页面时，导览自动无缝推进
+  // 路由双向自动跟随：用户点击主流程按钮或侧栏切换到 5 个主页面之一时，导览自动同步对应步骤
   useEffect(() => {
     const prevPath = prevPathRef.current
     prevPathRef.current = pathname
@@ -186,9 +187,9 @@ export function GuidedTour() {
     }
     if (prevPath === pathname || pathname === step.route) return
 
-    const nextMatchingIdx = TOUR_STEPS.findIndex((item, idx) => idx > stepIndex && item.route === pathname)
-    if (nextMatchingIdx > stepIndex) {
-      goTo(nextMatchingIdx)
+    const matchingIdx = TOUR_STEPS.findIndex((item) => item.route === pathname)
+    if (matchingIdx >= 0 && matchingIdx !== stepIndex) {
+      goTo(matchingIdx)
     }
   }, [active, pathname, stepIndex, step.route, goTo])
 
@@ -219,7 +220,7 @@ export function GuidedTour() {
       setTargetRect(null)
       return false
     }
-    const el = document.querySelector(step.targetSelector)
+    const el = document.querySelector(activeSelector)
     if (!el) {
       setTargetRect(null)
       return false
@@ -246,9 +247,9 @@ export function GuidedTour() {
       height: Math.max(24, bottom - top),
     })
     return true
-  }, [active, pathname, step.route, step.targetSelector])
+  }, [active, pathname, step.route, activeSelector])
 
-  // 定位并跟踪目标元素矩形（当切换任务/回溯导致 DOM 变化时实时重测）
+  // 定位并跟踪目标元素矩形（当切换任务/回溯/页内状态变化导致 DOM 变化时实时重测）
   useLayoutEffect(() => {
     if (!active || pathname !== step.route) {
       // eslint-disable-next-line react/set-state-in-effect
@@ -261,7 +262,7 @@ export function GuidedTour() {
     let ro: ResizeObserver | null = null
 
     const tryAttach = () => {
-      const el = document.querySelector(step.targetSelector)
+      const el = document.querySelector(activeSelector)
       if (el) {
         if (!hasDialog) {
           el.scrollIntoView({
@@ -296,7 +297,7 @@ export function GuidedTour() {
       window.removeEventListener('resize', onReflow)
       window.removeEventListener('scroll', onReflow, true)
     }
-  }, [active, pathname, step.route, step.targetSelector, taskId, replayDate, hasDialog, measureTarget])
+  }, [active, pathname, step.route, activeSelector, taskId, replayDate, hasDialog, measureTarget])
 
   // 无冲突快捷键：Alt + ← / → 切换导览步（不抢占裸方向键与 Esc）
   useEffect(() => {
@@ -316,42 +317,6 @@ export function GuidedTour() {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [active, next, prev])
-
-  // 快捷演示动作处理函数（供历史训练场步骤使用）
-  const jumpToTrainingDay = useCallback(
-    (date: string | null) => {
-      const store = useTrainingStore.getState()
-      if (pathnameRef.current !== '/training') navigate('/training')
-      if (store.taskId !== LIVE_TASK_ID) store.selectTask(LIVE_TASK_ID)
-      store.setIsPlaying(false)
-      store.setReplayDate(date)
-    },
-    [navigate],
-  )
-
-  const toggleTimelinePlayback = useCallback(() => {
-    const store = useTrainingStore.getState()
-    if (pathnameRef.current !== '/training') navigate('/training')
-    if (store.taskId !== LIVE_TASK_ID) store.selectTask(LIVE_TASK_ID)
-    if (store.isPlaying) {
-      store.setIsPlaying(false)
-      return
-    }
-    if (store.replayDate === null) {
-      store.setReplayDate('2024-04-01')
-    }
-    store.setIsPlaying(true)
-  }, [navigate])
-
-  const toggleArchiveScenario = useCallback(() => {
-    const store = useTrainingStore.getState()
-    if (pathnameRef.current !== '/training') navigate('/training')
-    if (store.taskId === LIVE_TASK_ID) {
-      store.selectTask(ARCHIVE_DEMO_TASK_ID)
-    } else {
-      store.selectTask(LIVE_TASK_ID)
-    }
-  }, [navigate])
 
   const locateCurrentStep = useCallback(() => {
     const store = useTrainingStore.getState()
@@ -404,10 +369,10 @@ export function GuidedTour() {
     const spaceAbove = targetRect.top
     const spaceRight = viewport.w - (targetRect.left + targetRect.width)
 
-    if (step.placement === 'right' && spaceRight >= cardW + 24 && viewport.w >= 1024) {
+    if (activePlacement === 'right' && spaceRight >= cardW + 24 && viewport.w >= 1024) {
       cardX = targetRect.left + targetRect.width + 14
       cardY = clamp(targetRect.top + 12, VIEW_MARGIN, viewport.h - cardH - VIEW_MARGIN)
-    } else if (step.placement === 'top' && spaceAbove >= cardH + 16) {
+    } else if (activePlacement === 'top' && spaceAbove >= cardH + 16) {
       cardX = clamp(targetRect.left, VIEW_MARGIN, viewport.w - cardW - VIEW_MARGIN)
       cardY = Math.max(VIEW_MARGIN, targetRect.top - cardH - 14)
     } else if (spaceBelow >= cardH + 16) {
@@ -654,144 +619,82 @@ export function GuidedTour() {
               </div>
             ) : null}
 
-            {/* Step 3: 历史训练场时间轴快捷演示胶囊 */}
-            {step.id === 'timeline' ? (
-              <div className="tour-quick-bar" aria-label={t('tour.tryItLabel')}>
-                <span className="tour-quick-label">
-                  <Sparkles size={13} aria-hidden />
-                  {t('tour.tryItLabel')}
-                </span>
-                <div className="tour-quick-chips">
-                  <button
-                    type="button"
-                    className={cn(
-                      'tour-quick-chip',
-                      !onArchiveTask && replayDate === '2024-04-22' && 'tour-quick-chip--active',
-                    )}
-                    onClick={() => jumpToTrainingDay('2024-04-22')}
-                  >
-                    <TrendingUp size={13} aria-hidden />
-                    <span>{t('tour.actions.day16Rotate')}</span>
-                  </button>
-                  <button
-                    type="button"
-                    className={cn('tour-quick-chip', !onArchiveTask && isPlaying && 'tour-quick-chip--active')}
-                    onClick={toggleTimelinePlayback}
-                  >
-                    {isPlaying && !onArchiveTask ? <Pause size={13} aria-hidden /> : <Play size={13} aria-hidden />}
-                    <span>{isPlaying && !onArchiveTask ? t('tour.actions.pausePlay') : t('tour.actions.autoPlay')}</span>
-                  </button>
-                  <button
-                    type="button"
-                    className={cn('tour-quick-chip', onArchiveTask && 'tour-quick-chip--active')}
-                    onClick={toggleArchiveScenario}
-                  >
-                    <Archive size={13} aria-hidden />
-                    <span>{onArchiveTask ? t('tour.backToMainRun') : t('tour.actions.switchArchive')}</span>
-                  </button>
+            {/* Step 3: 历史训练场单日流程（盘前研究 → 批准 → 09:30 开盘撮合 → 15:00 收盘 → 20 日时间轴） */}
+            {step.id === 'training' && !offRoute ? (
+              <>
+                <div className="tour-checklist" aria-live="polite">
+                  {(() => {
+                    const approved = trainingProposalStatus !== 'pending'
+                    const settled = trainingPhase === 'close_settle'
+                    return (
+                      <>
+                        <div
+                          className={cn(
+                            'tour-check-item',
+                            approved ? 'tour-check-item--done' : 'tour-check-item--next',
+                          )}
+                        >
+                          {approved ? (
+                            <CheckCircle2 size={14} aria-hidden className="shrink-0 text-[var(--lime)]" />
+                          ) : (
+                            <Circle size={14} aria-hidden className="shrink-0 text-[var(--fg-2)]" />
+                          )}
+                          <span>
+                            {approved ? t('tour.checks.proposalStep1Done') : t('tour.checks.proposalStep1Todo')}
+                          </span>
+                        </div>
+                        <div
+                          className={cn(
+                            'tour-check-item',
+                            settled
+                              ? 'tour-check-item--done'
+                              : approved
+                                ? 'tour-check-item--next'
+                                : undefined,
+                          )}
+                        >
+                          {settled ? (
+                            <CheckCircle2 size={14} aria-hidden className="shrink-0 text-[var(--lime)]" />
+                          ) : (
+                            <Circle size={14} aria-hidden className="shrink-0 text-[var(--fg-2)]" />
+                          )}
+                          <span>
+                            {settled ? t('tour.checks.proposalStep2Done') : t('tour.checks.proposalStep2Todo')}
+                          </span>
+                        </div>
+                      </>
+                    )
+                  })()}
                 </div>
-              </div>
-            ) : null}
 
-            {/* Step 3: 盘前研究流式动画与关键决策日快捷胶囊 */}
-            {step.id === 'trace' ? (
-              <div className="tour-quick-bar" aria-label={t('tour.tryItLabel')}>
-                <span className="tour-quick-label">
-                  <Sparkles size={13} aria-hidden />
-                  {t('tour.tryItLabel')}
-                </span>
-                <div className="tour-quick-chips">
-                  <button
-                    type="button"
-                    className="tour-quick-chip"
-                    onClick={() => useTrainingStore.getState().startPreMarketFlow()}
-                  >
-                    <Play size={13} aria-hidden />
-                    <span>{t('tour.actions.replayFlow')}</span>
-                  </button>
-                  <button
-                    type="button"
-                    className={cn(
-                      'tour-quick-chip',
-                      !onArchiveTask && replayDate === '2024-04-04' && 'tour-quick-chip--active',
-                    )}
-                    onClick={() => jumpToTrainingDay('2024-04-04')}
-                  >
-                    <span>{t('tour.actions.day4Entry')}</span>
-                  </button>
-                  <button
-                    type="button"
-                    className={cn(
-                      'tour-quick-chip',
-                      !onArchiveTask && replayDate === '2024-04-18' && 'tour-quick-chip--active',
-                    )}
-                    onClick={() => jumpToTrainingDay('2024-04-18')}
-                  >
-                    <span>{t('tour.actions.day14Zijin')}</span>
-                  </button>
-                  <button
-                    type="button"
-                    className={cn(
-                      'tour-quick-chip',
-                      !onArchiveTask && replayDate === null && 'tour-quick-chip--active',
-                    )}
-                    onClick={() => jumpToTrainingDay(null)}
-                  >
-                    <span>{t('tour.actions.day17Live')}</span>
-                  </button>
+                <div className="tour-quick-bar" aria-label={t('tour.tryItLabel')}>
+                  <span className="tour-quick-label">
+                    <Sparkles size={13} aria-hidden />
+                    {t('tour.tryItLabel')}
+                  </span>
+                  <div className="tour-quick-chips">
+                    <button
+                      type="button"
+                      className="tour-quick-chip"
+                      onClick={() => useTrainingStore.getState().startPreMarketFlow()}
+                    >
+                      <Play size={13} aria-hidden />
+                      <span>{t('tour.actions.replayFlow')}</span>
+                    </button>
+                    <button
+                      type="button"
+                      className={cn('tour-quick-chip', timelineExpanded && 'tour-quick-chip--active')}
+                      onClick={() => useTrainingStore.getState().toggleTimelineExpanded()}
+                    >
+                      <CalendarRange size={13} aria-hidden />
+                      <span>{t('tour.actions.toggleTimeline')}</span>
+                    </button>
+                  </div>
                 </div>
-              </div>
+              </>
             ) : null}
 
-            {/* Step 4: 审批与自动撮合/收盘微进度 */}
-            {step.id === 'proposal' && !offRoute ? (
-              <div className="tour-checklist" aria-live="polite">
-                {(() => {
-                  const approved = trainingProposalStatus !== 'pending'
-                  const settled = trainingPhase === 'close_settle'
-                  return (
-                    <>
-                      <div
-                        className={cn(
-                          'tour-check-item',
-                          approved ? 'tour-check-item--done' : 'tour-check-item--next',
-                        )}
-                      >
-                        {approved ? (
-                          <CheckCircle2 size={14} aria-hidden className="shrink-0 text-[var(--lime)]" />
-                        ) : (
-                          <Circle size={14} aria-hidden className="shrink-0 text-[var(--fg-2)]" />
-                        )}
-                        <span>
-                          {approved ? t('tour.checks.proposalStep1Done') : t('tour.checks.proposalStep1Todo')}
-                        </span>
-                      </div>
-                      <div
-                        className={cn(
-                          'tour-check-item',
-                          settled
-                            ? 'tour-check-item--done'
-                            : approved
-                              ? 'tour-check-item--next'
-                              : undefined,
-                        )}
-                      >
-                        {settled ? (
-                          <CheckCircle2 size={14} aria-hidden className="shrink-0 text-[var(--lime)]" />
-                        ) : (
-                          <Circle size={14} aria-hidden className="shrink-0 text-[var(--fg-2)]" />
-                        )}
-                        <span>
-                          {settled ? t('tour.checks.proposalStep2Done') : t('tour.checks.proposalStep2Todo')}
-                        </span>
-                      </div>
-                    </>
-                  )
-                })()}
-              </div>
-            ) : null}
-
-            {/* Step 6: 复盘页单变量重跑与三段溯源快捷胶囊 */}
+            {/* Step 4: 复盘页单变量重跑与三段溯源快捷胶囊 */}
             {step.id === 'review' ? (
               <div className="tour-quick-bar" aria-label={t('tour.tryItLabel')}>
                 <span className="tour-quick-label">
