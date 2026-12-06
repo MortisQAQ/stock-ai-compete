@@ -6156,7 +6156,7 @@ html[lang="en"] .slide[data-slide-id="attention-first"] .at-kpi-row {
 
     <div class="s15-head" data-anim="line">
       <div class="s15-rule"></div>
-      <h2 class="s15-title">Why multi-agent? Three engineering guardrails.</h2>
+      <h2 class="s15-title">Bring your own team, or use our default.</h2>
     </div>
 
     <div class="s15-grid" data-anim="up">
@@ -6216,8 +6216,8 @@ html[lang="en"] .slide[data-slide-id="attention-first"] .at-kpi-row {
           <div class="s15-card card-fill">
             <div class="s15-num">02</div>
             <div class="s15-card-body">
-              <h3 class="s15-h">Fixed Risk Critic</h3>
-              <p class="s15-desc">1-round critique · bounded cost</p>
+              <h3 class="s15-h">Optional Risk Critic</h3>
+              <p class="s15-desc">1-round check · bounded cost</p>
             </div>
           </div>
 
@@ -6225,7 +6225,7 @@ html[lang="en"] .slide[data-slide-id="attention-first"] .at-kpi-row {
             <div class="s15-num">03</div>
             <div class="s15-card-body">
               <h3 class="s15-h">Read-Write Split</h3>
-              <p class="s15-desc">Only lead proposes orders</p>
+              <p class="s15-desc">RO sub-agents · lead orders only</p>
             </div>
           </div>
         </div>
@@ -6804,12 +6804,12 @@ const SPEAKER_NOTES = [
     "title": "Module 1B · Multi-Agent Coordination",
     "section": "04 Architecture & Pilot Validation",
     "minutes": 1.33,
-    "purpose": "Explain why a single window drifts and present the three bounded multi-agent guardrails",
+    "purpose": "Explain why single-window agents drift, clarify external custom freedom vs built-in default template, and highlight read-write separation",
     "talk": [
-      "Once an agent connects, a single context window quickly fails on real stocks: long financial filings dilute earlier risk rules, the first headline biases judgment, and reading and ordering collide in one loop. Drawing on open-source agent frameworks like DeepSeek Harness and TradingAgents, rather than letting agents chat freely, we enforce three guardrails:",
+      "Once an agent connects, why does our platform support multi-agent teams at all? Because on real stocks, a single context window quickly fails: long financial filings dilute earlier risk rules, and the first headline biases judgment. External agents are completely free to orchestrate their own teams—we never lock developers into one workflow. At the same time, drawing on open-source frameworks like DeepSeek Harness and TradingAgents, we ship a simple, out-of-the-box multi-agent template backed by three key designs:",
       "1. Isolated Research Windows: read-only sub-agents digest long filings separately and return only short, cited briefs.",
-      "2. Fixed Pipeline + Risk Critic: a risk role challenges the thesis in one bounded round, keeping token cost predictable.",
-      "3. Read-Write Separation: sub-agents have no order tools—only the lead trader can propose orders, and all notes are logged for comparison.",
+      "2. Optional Risk Critic: a risk role challenges the thesis in one bounded round, keeping token cost predictable.",
+      "3. Read-Write Separation: helper sub-agents only get read-only tools—only the lead trader can propose orders, and all notes are logged for comparison.",
       "In Term 1, our pilot verified this risk role and blocked unauthorized order attempts; Term 2 extends it to 60-day context and cost control."
     ],
     "transition": "Move from left half (agents) to right half (arena data & anti-cheating)",
