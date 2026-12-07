@@ -3334,8 +3334,8 @@ html[lang="en"] .slide[data-slide-id="handoff-to-part-3"] .s11-foot-tag {
    12 页（one-loop-onboarding-to-retest）· 五步闭环与原型演示（S14 Loop Form · dark）
    ========================================================================== */
 html[lang="en"] .slide[data-slide-id="one-loop-onboarding-to-retest"] .canvas-card {
-  padding-top: 4.4vh;
-  padding-bottom: 8.0vh;
+  padding-top: 4.2vh;
+  padding-bottom: 7.4vh;
   display: flex;
   flex-direction: column;
 }
@@ -3348,181 +3348,274 @@ html[lang="en"] .slide[data-slide-id="one-loop-onboarding-to-retest"] .canvas-ca
 }
 html[lang="en"] .slide[data-slide-id="one-loop-onboarding-to-retest"] .s12-head {
   display: flex;
-  flex-direction: column;
-  gap: .8vh;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 2vw;
   margin-top: 1.4vh;
+}
+html[lang="en"] .slide[data-slide-id="one-loop-onboarding-to-retest"] .s12-head-l {
+  display: flex;
+  flex-direction: column;
+  gap: .85vh;
 }
 html[lang="en"] .slide[data-slide-id="one-loop-onboarding-to-retest"] .s12-rule {
   width: 88px;
   height: 2px;
-  background: var(--accent);
-}
-html[lang="en"] .slide[data-slide-id="one-loop-onboarding-to-retest"] .s12-kicker {
-  font-family: var(--font-mono);
-  font-size: max(20px, 1.42vw);
-  font-weight: 600;
-  letter-spacing: .08em;
-  color: var(--accent-ink-inverse);
+  background: var(--accent-bright);
 }
 html[lang="en"] .slide[data-slide-id="one-loop-onboarding-to-retest"] .s12-title {
   margin: 0;
   font-family: var(--font-sans);
   font-weight: 200;
-  font-size: min(4.3vw, 7.2vh);
-  line-height: 1.12;
-  letter-spacing: -.015em;
+  font-size: min(4.1vw, 6.8vh);
+  line-height: 1.08;
+  letter-spacing: -.02em;
   color: var(--paper);
 }
-html[lang="en"] .slide[data-slide-id="one-loop-onboarding-to-retest"] .s12-body {
-  margin-top: max(22px, 2.6vh);
+html[lang="en"] .slide[data-slide-id="one-loop-onboarding-to-retest"] .s12-title strong {
+  font-weight: 500;
+  color: var(--accent-ink-inverse);
+}
+html[lang="en"] .slide[data-slide-id="one-loop-onboarding-to-retest"] .s12-subtag {
+  font-family: var(--font-mono);
+  font-size: max(18px, 1.06vw);
+  font-weight: 500;
+  letter-spacing: .06em;
+  color: rgba(var(--paper-rgb), .74);
+  white-space: nowrap;
+  padding-bottom: .4vh;
+}
+html[lang="en"] .slide[data-slide-id="one-loop-onboarding-to-retest"] .s12-stage {
+  margin-top: max(14px, 1.8vh);
   flex: 1;
   min-height: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1.50fr) minmax(0, .82fr);
-  gap: 0 2.8vw;
-  align-items: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
-html[lang="en"] .slide[data-slide-id="one-loop-onboarding-to-retest"] .s12-steps {
+html[lang="en"] .slide[data-slide-id="one-loop-onboarding-to-retest"] .s12-loop {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1728 / 480;
+  max-height: 100%;
+}
+html[lang="en"] .slide[data-slide-id="one-loop-onboarding-to-retest"] .s12-loop-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+html[lang="en"] .slide[data-slide-id="one-loop-onboarding-to-retest"] .s12-phase {
+  position: absolute;
+  top: 23.0%;
+  height: 55.0%;
+  background: #141518;
+}
+html[lang="en"] .slide[data-slide-id="one-loop-onboarding-to-retest"] .s12-phase.is-sim {
+  left: 0%;
+  width: 75.0%;
+  border: 1.5px solid rgba(var(--paper-rgb), .34);
+}
+html[lang="en"] .slide[data-slide-id="one-loop-onboarding-to-retest"] .s12-phase.is-live {
+  left: 81.8%;
+  width: 18.2%;
+  border: 2px solid var(--accent-ink-inverse);
+}
+html[lang="en"] .slide[data-slide-id="one-loop-onboarding-to-retest"] .s12-ph-hdr {
+  position: absolute;
+  top: 26.2%;
+  font-family: var(--font-mono);
+  font-size: max(15px, 0.94vw);
+  font-weight: 600;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  line-height: 1;
+  white-space: nowrap;
+}
+html[lang="en"] .slide[data-slide-id="one-loop-onboarding-to-retest"] .s12-ph-hdr.is-sim  { left: 1.5%; color: rgba(var(--paper-rgb), .74); }
+html[lang="en"] .slide[data-slide-id="one-loop-onboarding-to-retest"] .s12-ph-hdr.is-live { left: 83.2%; color: var(--accent-ink-inverse); }
+html[lang="en"] .slide[data-slide-id="one-loop-onboarding-to-retest"] .s12-trust {
+  position: absolute;
+  left: 75.0%;
+  width: 6.8%;
+  top: 39.2%;
+  font-family: var(--font-mono);
+  font-size: max(13px, 0.80vw);
+  font-weight: 600;
+  color: var(--accent-ink-inverse);
+  text-align: center;
+  line-height: 1.25;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+html[lang="en"] .slide[data-slide-id="one-loop-onboarding-to-retest"] .s12-card {
+  position: absolute;
+  top: 36.2%;
+  height: 36.5%;
+  background: var(--ink);
+  border: 1.5px solid rgba(var(--paper-rgb), .36);
+  padding: 1.2% 1.2%;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  min-height: 0;
 }
-html[lang="en"] .slide[data-slide-id="one-loop-onboarding-to-retest"] .s12-step {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 0 1.2vw;
-  align-items: start;
-  padding: .85vh .9vw .85vh .5vw;
-  border-top: 1px solid rgba(var(--paper-rgb), .20);
+html[lang="en"] .slide[data-slide-id="one-loop-onboarding-to-retest"] .s12-card.c1 { left: 1.5%;  width: 15.6%; }
+html[lang="en"] .slide[data-slide-id="one-loop-onboarding-to-retest"] .s12-card.c2 { left: 20.3%; width: 15.6%; }
+html[lang="en"] .slide[data-slide-id="one-loop-onboarding-to-retest"] .s12-card.c3 {
+  left: 39.1%; width: 15.6%;
+  background: var(--accent);
+  border: 2px solid var(--accent-ink-inverse);
 }
-html[lang="en"] .slide[data-slide-id="one-loop-onboarding-to-retest"] .s12-step:last-child {
-  border-bottom: 1px solid rgba(var(--paper-rgb), .20);
+html[lang="en"] .slide[data-slide-id="one-loop-onboarding-to-retest"] .s12-card.c4 { left: 57.9%; width: 15.6%; }
+html[lang="en"] .slide[data-slide-id="one-loop-onboarding-to-retest"] .s12-card.c5 {
+  left: 83.2%; width: 15.4%;
+  background: #101522;
+  border: 1.5px solid var(--accent-ink-inverse);
 }
-html[lang="en"] .slide[data-slide-id="one-loop-onboarding-to-retest"] .s12-step.is-focus {
-  background: rgba(var(--accent-rgb), .20);
-  border-left: 3px solid var(--accent-ink-inverse);
-  border-top-color: rgba(var(--accent-rgb), .55);
-  padding-left: .9vw;
+html[lang="en"] .slide[data-slide-id="one-loop-onboarding-to-retest"] .s12-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
 }
 html[lang="en"] .slide[data-slide-id="one-loop-onboarding-to-retest"] .s12-no {
   font-family: var(--font-mono);
-  font-size: max(20px, 1.42vw);
-  font-weight: 600;
-  letter-spacing: .06em;
+  font-size: max(16px, 1.02vw);
+  font-weight: 700;
   color: var(--accent-ink-inverse);
-  padding-top: .35vh;
+  letter-spacing: .05em;
 }
-html[lang="en"] .slide[data-slide-id="one-loop-onboarding-to-retest"] .s12-step-main {
-  min-width: 0;
-}
-html[lang="en"] .slide[data-slide-id="one-loop-onboarding-to-retest"] .s12-step-top {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1vw;
-}
-html[lang="en"] .slide[data-slide-id="one-loop-onboarding-to-retest"] .s12-name {
-  font-family: var(--font-sans);
-  font-size: max(30px, 2.16vw);
-  font-weight: 400;
-  line-height: 1.15;
-  color: var(--paper);
+html[lang="en"] .slide[data-slide-id="one-loop-onboarding-to-retest"] .s12-card.c3 .s12-no {
+  color: var(--accent-on);
 }
 html[lang="en"] .slide[data-slide-id="one-loop-onboarding-to-retest"] .s12-tag {
   font-family: var(--font-mono);
-  font-size: max(20px, 1.42vw);
+  font-size: max(13px, 0.78vw);
   font-weight: 600;
-  letter-spacing: .03em;
-  color: rgba(var(--paper-rgb), .80);
+  color: rgba(var(--paper-rgb), .74);
+  letter-spacing: .05em;
+  text-transform: uppercase;
   white-space: nowrap;
 }
-html[lang="en"] .slide[data-slide-id="one-loop-onboarding-to-retest"] .s12-step.is-focus .s12-tag {
+html[lang="en"] .slide[data-slide-id="one-loop-onboarding-to-retest"] .s12-card.c3 .s12-tag {
+  color: rgba(var(--accent-on-rgb), .88);
+}
+html[lang="en"] .slide[data-slide-id="one-loop-onboarding-to-retest"] .s12-card.c5 .s12-tag {
   color: var(--accent-ink-inverse);
+}
+html[lang="en"] .slide[data-slide-id="one-loop-onboarding-to-retest"] .s12-name {
+  font-family: var(--font-sans);
+  font-size: max(20px, 1.38vw);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -.01em;
+  color: var(--paper);
 }
 html[lang="en"] .slide[data-slide-id="one-loop-onboarding-to-retest"] .s12-desc {
-  margin-top: .25vh;
+  margin-top: .45vh;
   font-family: var(--font-sans);
-  font-size: max(23px, 1.72vw);
+  font-size: max(15px, 0.96vw);
   font-weight: 400;
   line-height: 1.28;
-  color: rgba(var(--paper-rgb), .88);
+  color: rgba(var(--paper-rgb), .76);
 }
-html[lang="en"] .slide[data-slide-id="one-loop-onboarding-to-retest"] .s12-right {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  align-items: stretch;
-  gap: 1.6vh;
-  min-height: 0;
+html[lang="en"] .slide[data-slide-id="one-loop-onboarding-to-retest"] .s12-card.c3 .s12-desc {
+  color: rgba(var(--accent-on-rgb), .92);
 }
-html[lang="en"] .slide[data-slide-id="one-loop-onboarding-to-retest"] .s12-fig {
-  flex: 1;
-  min-height: 0;
-  position: relative;
-  display: grid;
-  place-items: center;
-}
-html[lang="en"] .slide[data-slide-id="one-loop-onboarding-to-retest"] .s12-fig svg {
-  width: min(100%, 31vh);
-  height: min(100%, 31vh);
-  max-width: 310px;
-  max-height: 310px;
-  color: var(--paper);
-}
-html[lang="en"] .slide[data-slide-id="one-loop-onboarding-to-retest"] .s12-centre {
+html[lang="en"] .slide[data-slide-id="one-loop-onboarding-to-retest"] .s12-pill {
   position: absolute;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  gap: .4vh;
-  pointer-events: none;
+  transform: translateX(-50%);
+  background: var(--ink);
+  font-family: var(--font-mono);
+  font-size: max(15px, 0.96vw);
+  font-weight: 600;
+  padding: .6vh 1.1vw;
+  letter-spacing: .035em;
+  white-space: nowrap;
+  line-height: 1.1;
 }
-html[lang="en"] .slide[data-slide-id="one-loop-onboarding-to-retest"] .s12-centre-title {
-  font-family: var(--font-sans);
-  font-weight: 300;
-  font-size: max(28px, min(2.3vw, 4.0vh));
-  line-height: 1.15;
+html[lang="en"] .slide[data-slide-id="one-loop-onboarding-to-retest"] .s12-pill.is-top {
+  left: 46.9%;
+  top: 2.0%;
+  border: 1.5px solid var(--accent-ink-inverse);
+  color: var(--accent-ink-inverse);
+}
+html[lang="en"] .slide[data-slide-id="one-loop-onboarding-to-retest"] .s12-pill.is-bot {
+  left: 59.5%;
+  top: 86.2%;
+  border: 1.5px solid rgba(var(--paper-rgb), .42);
   color: var(--paper);
 }
-html[lang="en"] .slide[data-slide-id="one-loop-onboarding-to-retest"] .s12-centre-sub {
+html[lang="en"] .slide[data-slide-id="one-loop-onboarding-to-retest"] .s12-bottom {
+  margin-top: max(14px, 1.8vh);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, .74fr);
+  gap: 0 1.4vw;
+  align-items: stretch;
+}
+html[lang="en"] .slide[data-slide-id="one-loop-onboarding-to-retest"] .s12-note {
+  background: #141518;
+  border-top: 3px solid rgba(var(--paper-rgb), .42);
+  padding: 1.5vh 1.4vw;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: .55vh;
+}
+html[lang="en"] .slide[data-slide-id="one-loop-onboarding-to-retest"] .s12-note-k {
   font-family: var(--font-mono);
-  font-size: max(20px, 1.42vw);
+  font-size: max(15px, 0.92vw);
   font-weight: 600;
-  letter-spacing: .10em;
+  letter-spacing: .07em;
   color: var(--accent-ink-inverse);
+  text-transform: uppercase;
+}
+html[lang="en"] .slide[data-slide-id="one-loop-onboarding-to-retest"] .s12-note-v {
+  font-family: var(--font-sans);
+  font-size: max(19px, 1.24vw);
+  font-weight: 400;
+  line-height: 1.3;
+  color: rgba(var(--paper-rgb), .92);
+}
+html[lang="en"] .slide[data-slide-id="one-loop-onboarding-to-retest"] .s12-note-v strong {
+  font-weight: 600;
+  color: #ffffff;
 }
 html[lang="en"] .slide[data-slide-id="one-loop-onboarding-to-retest"] .s12-cta {
   display: flex;
   flex-direction: column;
-  gap: .45vh;
-  padding: 1.6vh 1.5vw;
+  justify-content: center;
+  gap: .5vh;
+  padding: 1.5vh 1.5vw;
   background: var(--accent);
   color: var(--accent-on);
   text-decoration: none;
-  border: 0;
+  border: 2px solid var(--accent-ink-inverse);
 }
 html[lang="en"] .slide[data-slide-id="one-loop-onboarding-to-retest"] .s12-cta-main {
   font-family: var(--font-sans);
-  font-size: max(25px, 1.85vw);
-  font-weight: 500;
-  line-height: 1.25;
+  font-size: max(22px, 1.48vw);
+  font-weight: 600;
+  line-height: 1.18;
   color: var(--accent-on);
 }
 html[lang="en"] .slide[data-slide-id="one-loop-onboarding-to-retest"] .s12-cta-sub {
   font-family: var(--font-mono);
-  font-size: max(20px, 1.42vw);
+  font-size: max(15px, 0.94vw);
   font-weight: 500;
-  line-height: 1.3;
-  color: rgba(var(--accent-on-rgb), .92);
+  line-height: 1.25;
+  color: rgba(var(--accent-on-rgb), .88);
+  white-space: nowrap;
 }
 
 /* ============================================================================
    13 页（agent-decides-platform-owns-facts）· 全局架构总览（S17 System Diagram · light）
    ========================================================================== */
 html[lang="en"] .slide[data-slide-id="agent-decides-platform-owns-facts"] .canvas-card {
-  padding-top: 4.8vh;
-  padding-bottom: 8.2vh;
+  padding-top: 4.4vh;
+  padding-bottom: 7.4vh;
   display: flex;
   flex-direction: column;
 }
@@ -3536,8 +3629,8 @@ html[lang="en"] .slide[data-slide-id="agent-decides-platform-owns-facts"] .canva
 html[lang="en"] .slide[data-slide-id="agent-decides-platform-owns-facts"] .s13-head {
   display: flex;
   flex-direction: column;
-  gap: 1vh;
-  margin-top: 1.6vh;
+  gap: .9vh;
+  margin-top: 1.4vh;
 }
 html[lang="en"] .slide[data-slide-id="agent-decides-platform-owns-facts"] .s13-rule {
   width: 88px;
@@ -3555,128 +3648,258 @@ html[lang="en"] .slide[data-slide-id="agent-decides-platform-owns-facts"] .s13-t
   margin: 0;
   font-family: var(--font-sans);
   font-weight: 200;
-  font-size: min(4.4vw, 7.6vh);
-  line-height: 1.12;
+  font-size: min(4.2vw, 7.2vh);
+  line-height: 1.08;
   letter-spacing: -.015em;
   color: var(--text-primary);
 }
 html[lang="en"] .slide[data-slide-id="agent-decides-platform-owns-facts"] .s13-stage {
-  margin-top: max(20px, 2.4vh);
+  margin-top: max(14px, 1.6vh);
   flex: 1;
   min-height: 0;
   display: flex;
-  flex-direction: column;
+  align-items: center;
   justify-content: center;
 }
-html[lang="en"] .slide[data-slide-id="agent-decides-platform-owns-facts"] .s13-flow {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
-  gap: 0 1vw;
-  align-items: stretch;
-  min-height: 36vh;
+/* Locked 1728x710 geometric coordinate frame so HTML boxes + SVG arrows scale 1:1 across 1920/1600/1280 */
+html[lang="en"] .slide[data-slide-id="agent-decides-platform-owns-facts"] .s13-arch {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1728 / 710;
+  max-height: 100%;
 }
-html[lang="en"] .slide[data-slide-id="agent-decides-platform-owns-facts"] .s13-node {
-  padding: 3.6vh 1.8vw;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  border-top: 3px solid var(--ink);
-  min-width: 0;
+html[lang="en"] .slide[data-slide-id="agent-decides-platform-owns-facts"] .s13-arch-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
 }
-html[lang="en"] .slide[data-slide-id="agent-decides-platform-owns-facts"] .s13-node.is-mid {
-  border-top-color: var(--accent);
-}
-html[lang="en"] .slide[data-slide-id="agent-decides-platform-owns-facts"] .s13-node-k {
+html[lang="en"] .slide[data-slide-id="agent-decides-platform-owns-facts"] .s13-zh {
+  position: absolute;
+  top: 7.0%;
   font-family: var(--font-mono);
-  font-size: max(20px, 1.42vw);
+  font-size: max(16px, 0.98vw);
   font-weight: 600;
-  letter-spacing: .05em;
-  color: var(--accent-ink);
-  margin-bottom: 1.4vh;
-}
-html[lang="en"] .slide[data-slide-id="agent-decides-platform-owns-facts"] .s13-node-h {
-  margin: 0 0 max(14px, 1.6vh);
-  font-family: var(--font-sans);
-  font-size: max(32px, 2.35vw);
-  font-weight: 400;
-  line-height: 1.18;
-  color: var(--text-primary);
-}
-html[lang="en"] .slide[data-slide-id="agent-decides-platform-owns-facts"] .s13-node-d {
-  margin: 0;
-  font-family: var(--font-sans);
-  font-size: max(24px, 1.78vw);
-  font-weight: 400;
-  line-height: 1.45;
-  color: var(--text-body);
-}
-html[lang="en"] .slide[data-slide-id="agent-decides-platform-owns-facts"] .s13-bridge {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0 .15vw;
-}
-html[lang="en"] .slide[data-slide-id="agent-decides-platform-owns-facts"] .s13-bridge-lbl {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: .35vh;
-  padding: .85vh .7vw;
-  border-top: 2px solid var(--accent);
-  border-bottom: 1px solid var(--line-strong);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  line-height: 1;
   white-space: nowrap;
 }
-html[lang="en"] .slide[data-slide-id="agent-decides-platform-owns-facts"] .s13-bridge-lbl strong {
+html[lang="en"] .slide[data-slide-id="agent-decides-platform-owns-facts"] .s13-zh.is-agent { left: 0%; color: var(--text-secondary); }
+html[lang="en"] .slide[data-slide-id="agent-decides-platform-owns-facts"] .s13-zh.is-plat  { left: 52.0%; color: var(--ink); }
+html[lang="en"] .slide[data-slide-id="agent-decides-platform-owns-facts"] .s13-zh.is-ext   { left: 87.2%; color: var(--text-secondary); }
+
+html[lang="en"] .slide[data-slide-id="agent-decides-platform-owns-facts"] .s13-zone {
+  position: absolute;
+  top: 12.0%;
+  height: 64.5%;
+}
+html[lang="en"] .slide[data-slide-id="agent-decides-platform-owns-facts"] .s13-zone.is-agent {
+  left: 0%;
+  width: 21.8%;
+  background: var(--paper-2);
+  border: 2px dashed var(--line-strong);
+}
+html[lang="en"] .slide[data-slide-id="agent-decides-platform-owns-facts"] .s13-zone.is-plat {
+  left: 52.0%;
+  width: 26.6%;
+  background: #ffffff;
+  border: 2px solid var(--ink);
+}
+html[lang="en"] .slide[data-slide-id="agent-decides-platform-owns-facts"] .s13-blocked {
+  position: absolute;
+  left: 22.8%;
+  top: 0.6%;
+  width: 28.4%;
+  height: 6.4%;
+  background: var(--paper-2);
+  border: 1.5px solid var(--ink);
+  color: var(--ink);
   font-family: var(--font-mono);
-  font-size: max(20px, 1.42vw);
-  font-weight: 700;
-  letter-spacing: .06em;
-  color: var(--accent-ink);
+  font-size: max(15px, 0.96vw);
+  font-weight: 600;
+  letter-spacing: .03em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
 }
-html[lang="en"] .slide[data-slide-id="agent-decides-platform-owns-facts"] .s13-bridge-lbl span {
-  font-family: var(--font-sans);
-  font-size: max(20px, 1.42vw);
-  font-weight: 500;
-  color: var(--text-secondary);
-}
-html[lang="en"] .slide[data-slide-id="agent-decides-platform-owns-facts"] .s13-laws {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 2vw;
-  flex: 1;
-  min-height: 0;
-}
-html[lang="en"] .slide[data-slide-id="agent-decides-platform-owns-facts"] .s13-law {
-  padding: 2vh 1.8vw;
+html[lang="en"] .slide[data-slide-id="agent-decides-platform-owns-facts"] .s13-box {
+  position: absolute;
+  background: #ffffff;
+  border: 1.5px solid var(--ink);
+  padding: 0 1.35%;
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
-  border-top: 3px solid var(--accent);
-  min-width: 0;
+  justify-content: center;
 }
-html[lang="en"] .slide[data-slide-id="agent-decides-platform-owns-facts"] .s13-law-k {
-  font-family: var(--font-mono);
-  font-size: max(20px, 1.42vw);
-  font-weight: 600;
-  letter-spacing: .06em;
-  color: var(--accent-ink-inverse);
-  margin-bottom: .9vh;
-}
-html[lang="en"] .slide[data-slide-id="agent-decides-platform-owns-facts"] .s13-law-h {
-  margin: 0 0 max(12px, 1.3vh);
-  font-family: var(--font-sans);
-  font-size: max(30px, 2.16vw);
-  font-weight: 400;
-  line-height: 1.2;
-  color: var(--paper);
-}
-html[lang="en"] .slide[data-slide-id="agent-decides-platform-owns-facts"] .s13-law-d {
+html[lang="en"] .slide[data-slide-id="agent-decides-platform-owns-facts"] .s13-box-h {
   margin: 0;
   font-family: var(--font-sans);
-  font-size: max(24px, 1.78vw);
+  font-size: max(22px, 1.55vw);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -.015em;
+  color: var(--ink);
+}
+html[lang="en"] .slide[data-slide-id="agent-decides-platform-owns-facts"] .s13-box-sub {
+  margin: .75vh 0 0;
+  font-family: var(--font-mono);
+  font-size: max(15px, 0.92vw);
   font-weight: 400;
-  line-height: 1.44;
-  color: rgba(var(--paper-rgb), .90);
+  line-height: 1.3;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+html[lang="en"] .slide[data-slide-id="agent-decides-platform-owns-facts"] .s13-box.n-ext {
+  left: 1.4%; top: 17.2%; width: 19.0%; height: 24.0%;
+  border-color: var(--line-strong);
+}
+html[lang="en"] .slide[data-slide-id="agent-decides-platform-owns-facts"] .s13-box.n-team {
+  left: 1.4%; top: 47.0%; width: 19.0%; height: 24.0%;
+  border-color: var(--line-strong);
+}
+html[lang="en"] .slide[data-slide-id="agent-decides-platform-owns-facts"] .s13-box.n-data {
+  left: 53.4%; top: 17.2%; width: 23.8%; height: 24.0%;
+  border-top: 4px solid var(--accent);
+}
+html[lang="en"] .slide[data-slide-id="agent-decides-platform-owns-facts"] .s13-box.n-arena {
+  left: 53.4%; top: 47.0%; width: 23.8%; height: 24.0%;
+  border-top: 4px solid var(--ink);
+}
+html[lang="en"] .slide[data-slide-id="agent-decides-platform-owns-facts"] .s13-box.n-feeds {
+  left: 87.2%; top: 17.2%; width: 12.8%; height: 24.0%;
+  background: var(--paper-2);
+  border-color: var(--line-strong);
+  padding: 0 1.1%;
+}
+html[lang="en"] .slide[data-slide-id="agent-decides-platform-owns-facts"] .s13-box.n-user {
+  left: 87.2%; top: 47.0%; width: 12.8%; height: 24.0%;
+  border: 2px solid var(--accent);
+  padding: 0 1.1%;
+}
+html[lang="en"] .slide[data-slide-id="agent-decides-platform-owns-facts"] .s13-box.n-feeds .s13-box-h,
+html[lang="en"] .slide[data-slide-id="agent-decides-platform-owns-facts"] .s13-box.n-user .s13-box-h {
+  font-size: max(20px, 1.35vw);
+}
+html[lang="en"] .slide[data-slide-id="agent-decides-platform-owns-facts"] .s13-box.n-feeds .s13-box-sub,
+html[lang="en"] .slide[data-slide-id="agent-decides-platform-owns-facts"] .s13-box.n-user .s13-box-sub {
+  font-size: max(14px, 0.86vw);
+  white-space: normal;
+}
+html[lang="en"] .slide[data-slide-id="agent-decides-platform-owns-facts"] .s13-gw {
+  position: absolute;
+  left: 32.4%;
+  top: 12.0%;
+  width: 9.2%;
+  height: 64.5%;
+  background: var(--accent);
+  color: var(--accent-on);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: 2.2vh .6vw;
+  text-align: center;
+}
+html[lang="en"] .slide[data-slide-id="agent-decides-platform-owns-facts"] .s13-gw-k {
+  font-family: var(--font-mono);
+  font-size: max(14px, 0.86vw);
+  font-weight: 600;
+  letter-spacing: .10em;
+  opacity: .84;
+  text-transform: uppercase;
+}
+html[lang="en"] .slide[data-slide-id="agent-decides-platform-owns-facts"] .s13-gw-h {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: max(20px, 1.42vw);
+  font-weight: 600;
+  line-height: 1.18;
+  color: var(--accent-on);
+}
+html[lang="en"] .slide[data-slide-id="agent-decides-platform-owns-facts"] .s13-gw-proto {
+  width: 100%;
+  border-top: 1px solid rgba(255,255,255,.35);
+  padding-top: 1.1vh;
+  font-family: var(--font-mono);
+  font-size: max(16px, 1.06vw);
+  font-weight: 600;
+  letter-spacing: .04em;
+  line-height: 1.2;
+}
+html[lang="en"] .slide[data-slide-id="agent-decides-platform-owns-facts"] .s13-gw-proto span {
+  display: block;
+  font-size: max(13px, 0.80vw);
+  font-weight: 400;
+  opacity: .86;
+  margin-top: .35vh;
+}
+html[lang="en"] .slide[data-slide-id="agent-decides-platform-owns-facts"] .s13-lbl {
+  position: absolute;
+  font-family: var(--font-mono);
+  font-size: max(15px, 0.92vw);
+  font-weight: 600;
+  text-align: center;
+  white-space: nowrap;
+  line-height: 1;
+}
+html[lang="en"] .slide[data-slide-id="agent-decides-platform-owns-facts"] .s13-lbl.is-blue { color: var(--accent-ink); }
+html[lang="en"] .slide[data-slide-id="agent-decides-platform-owns-facts"] .s13-lbl.is-ink  { color: var(--ink); }
+html[lang="en"] .slide[data-slide-id="agent-decides-platform-owns-facts"] .s13-lbl.is-gray { color: var(--text-secondary); }
+html[lang="en"] .slide[data-slide-id="agent-decides-platform-owns-facts"] .s13-lbl.l-data-l { left: 21.8%; width: 10.6%; top: 24.4%; }
+html[lang="en"] .slide[data-slide-id="agent-decides-platform-owns-facts"] .s13-lbl.l-data-r { left: 41.6%; width: 10.4%; top: 24.4%; }
+html[lang="en"] .slide[data-slide-id="agent-decides-platform-owns-facts"] .s13-lbl.l-ord-l  { left: 21.8%; width: 10.6%; top: 54.4%; }
+html[lang="en"] .slide[data-slide-id="agent-decides-platform-owns-facts"] .s13-lbl.l-ord-r  { left: 41.6%; width: 10.4%; top: 54.4%; }
+html[lang="en"] .slide[data-slide-id="agent-decides-platform-owns-facts"] .s13-lbl.l-raw    { left: 78.6%; width: 8.6%;  top: 24.4%; }
+html[lang="en"] .slide[data-slide-id="agent-decides-platform-owns-facts"] .s13-lbl.l-hitl   { left: 78.6%; width: 8.6%;  top: 54.4%; font-size: max(14px, 0.85vw); }
+
+html[lang="en"] .slide[data-slide-id="agent-decides-platform-owns-facts"] .s13-log {
+  position: absolute;
+  left: 32.4%;
+  top: 86.2%;
+  width: 67.6%;
+  height: 12.2%;
+  background: var(--ink);
+  color: var(--paper);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2.0%;
+}
+html[lang="en"] .slide[data-slide-id="agent-decides-platform-owns-facts"] .s13-log-h {
+  font-family: var(--font-sans);
+  font-size: max(22px, 1.46vw);
+  font-weight: 500;
+  letter-spacing: -.01em;
+}
+html[lang="en"] .slide[data-slide-id="agent-decides-platform-owns-facts"] .s13-log-r {
+  font-family: var(--font-mono);
+  font-size: max(16px, 1.02vw);
+  font-weight: 500;
+  color: var(--accent-ink-inverse);
+  letter-spacing: .04em;
+}
+html[lang="en"] .slide[data-slide-id="agent-decides-platform-owns-facts"] .s13-foot {
+  position: absolute;
+  left: 0%;
+  top: 86.2%;
+  width: 29.8%;
+  height: 12.2%;
+  border-top: 2px solid var(--ink);
+  display: flex;
+  align-items: center;
+  font-family: var(--font-sans);
+  font-size: max(16px, 1.06vw);
+  font-weight: 400;
+  line-height: 1.36;
+  color: var(--text-secondary);
+}
+html[lang="en"] .slide[data-slide-id="agent-decides-platform-owns-facts"] .s13-foot strong {
+  color: var(--ink);
+  font-weight: 600;
 }
 
 /* ============================================================================
@@ -4563,20 +4786,20 @@ html[lang="en"] .slide[data-slide-id="pilot-validation-e1-e4"] .p18-title {
   color: var(--paper);
 }
 html[lang="en"] .slide[data-slide-id="pilot-validation-e1-e4"] .p18-grid {
-  margin-top: max(34px, 3.6vh);
+  margin-top: max(26px, 2.8vh);
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+  grid-template-columns: minmax(0, .86fr) minmax(0, 1.14fr);
   gap: 0 1.8vw;
 }
 html[lang="en"] .slide[data-slide-id="pilot-validation-e1-e4"] .p18-card {
-  padding: 2.2vh 1.8vw 2.0vh;
+  padding: 2.1vh 1.7vw 1.9vh;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 1.4vh;
-  background: rgba(var(--paper-rgb), .06);
+  gap: 1.3vh;
+  background: rgba(var(--paper-rgb), .055);
   border-top: 3px solid rgba(var(--paper-rgb), .78);
   color: var(--paper);
   min-width: 0;
@@ -4588,19 +4811,19 @@ html[lang="en"] .slide[data-slide-id="pilot-validation-e1-e4"] .p18-card.is-acce
 }
 html[lang="en"] .slide[data-slide-id="pilot-validation-e1-e4"] .p18-idx {
   font-family: var(--font-mono);
-  font-size: max(20px, 1.46vw);
+  font-size: max(18px, 1.28vw);
   font-weight: 600;
-  letter-spacing: .05em;
+  letter-spacing: .06em;
   color: var(--accent-ink-inverse);
 }
 html[lang="en"] .slide[data-slide-id="pilot-validation-e1-e4"] .p18-card.is-accent .p18-idx {
-  color: rgba(var(--accent-on-rgb), .88);
+  color: rgba(var(--accent-on-rgb), .86);
 }
 html[lang="en"] .slide[data-slide-id="pilot-validation-e1-e4"] .p18-kpi {
-  margin-top: .5vh;
+  margin-top: .45vh;
   font-family: var(--font-display);
   font-weight: 300;
-  font-size: min(3.3vw, 5.5vh);
+  font-size: min(3.05vw, 5.1vh);
   line-height: 1.04;
   letter-spacing: -.03em;
   color: var(--paper);
@@ -4611,12 +4834,12 @@ html[lang="en"] .slide[data-slide-id="pilot-validation-e1-e4"] .p18-card.is-acce
   color: var(--accent-on);
 }
 html[lang="en"] .slide[data-slide-id="pilot-validation-e1-e4"] .p18-sub {
-  margin-top: .45vh;
+  margin-top: .4vh;
   font-family: var(--font-sans);
-  font-size: max(23px, 1.66vw);
+  font-size: max(20px, 1.42vw);
   font-weight: 400;
   line-height: 1.3;
-  color: rgba(var(--paper-rgb), .86);
+  color: rgba(var(--paper-rgb), .82);
 }
 html[lang="en"] .slide[data-slide-id="pilot-validation-e1-e4"] .p18-card.is-accent .p18-sub {
   color: rgba(var(--accent-on-rgb), .92);
@@ -4624,38 +4847,43 @@ html[lang="en"] .slide[data-slide-id="pilot-validation-e1-e4"] .p18-card.is-acce
 html[lang="en"] .slide[data-slide-id="pilot-validation-e1-e4"] .p18-cli-table {
   display: flex;
   flex-direction: column;
-  gap: 1.4vh;
-  margin-top: 2.0vh;
+  gap: 1.35vh;
+  margin-top: 1.4vh;
   flex: 1;
   justify-content: center;
 }
 html[lang="en"] .slide[data-slide-id="pilot-validation-e1-e4"] .p18-cli-row {
-  padding: 1.7vh 1.1vw;
+  padding: 1.55vh 1.05vw;
   background: rgba(255, 255, 255, .12);
   display: grid;
-  grid-template-columns: minmax(0, .85fr) auto auto;
-  gap: 0 .9vw;
+  grid-template-columns: minmax(0, .9fr) auto auto;
+  gap: 0 .8vw;
   align-items: center;
   font-variant-numeric: tabular-nums;
 }
+html[lang="en"] .slide[data-slide-id="pilot-validation-e1-e4"] .p18-cli-row.is-alert-row {
+  background: rgba(10, 10, 12, .26);
+  border-left: 3px solid #FF9A6C;
+}
 html[lang="en"] .slide[data-slide-id="pilot-validation-e1-e4"] .p18-cli-name {
   font-family: var(--font-mono);
-  font-size: max(23px, 1.66vw);
+  font-size: max(21px, 1.48vw);
   font-weight: 600;
   color: var(--accent-on);
+  white-space: nowrap;
 }
 html[lang="en"] .slide[data-slide-id="pilot-validation-e1-e4"] .p18-cli-stat {
   font-family: var(--font-sans);
-  font-size: max(22px, 1.56vw);
+  font-size: max(19px, 1.32vw);
   font-weight: 400;
-  color: rgba(var(--accent-on-rgb), .94);
+  color: rgba(var(--accent-on-rgb), .92);
   white-space: nowrap;
 }
 html[lang="en"] .slide[data-slide-id="pilot-validation-e1-e4"] .p18-cli-badge {
-  padding: .35vh .65vw;
+  padding: .32vh .6vw;
   background: rgba(255, 255, 255, .18);
   font-family: var(--font-mono);
-  font-size: max(20px, 1.46vw);
+  font-size: max(18px, 1.26vw);
   font-weight: 600;
   color: var(--accent-on);
   white-space: nowrap;
@@ -4665,70 +4893,347 @@ html[lang="en"] .slide[data-slide-id="pilot-validation-e1-e4"] .p18-cli-badge.is
   color: #FF9A6C;
   border-left: 3px solid #FF6B35;
 }
+html[lang="en"] .slide[data-slide-id="pilot-validation-e1-e4"] .p18-cli-note {
+  margin-top: .8vh;
+  padding-top: 1.0vh;
+  border-top: 1px solid rgba(255, 255, 255, .24);
+  font-family: var(--font-sans);
+  font-size: max(18px, 1.24vw);
+  line-height: 1.35;
+  color: rgba(var(--accent-on-rgb), .90);
+}
+html[lang="en"] .slide[data-slide-id="pilot-validation-e1-e4"] .p18-cli-note strong {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--accent-on);
+}
+
+/* Right card: Two publication-grade Swiss data visualization panels */
 html[lang="en"] .slide[data-slide-id="pilot-validation-e1-e4"] .p18-charts {
   display: flex;
   flex-direction: column;
-  gap: 2.4vh;
-  margin-top: 2.0vh;
+  gap: 1.6vh;
+  margin-top: 1.1vh;
   flex: 1;
-  justify-content: center;
+  min-height: 0;
+  justify-content: space-between;
 }
-html[lang="en"] .slide[data-slide-id="pilot-validation-e1-e4"] .p18-chart-grp {
+html[lang="en"] .slide[data-slide-id="pilot-validation-e1-e4"] .p18-viz-box {
+  flex: 1;
+  padding: 1.35vh 1.2vw 1.3vh;
+  background: rgba(var(--paper-rgb), .045);
+  border: 1px solid rgba(var(--paper-rgb), .14);
   display: flex;
   flex-direction: column;
-  gap: .8vh;
+  justify-content: space-between;
+  gap: .95vh;
+  min-height: 0;
+}
+html[lang="en"] .slide[data-slide-id="pilot-validation-e1-e4"] .p18-viz-box.is-accent {
+  border-color: rgba(110, 158, 255, .38);
+  background: rgba(0, 47, 167, .14);
+}
+html[lang="en"] .slide[data-slide-id="pilot-validation-e1-e4"] .p18-viz-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .8vw;
 }
 html[lang="en"] .slide[data-slide-id="pilot-validation-e1-e4"] .p18-chart-k {
   font-family: var(--font-mono);
-  font-size: max(20px, 1.46vw);
+  font-size: max(17px, 1.22vw);
   font-weight: 600;
   letter-spacing: .04em;
   color: var(--accent-ink-inverse);
+  white-space: nowrap;
 }
-html[lang="en"] .slide[data-slide-id="pilot-validation-e1-e4"] .p18-bar-row {
+html[lang="en"] .slide[data-slide-id="pilot-validation-e1-e4"] .p18-viz-tag {
+  padding: .2vh .55vw;
+  background: rgba(var(--paper-rgb), .10);
+  font-family: var(--font-mono);
+  font-size: max(15px, 1.04vw);
+  font-weight: 600;
+  letter-spacing: .04em;
+  color: rgba(var(--paper-rgb), .86);
+  white-space: nowrap;
+}
+html[lang="en"] .slide[data-slide-id="pilot-validation-e1-e4"] .p18-viz-box.is-accent .p18-viz-tag {
+  background: rgba(110, 158, 255, .20);
+  color: #B8D0FF;
+}
+
+/* Chart A: 2-column Swiss comparison (Order Size + Behavioral Shift) */
+html[lang="en"] .slide[data-slide-id="pilot-validation-e1-e4"] .p18-a-grid {
   display: grid;
-  grid-template-columns: max(184px, 13.8vw) minmax(0, 1fr) max(80px, 5.8vw);
-  gap: 0 .9vw;
+  grid-template-columns: minmax(0, 1.02fr) 1px minmax(0, .98fr);
+  gap: 0 1.2vw;
+  align-items: stretch;
+  flex: 1;
+}
+html[lang="en"] .slide[data-slide-id="pilot-validation-e1-e4"] .p18-a-vsep {
+  background: rgba(var(--paper-rgb), .16);
+}
+html[lang="en"] .slide[data-slide-id="pilot-validation-e1-e4"] .p18-subviz {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: .75vh;
+  min-width: 0;
+}
+html[lang="en"] .slide[data-slide-id="pilot-validation-e1-e4"] .p18-subviz-lbl {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: max(15px, 1.04vw);
+  font-weight: 500;
+  letter-spacing: .04em;
+  color: rgba(var(--paper-rgb), .68);
+}
+html[lang="en"] .slide[data-slide-id="pilot-validation-e1-e4"] .p18-delta-pill {
+  padding: .12vh .45vw;
+  background: rgba(110, 158, 255, .24);
+  color: #D7E5FF;
+  font-family: var(--font-mono);
+  font-size: max(15px, 1.04vw);
+  font-weight: 600;
+  white-space: nowrap;
+}
+html[lang="en"] .slide[data-slide-id="pilot-validation-e1-e4"] .p18-size-row {
+  display: grid;
+  grid-template-columns: max(104px, 6.8vw) minmax(0, 1fr) max(64px, 4.3vw);
+  gap: 0 .55vw;
   align-items: center;
 }
 html[lang="en"] .slide[data-slide-id="pilot-validation-e1-e4"] .p18-bar-lbl {
   font-family: var(--font-sans);
-  font-size: max(22px, 1.56vw);
+  font-size: max(18px, 1.26vw);
   font-weight: 400;
-  color: rgba(var(--paper-rgb), .88);
+  color: rgba(var(--paper-rgb), .86);
   white-space: nowrap;
 }
+html[lang="en"] .slide[data-slide-id="pilot-validation-e1-e4"] .p18-bar-lbl.is-accent {
+  color: var(--paper);
+  font-weight: 500;
+}
 html[lang="en"] .slide[data-slide-id="pilot-validation-e1-e4"] .p18-bar-track {
-  height: 16px;
-  background: rgba(var(--paper-rgb), .12);
+  position: relative;
+  height: 18px;
+  background: rgba(var(--paper-rgb), .10);
+}
+html[lang="en"] .slide[data-slide-id="pilot-validation-e1-e4"] .p18-bar-track::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    to right,
+    transparent 0,
+    transparent calc(50% - 1px),
+    rgba(var(--paper-rgb), .18) calc(50% - 1px),
+    rgba(var(--paper-rgb), .18) 50%
+  );
+  pointer-events: none;
 }
 html[lang="en"] .slide[data-slide-id="pilot-validation-e1-e4"] .p18-bar-fill {
+  position: relative;
+  z-index: 1;
   height: 100%;
-  background: rgba(var(--paper-rgb), .42);
+  background: rgba(var(--paper-rgb), .46);
 }
 html[lang="en"] .slide[data-slide-id="pilot-validation-e1-e4"] .p18-bar-fill.is-mid {
-  background: rgba(var(--paper-rgb), .64);
+  background: rgba(var(--paper-rgb), .68);
 }
 html[lang="en"] .slide[data-slide-id="pilot-validation-e1-e4"] .p18-bar-fill.is-accent {
   background: var(--accent-ink-inverse);
 }
 html[lang="en"] .slide[data-slide-id="pilot-validation-e1-e4"] .p18-bar-val {
   font-family: var(--font-mono);
-  font-size: max(22px, 1.58vw);
+  font-size: max(19px, 1.32vw);
   font-weight: 600;
   color: var(--paper);
   text-align: right;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 html[lang="en"] .slide[data-slide-id="pilot-validation-e1-e4"] .p18-bar-val.is-accent {
   color: var(--accent-ink-inverse);
 }
+html[lang="en"] .slide[data-slide-id="pilot-validation-e1-e4"] .p18-axis-ticks {
+  display: grid;
+  grid-template-columns: max(104px, 6.8vw) minmax(0, 1fr) max(64px, 4.3vw);
+  gap: 0 .55vw;
+}
+html[lang="en"] .slide[data-slide-id="pilot-validation-e1-e4"] .p18-axis-scale {
+  grid-column: 2;
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: max(13px, .9vw);
+  color: rgba(var(--paper-rgb), .46);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Sub-panel 1B: 5-block agreement meter + diverging zero-axis bid chart */
+html[lang="en"] .slide[data-slide-id="pilot-validation-e1-e4"] .p18-shift-metric {
+  display: flex;
+  flex-direction: column;
+  gap: .55vh;
+}
+html[lang="en"] .slide[data-slide-id="pilot-validation-e1-e4"] .p18-blocks-row {
+  display: grid;
+  grid-template-columns: max(84px, 5.7vw) minmax(0, 1fr) max(78px, 5.1vw);
+  gap: 0 .55vw;
+  align-items: center;
+}
+html[lang="en"] .slide[data-slide-id="pilot-validation-e1-e4"] .p18-mini-lbl {
+  font-family: var(--font-sans);
+  font-size: max(16px, 1.12vw);
+  color: rgba(var(--paper-rgb), .78);
+  white-space: nowrap;
+}
+html[lang="en"] .slide[data-slide-id="pilot-validation-e1-e4"] .p18-blocks {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+}
+html[lang="en"] .slide[data-slide-id="pilot-validation-e1-e4"] .p18-blk {
+  height: 14px;
+  background: rgba(var(--paper-rgb), .14);
+}
+html[lang="en"] .slide[data-slide-id="pilot-validation-e1-e4"] .p18-blk.is-on {
+  background: rgba(var(--paper-rgb), .62);
+}
+html[lang="en"] .slide[data-slide-id="pilot-validation-e1-e4"] .p18-blk.is-accent {
+  background: var(--accent-ink-inverse);
+}
+html[lang="en"] .slide[data-slide-id="pilot-validation-e1-e4"] .p18-div-track {
+  position: relative;
+  height: 14px;
+  background: rgba(var(--paper-rgb), .08);
+}
+html[lang="en"] .slide[data-slide-id="pilot-validation-e1-e4"] .p18-div-zero {
+  position: absolute;
+  left: 50%;
+  top: -2px;
+  bottom: -2px;
+  width: 2px;
+  background: rgba(var(--paper-rgb), .48);
+}
+html[lang="en"] .slide[data-slide-id="pilot-validation-e1-e4"] .p18-div-bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+html[lang="en"] .slide[data-slide-id="pilot-validation-e1-e4"] .p18-div-bar.is-pos {
+  left: 50%;
+  background: rgba(var(--paper-rgb), .62);
+}
+html[lang="en"] .slide[data-slide-id="pilot-validation-e1-e4"] .p18-div-bar.is-neg {
+  right: 50%;
+  background: var(--accent-ink-inverse);
+}
+
+/* Chart B: Cap-Threshold Bullet Chart (Peak Exposure vs Hard Cap + Blocked Orders) */
+html[lang="en"] .slide[data-slide-id="pilot-validation-e1-e4"] .p18-bullet-list {
+  display: flex;
+  flex-direction: column;
+  gap: .85vh;
+}
+html[lang="en"] .slide[data-slide-id="pilot-validation-e1-e4"] .p18-bullet-row {
+  display: grid;
+  grid-template-columns: max(92px, 6.8vw) minmax(0, 1fr) max(68px, 4.9vw) max(106px, 7.6vw);
+  gap: 0 .75vw;
+  align-items: center;
+}
+html[lang="en"] .slide[data-slide-id="pilot-validation-e1-e4"] .p18-bullet-track {
+  position: relative;
+  height: 20px;
+  background: rgba(var(--paper-rgb), .10);
+}
+html[lang="en"] .slide[data-slide-id="pilot-validation-e1-e4"] .p18-bullet-track::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to right,
+    transparent calc(28.57% - 1px), rgba(var(--paper-rgb), .14) calc(28.57% - 1px), rgba(var(--paper-rgb), .14) 28.57%,
+    transparent 28.57%, transparent calc(57.14% - 1px), rgba(var(--paper-rgb), .14) calc(57.14% - 1px), rgba(var(--paper-rgb), .14) 57.14%,
+    transparent 57.14%, transparent calc(85.71% - 1px), rgba(var(--paper-rgb), .14) calc(85.71% - 1px), rgba(var(--paper-rgb), .14) 85.71%,
+    transparent 85.71%
+  );
+  pointer-events: none;
+}
+html[lang="en"] .slide[data-slide-id="pilot-validation-e1-e4"] .p18-bullet-cap {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2.5px;
+  background: #FF9A6C;
+  z-index: 3;
+}
+html[lang="en"] .slide[data-slide-id="pilot-validation-e1-e4"] .p18-block-pill {
+  padding: .22vh .5vw;
+  background: rgba(var(--paper-rgb), .10);
+  font-family: var(--font-mono);
+  font-size: max(15px, 1.08vw);
+  font-weight: 600;
+  color: rgba(var(--paper-rgb), .74);
+  text-align: center;
+  white-space: nowrap;
+}
+html[lang="en"] .slide[data-slide-id="pilot-validation-e1-e4"] .p18-block-pill.is-hit {
+  background: rgba(255, 107, 53, .16);
+  color: #FFB08A;
+  border-left: 2px solid #FF6B35;
+}
+html[lang="en"] .slide[data-slide-id="pilot-validation-e1-e4"] .p18-bullet-axis {
+  display: grid;
+  grid-template-columns: max(92px, 6.8vw) minmax(0, 1fr) max(68px, 4.9vw) max(106px, 7.6vw);
+  gap: 0 .75vw;
+  align-items: center;
+}
+html[lang="en"] .slide[data-slide-id="pilot-validation-e1-e4"] .p18-bullet-ticks {
+  grid-column: 2;
+  position: relative;
+  height: 16px;
+  font-family: var(--font-mono);
+  font-size: max(13px, .9vw);
+  color: rgba(var(--paper-rgb), .48);
+  font-variant-numeric: tabular-nums;
+}
+html[lang="en"] .slide[data-slide-id="pilot-validation-e1-e4"] .p18-bullet-ticks span {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+}
+html[lang="en"] .slide[data-slide-id="pilot-validation-e1-e4"] .p18-bullet-ticks span:first-child {
+  left: 0;
+  transform: none;
+}
+html[lang="en"] .slide[data-slide-id="pilot-validation-e1-e4"] .p18-cap-legend {
+  grid-column: 3 / 5;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 7px;
+  font-family: var(--font-mono);
+  font-size: max(13px, .92vw);
+  color: rgba(var(--paper-rgb), .74);
+  white-space: nowrap;
+}
+html[lang="en"] .slide[data-slide-id="pilot-validation-e1-e4"] .p18-cap-swatch {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 3px;
+  height: 14px;
+  background: #FF9A6C;
+}
 html[lang="en"] .slide[data-slide-id="pilot-validation-e1-e4"] .p18-foot {
-  margin-top: 1.6vh;
+  margin-top: 1.4vh;
   padding-top: 1.0vh;
   border-top: 1px solid rgba(var(--paper-rgb), .24);
   font-family: var(--font-sans);
-  font-size: max(20px, 1.46vw);
+  font-size: max(19px, 1.38vw);
   font-weight: 400;
   line-height: 1.3;
   color: rgba(var(--paper-rgb), .88);
@@ -5683,7 +6188,7 @@ html[lang="en"] .slide[data-slide-id="attention-first"] .at-kpi-row {
     </div>
 
     <div class="s07-head" data-anim="line">
-      <div class="t-meta">INTERVIEWS · SURVEY CORROBORATION</div>
+      <div class="t-meta">SURVEY &amp; GITHUB ISSUE EVIDENCE</div>
       <h2 class="s07-title">Accessible, yet hard to vet or improve.</h2>
     </div>
 
@@ -5691,10 +6196,10 @@ html[lang="en"] .slide[data-slide-id="attention-first"] .at-kpi-row {
       <div class="col">
         <div class="s07-rule"></div>
         <div class="col-tag">01 · RETAIL INVESTORS</div>
-        <div class="col-ttl">Ask AI daily, still hesitate</div>
+        <div class="col-ttl">Use AI for advice, still hesitate</div>
         <ul class="s07-list">
-          <li>Ask Alipay / iWencai AI, hesitant to follow</li>
-          <li>Vanguard 2026: 44% can't judge correctness</li>
+          <li>Vanguard 2026 (n=6,686): 37% saw errors, 44% unsure</li>
+          <li>Only 19% trust accuracy; just 4% let AI decide</li>
         </ul>
         <div class="s07-need">
           <span class="s07-need-k">GAP</span>
@@ -5707,10 +6212,10 @@ html[lang="en"] .slide[data-slide-id="attention-first"] .at-kpi-row {
       <div class="col accent">
         <div class="s07-rule"></div>
         <div class="col-tag">02 · TECHNICAL USERS &amp; DEVS</div>
-        <div class="col-ttl">Tune configs, can't prove gain</div>
+        <div class="col-ttl">Build agents, struggle to validate</div>
         <ul class="s07-list">
-          <li>Edit prompts, models, and financial skills</li>
-          <li>No ready tool separates skill from luck</li>
+          <li>TradingAgents (#119, #168): no backtest, non-reproducible</li>
+          <li>Leak issues (#33, #203, #805): look-ahead &amp; model memory</li>
         </ul>
         <div class="s07-need">
           <span class="s07-need-k">GAP</span>
@@ -5929,94 +6434,105 @@ html[lang="en"] .slide[data-slide-id="attention-first"] .at-kpi-row {
 <section data-act="3" class="slide dark" data-layout="S14" data-animate="loop-form" data-slide-id="one-loop-onboarding-to-retest">
   <div class="canvas-card">
     <div class="chrome-min">
-      <div class="l">ACT 03 · PRODUCT WORKFLOW &amp; PROTOTYPE</div>
+      <div class="l">ACT 03 · PRODUCT WORKFLOW &amp; LIVE DEMO</div>
       <div class="r">12 / 20</div>
     </div>
 
     <div class="s12-head" data-anim="line">
-      <div class="s12-rule"></div>
-      <div class="s12-kicker">FLIGHT SIMULATOR FOR INVESTMENT AGENTS · NOT RETRAINING WEIGHTS</div>
-      <h2 class="s12-title">How openOutcry works: five steps in action.</h2>
+      <div class="s12-head-l">
+        <div class="s12-rule"></div>
+        <h2 class="s12-title">A <strong>flight simulator</strong> for investment agents.</h2>
+      </div>
+      <div class="s12-subtag">FIVE STEPS BEFORE REAL MONEY</div>
     </div>
 
-    <div class="s12-body">
-      <div class="s12-steps" data-anim="up">
-        <div class="s12-step">
-          <div class="s12-no">01</div>
-          <div class="s12-step-main">
-            <div class="s12-step-top">
-              <div class="s12-name">Agent Roster</div>
-              <div class="s12-tag">ONBOARD</div>
-            </div>
-            <div class="s12-desc">Pick a template or connect your own</div>
-          </div>
-        </div>
-        <div class="s12-step">
-          <div class="s12-no">02</div>
-          <div class="s12-step-main">
-            <div class="s12-step-top">
-              <div class="s12-name">Training Desk</div>
-              <div class="s12-tag">SET EXAM</div>
-            </div>
-            <div class="s12-desc">20d history · CSI 300 · A-share rules</div>
-          </div>
-        </div>
-        <div class="s12-step is-focus">
-          <div class="s12-no">03</div>
-          <div class="s12-step-main">
-            <div class="s12-step-top">
-              <div class="s12-name">Training Ground</div>
-              <div class="s12-tag">SIMULATE DAY</div>
-            </div>
-            <div class="s12-desc">Morning research · Masked open · Step clock</div>
-          </div>
-        </div>
-        <div class="s12-step">
-          <div class="s12-no">04</div>
-          <div class="s12-step-main">
-            <div class="s12-step-top">
-              <div class="s12-name">Review &amp; Compare</div>
-              <div class="s12-tag">TWEAK &amp; COMPARE</div>
-            </div>
-            <div class="s12-desc">Clone &amp; rerun one setting on same chart</div>
-          </div>
-        </div>
-        <div class="s12-step">
-          <div class="s12-no">05</div>
-          <div class="s12-step-main">
-            <div class="s12-step-top">
-              <div class="s12-name">Live Workbench</div>
-              <div class="s12-tag">ADVICE ONLY</div>
-            </div>
-            <div class="s12-desc">No auto-orders · Log fills · Replay issues</div>
-          </div>
-        </div>
-      </div>
+    <div class="s12-stage" data-anim="up">
+      <div class="s12-loop">
+        <div class="s12-phase is-sim" aria-hidden="true"></div>
+        <div class="s12-phase is-live" aria-hidden="true"></div>
+        <div class="s12-ph-hdr is-sim">HISTORICAL SIMULATOR</div>
+        <div class="s12-ph-hdr is-live">LIVE MARKET</div>
 
-      <div class="s12-right">
-        <div class="s12-fig" data-anim="loop">
-          <svg viewBox="0 0 400 400" fill="none" aria-hidden="true">
-            <circle cx="200" cy="200" r="142" stroke="currentColor" stroke-opacity=".30" stroke-width="1.5"/>
-            <circle cx="200" cy="200" r="94" stroke="currentColor" stroke-opacity=".16" stroke-width="1"/>
-            <path d="M200 42 A158 158 0 0 1 312 312" stroke="var(--accent-ink-inverse)" stroke-width="2" stroke-dasharray="4 6"/>
-            <path d="M76 168 Q162 274 268 308" stroke="var(--accent-ink-inverse)" stroke-opacity=".75" stroke-width="1.5" stroke-dasharray="5 5"/>
-            <rect x="194" y="52" width="12" height="12" fill="currentColor"/>
-            <rect x="329" y="150" width="12" height="12" fill="currentColor"/>
-            <rect x="276" y="308" width="15" height="15" fill="var(--accent-ink-inverse)"/>
-            <rect x="110" y="309" width="12" height="12" fill="currentColor"/>
-            <rect x="59" y="150" width="12" height="12" fill="currentColor"/>
-          </svg>
-          <div class="s12-centre">
-            <div class="s12-centre-title">5-Step Loop</div>
-            <div class="s12-centre-sub">01 → 05</div>
-          </div>
-        </div>
+        <svg class="s12-loop-svg" viewBox="0 0 1728 480" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="s12-arr-w" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#fafaf8"/>
+            </marker>
+            <marker id="s12-arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#96b0ff"/>
+            </marker>
+          </defs>
+          <!-- Forward flow 01 -> 02 -> 03 -> 04 -> 05 (y=262) -->
+          <line x1="296" y1="262" x2="340" y2="262" stroke="#fafaf8" stroke-width="3" marker-end="url(#s12-arr-w)"/>
+          <line x1="621" y1="262" x2="665" y2="262" stroke="#fafaf8" stroke-width="3" marker-end="url(#s12-arr-w)"/>
+          <line x1="946" y1="262" x2="990" y2="262" stroke="#fafaf8" stroke-width="3" marker-end="url(#s12-arr-w)"/>
+          <line x1="1271" y1="262" x2="1427" y2="262" stroke="#96b0ff" stroke-width="3.5" marker-end="url(#s12-arr-b)"/>
+          <!-- Upper feedback loop 04 -> 02 -->
+          <path d="M 1136 174 L 1136 32 L 486 32 L 486 165" fill="none" stroke="#96b0ff" stroke-width="3" stroke-dasharray="8,6" marker-end="url(#s12-arr-b)"/>
+          <!-- Lower feedback loop 05 -> 02 -->
+          <path d="M 1571 349 L 1571 446 L 486 446 L 486 358" fill="none" stroke="rgba(250,250,248,0.68)" stroke-width="2.5" stroke-dasharray="8,6" marker-end="url(#s12-arr-w)"/>
+        </svg>
 
-        <a class="s12-cta" href="https://mortisqaq.github.io/stock-ai-compete/#/connect?lang=en&amp;theme=light&amp;tour=1&amp;dock=1&amp;demo=reset" target="_blank" rel="noopener">
-          <span class="s12-cta-main">↗ Launch Live Prototype</span>
-          <span class="s12-cta-sub">~4–5 min · Demo Data</span>
-        </a>
+        <div class="s12-trust">ONLY WHEN<br>TRUSTED</div>
+
+        <article class="s12-card c1">
+          <div class="s12-card-top"><span class="s12-no">01</span><span class="s12-tag">CONNECT</span></div>
+          <div>
+            <div class="s12-name">Agent Roster</div>
+            <div class="s12-desc">Template or your own agent</div>
+          </div>
+        </article>
+
+        <article class="s12-card c2">
+          <div class="s12-card-top"><span class="s12-no">02</span><span class="s12-tag">CONFIGURE</span></div>
+          <div>
+            <div class="s12-name">Training Desk</div>
+            <div class="s12-desc">Lock dates, stocks &amp; rules</div>
+          </div>
+        </article>
+
+        <article class="s12-card c3">
+          <div class="s12-card-top"><span class="s12-no">03</span><span class="s12-tag">CORE</span></div>
+          <div>
+            <div class="s12-name">Training Ground</div>
+            <div class="s12-desc">Watch it trade day by day</div>
+          </div>
+        </article>
+
+        <article class="s12-card c4">
+          <div class="s12-card-top"><span class="s12-no">04</span><span class="s12-tag">COMPARE</span></div>
+          <div>
+            <div class="s12-name">Review &amp; Compare</div>
+            <div class="s12-desc">Tweak 1 rule, overlay curve</div>
+          </div>
+        </article>
+
+        <article class="s12-card c5">
+          <div class="s12-card-top"><span class="s12-no">05</span><span class="s12-tag">ADVICE ONLY</span></div>
+          <div>
+            <div class="s12-name">Live Workbench</div>
+            <div class="s12-desc">No auto-orders · Log fills</div>
+          </div>
+        </article>
+
+        <div class="s12-pill is-top">↺ Tweak 1 rule &amp; rerun same window</div>
+        <div class="s12-pill is-bot">↺ Live call looks off? Replay in Arena</div>
       </div>
+    </div>
+
+    <div class="s12-bottom" data-anim="up">
+      <div class="s12-note">
+        <div class="s12-note-k">NOTE 01 · WHAT "TRAINING" MEANS</div>
+        <div class="s12-note-v">Tuning <strong>prompts &amp; risk rules</strong> — not retraining model weights.</div>
+      </div>
+      <div class="s12-note">
+        <div class="s12-note-k">NOTE 02 · PROTOTYPE SCOPE</div>
+        <div class="s12-note-v">Web walkthrough runs on <strong>preset demo data</strong> (real engine in Part 4).</div>
+      </div>
+      <a class="s12-cta" href="https://mortisqaq.github.io/stock-ai-compete/#/connect?lang=en&amp;theme=light&amp;tour=1&amp;dock=1&amp;demo=reset" target="_blank" rel="noopener">
+        <span class="s12-cta-main">↗ Launch Live Prototype</span>
+        <span class="s12-cta-sub">01 → 05 WALKTHROUGH · ~4.5 MIN</span>
+      </a>
     </div>
   </div>
 </section>
@@ -6036,32 +6552,98 @@ html[lang="en"] .slide[data-slide-id="attention-first"] .at-kpi-row {
     </div>
 
     <div class="s13-stage" data-anim="up">
-      <div class="s13-flow">
-        <article class="s13-node card-fill">
-          <div class="s13-node-k">MODULE 01 · AGENT</div>
-          <h3 class="s13-node-h">Agent Harness</h3>
-          <p class="s13-node-d">External access<br>Multi-role flow</p>
+      <div class="s13-arch">
+        <div class="s13-zh is-agent">AGENT SIDE · DECIDES</div>
+        <div class="s13-zh is-plat">PLATFORM SIDE · OWNS FACTS</div>
+        <div class="s13-zh is-ext">INTERFACES</div>
+
+        <div class="s13-zone is-agent" aria-hidden="true"></div>
+        <div class="s13-zone is-plat" aria-hidden="true"></div>
+
+        <svg class="s13-arch-svg" viewBox="0 0 1728 710" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="s13-arr-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#0a0a0a"/>
+            </marker>
+            <marker id="s13-arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#002FA7"/>
+            </marker>
+            <marker id="s13-arr-gray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#737373"/>
+            </marker>
+          </defs>
+          <!-- Blocked indicator dashed link to Gateway top -->
+          <line x1="639" y1="50" x2="639" y2="85" stroke="#0a0a0a" stroke-width="2" stroke-dasharray="5,4"/>
+          <!-- Upper track: Market Feeds -> Data Layer -> Gateway -> Agent (y=207) -->
+          <line x1="1507" y1="207" x2="1368" y2="207" stroke="#737373" stroke-width="3" marker-end="url(#s13-arr-gray)"/>
+          <line x1="899"  y1="207" x2="730"  y2="207" stroke="#002FA7" stroke-width="3.5" marker-end="url(#s13-arr-blue)"/>
+          <line x1="560"  y1="207" x2="387"  y2="207" stroke="#002FA7" stroke-width="3.5" marker-end="url(#s13-arr-blue)"/>
+          <!-- Lower track: Agent -> Gateway -> Arena Engine (y=419) -->
+          <line x1="377"  y1="419" x2="549"  y2="419" stroke="#0a0a0a" stroke-width="3.5" marker-end="url(#s13-arr-ink)"/>
+          <line x1="719"  y1="419" x2="888"  y2="419" stroke="#0a0a0a" stroke-width="3.5" marker-end="url(#s13-arr-ink)"/>
+          <!-- User Console -> Arena Engine (y=419) -->
+          <line x1="1507" y1="419" x2="1368" y2="419" stroke="#002FA7" stroke-width="3.5" marker-end="url(#s13-arr-blue)"/>
+          <!-- Data Layer -> Arena Engine -->
+          <line x1="1128" y1="293" x2="1128" y2="324" stroke="#0a0a0a" stroke-width="2.5" marker-end="url(#s13-arr-ink)"/>
+          <!-- Audit drops into Shared Event Log (y=612) -->
+          <line x1="639"  y1="543" x2="639"  y2="602" stroke="#0a0a0a" stroke-width="2.5" marker-end="url(#s13-arr-ink)"/>
+          <line x1="1128" y1="543" x2="1128" y2="602" stroke="#0a0a0a" stroke-width="2.5" marker-end="url(#s13-arr-ink)"/>
+          <line x1="1617" y1="504" x2="1617" y2="602" stroke="#0a0a0a" stroke-width="2.5" marker-end="url(#s13-arr-ink)"/>
+        </svg>
+
+        <div class="s13-blocked">✕ NO DIRECT WEB · NO ACCOUNT WRITE</div>
+
+        <article class="s13-box n-ext">
+          <h3 class="s13-box-h">External Agents</h3>
+          <p class="s13-box-sub">Codex · Claude · AGY</p>
         </article>
 
-        <div class="s13-bridge" aria-hidden="true">
-          <div class="s13-bridge-lbl"><strong>ACP</strong><span>Session</span></div>
+        <article class="s13-box n-team">
+          <h3 class="s13-box-h">Built-in Team</h3>
+          <p class="s13-box-sub">Research + Risk Role</p>
+        </article>
+
+        <article class="s13-gw">
+          <div class="s13-gw-k">WALL</div>
+          <h3 class="s13-gw-h">Controlled<br>Gateway</h3>
+          <div class="s13-gw-proto">ACP · MCP<span>Control &amp; Tools</span></div>
+        </article>
+
+        <article class="s13-box n-data">
+          <h3 class="s13-box-h">Data Layer</h3>
+          <p class="s13-box-sub">Local Store · Time Lock · Masking</p>
+        </article>
+
+        <article class="s13-box n-arena">
+          <h3 class="s13-box-h">Arena Engine</h3>
+          <p class="s13-box-sub">Market Rules · Orders · Account</p>
+        </article>
+
+        <article class="s13-box n-feeds">
+          <h3 class="s13-box-h">Market Feeds</h3>
+          <p class="s13-box-sub">Historical &amp; Live</p>
+        </article>
+
+        <article class="s13-box n-user">
+          <h3 class="s13-box-h">User Console</h3>
+          <p class="s13-box-sub">Web App</p>
+        </article>
+
+        <div class="s13-lbl is-blue l-data-l">Clean Data</div>
+        <div class="s13-lbl is-blue l-data-r">Time-Locked</div>
+        <div class="s13-lbl is-ink  l-ord-l">Trade Proposal</div>
+        <div class="s13-lbl is-ink  l-ord-r">Checked</div>
+        <div class="s13-lbl is-gray l-raw">Raw Data</div>
+        <div class="s13-lbl is-blue l-hitl">Approve / Edit</div>
+
+        <div class="s13-foot">
+          <div><strong>Same gateway, two modes:</strong> switch between historical replay and live advice with zero agent edits.</div>
         </div>
 
-        <article class="s13-node card-fill is-mid">
-          <div class="s13-node-k">BOUNDARY · GATEWAY</div>
-          <h3 class="s13-node-h">Controlled Gateway</h3>
-          <p class="s13-node-d">Unified control<br>Scoped tools</p>
-        </article>
-
-        <div class="s13-bridge" aria-hidden="true">
-          <div class="s13-bridge-lbl"><strong>MCP</strong><span>Tools</span></div>
+        <div class="s13-log">
+          <span class="s13-log-h">Shared Event Log</span>
+          <span class="s13-log-r">Replay · Compare · ¥0.00 Error</span>
         </div>
-
-        <article class="s13-node card-fill">
-          <div class="s13-node-k">MODULE 02 · ARENA</div>
-          <h3 class="s13-node-h">Arena Engine</h3>
-          <p class="s13-node-d">Time-locked data<br>Rules &amp; account</p>
-        </article>
       </div>
     </div>
   </div>
@@ -6271,7 +6853,7 @@ html[lang="en"] .slide[data-slide-id="attention-first"] .at-kpi-row {
           </div>
           <div class="s16-metric-row">
             <div class="s16-metric-top">
-              <span class="s16-metric-lbl">Local SQLite</span>
+              <span class="s16-metric-lbl">Local Store</span>
               <span class="s16-metric-val is-fast">3.57ms</span>
             </div>
             <div class="s16-track"><div class="s16-fill is-fast" style="width:6%"></div></div>
@@ -6298,30 +6880,30 @@ html[lang="en"] .slide[data-slide-id="attention-first"] .at-kpi-row {
         <h3 class="s16-col-ttl">Time Lock × Double-Blind</h3>
 
         <div class="s16-defense-box">
-          <span class="s16-spec-k">LINE 1 · ANTI-LOOKAHEAD</span>
+          <span class="s16-spec-k">LINE 1 · FILTERED SEARCH &amp; TIME WALL</span>
           <div class="s16-pit-bar">
             <div class="s16-pit-open">≤ D−1 23:59</div>
             <div class="s16-pit-wall"></div>
-            <div class="s16-pit-lock">≥ Day D · 137B EMPTY*</div>
+            <div class="s16-pit-lock">≥ Day D · SAME EMPTY*</div>
           </div>
-          <span class="s16-spec-v">*Identical misses block side-channels</span>
+          <span class="s16-spec-v">*Same reply as a true miss — no clues</span>
         </div>
 
         <div class="s16-defense-box is-accent">
-          <span class="s16-spec-k">LINE 2 · DOUBLE-BLIND</span>
+          <span class="s16-spec-k">LINE 2 · TRAINING MEMORY</span>
           <div class="s16-mask-flow">
             <div class="s16-mask-raw">sh.601899 · 04-08</div>
             <span class="s16-mask-arrow" aria-hidden="true">→</span>
             <div class="s16-mask-out">Company-017 · D+0</div>
           </div>
-          <span class="s16-spec-v">Masks tickers &amp; dates</span>
+          <span class="s16-spec-v">Default: post-training dates · Optional: blind check</span>
         </div>
       </div>
     </div>
 
     <div class="act4-status">
       <span class="act4-badge">✓ PILOT</span>
-      <span>3.57ms · 0 leaks · ¥0.00 audit</span>
+      <span>3.57ms · 0 leaks · ¥0.00 error</span>
       <span class="act4-sep">|</span>
       <span class="act4-badge is-next">→ T2</span>
       <span>≥60d · filing audit · Node.js rules</span>
@@ -6349,78 +6931,158 @@ html[lang="en"] .slide[data-slide-id="attention-first"] .at-kpi-row {
         <div>
           <span class="p18-idx">01 / EXTERNAL AGENTS</span>
           <div class="p18-kpi">3 CLIs · 4 Blocked</div>
-          <div class="p18-sub">10d · 18 fills</div>
+          <div class="p18-sub">Unmodified · 10d · 18 fills</div>
         </div>
 
         <div class="p18-cli-table">
           <div class="p18-cli-row">
             <span class="p18-cli-name">Codex</span>
-            <span class="p18-cli-stat">6 fills · 100%</span>
+            <span class="p18-cli-stat">6 fills · 100% cited</span>
             <span class="p18-cli-badge">OK</span>
           </div>
           <div class="p18-cli-row">
             <span class="p18-cli-name">Claude Code</span>
-            <span class="p18-cli-stat">5 fills · 100%</span>
+            <span class="p18-cli-stat">5 fills · 100% cited</span>
             <span class="p18-cli-badge">OK</span>
           </div>
-          <div class="p18-cli-row">
+          <div class="p18-cli-row is-alert-row">
             <span class="p18-cli-name">Antigravity</span>
-            <span class="p18-cli-stat">7 fills · 90%</span>
+            <span class="p18-cli-stat">7 fills · 90% cited</span>
             <span class="p18-cli-badge is-alert">4 blocked</span>
           </div>
         </div>
+
+        <div class="p18-cli-note">Blocked <strong>4</strong> shell/file calls + <strong>1</strong> timeout · Account error <strong>¥0.00</strong></div>
       </article>
 
       <article class="p18-card">
         <div>
-          <span class="p18-idx">02 / CONTROLLED</span>
-          <div class="p18-kpi">45 Trials · 0 Leaks</div>
-          <div class="p18-sub">Single-variable reruns</div>
+          <span class="p18-idx">02 / CONTROLLED RETEST</span>
+          <div class="p18-kpi">5× Repeats · 0-Cost Replay</div>
+          <div class="p18-sub">Separate real impact from model noise, or replay hard rules</div>
         </div>
 
         <div class="p18-charts">
-          <div class="p18-chart-grp">
-            <div class="p18-chart-k">MEAN SIZING</div>
-            <div class="p18-bar-row">
-              <span class="p18-bar-lbl">Baseline</span>
-              <div class="p18-bar-track"><div class="p18-bar-fill" style="width:100%"></div></div>
-              <span class="p18-bar-val">16.3%</span>
+          <div class="p18-viz-box is-accent">
+            <div class="p18-viz-head">
+              <span class="p18-chart-k">A · TWEAK AGENT (+ RISK ROLE)</span>
+              <span class="p18-viz-tag">5× REPEATS / DAY</span>
             </div>
-            <div class="p18-bar-row">
-              <span class="p18-bar-lbl">Double-Blind</span>
-              <div class="p18-bar-track"><div class="p18-bar-fill is-mid" style="width:83%"></div></div>
-              <span class="p18-bar-val">13.6%</span>
-            </div>
-            <div class="p18-bar-row">
-              <span class="p18-bar-lbl">+ Risk Critic</span>
-              <div class="p18-bar-track"><div class="p18-bar-fill is-accent" style="width:71%"></div></div>
-              <span class="p18-bar-val is-accent">11.5%</span>
+
+            <div class="p18-a-grid">
+              <div class="p18-subviz">
+                <div class="p18-subviz-lbl">
+                  <span>MEAN ORDER SIZE</span>
+                  <span class="p18-delta-pill">−29%</span>
+                </div>
+                <div class="p18-size-row">
+                  <span class="p18-bar-lbl">Baseline</span>
+                  <div class="p18-bar-track"><div class="p18-bar-fill" style="width:81.5%"></div></div>
+                  <span class="p18-bar-val">16.3%</span>
+                </div>
+                <div class="p18-size-row">
+                  <span class="p18-bar-lbl is-accent">+ Risk Role</span>
+                  <div class="p18-bar-track"><div class="p18-bar-fill is-accent" style="width:57.5%"></div></div>
+                  <span class="p18-bar-val is-accent">11.5%</span>
+                </div>
+                <div class="p18-axis-ticks">
+                  <div class="p18-axis-scale">
+                    <span>0%</span><span>10%</span><span>20%</span>
+                  </div>
+                </div>
+              </div>
+
+              <span class="p18-a-vsep"></span>
+
+              <div class="p18-subviz">
+                <div class="p18-subviz-lbl">
+                  <span>DIRECTION &amp; BID vs. CLOSE</span>
+                </div>
+
+                <div class="p18-shift-metric">
+                  <div class="p18-blocks-row">
+                    <span class="p18-mini-lbl">Same call</span>
+                    <div class="p18-blocks" aria-label="40 percent direction agreement">
+                      <span class="p18-blk is-accent"></span>
+                      <span class="p18-blk is-accent"></span>
+                      <span class="p18-blk"></span>
+                      <span class="p18-blk"></span>
+                      <span class="p18-blk"></span>
+                    </div>
+                    <span class="p18-bar-val is-accent">40%</span>
+                  </div>
+                  <div class="p18-blocks-row">
+                    <span class="p18-mini-lbl">Base bid</span>
+                    <div class="p18-div-track">
+                      <span class="p18-div-zero"></span>
+                      <span class="p18-div-bar is-pos" style="width:12.5%"></span>
+                    </div>
+                    <span class="p18-bar-val">+0.25%</span>
+                  </div>
+                  <div class="p18-blocks-row">
+                    <span class="p18-mini-lbl">Risk bid</span>
+                    <div class="p18-div-track">
+                      <span class="p18-div-zero"></span>
+                      <span class="p18-div-bar is-neg" style="width:46%"></span>
+                    </div>
+                    <span class="p18-bar-val is-accent">−0.92%</span>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
 
-          <div class="p18-chart-grp">
-            <div class="p18-chart-k">MAX DRAWDOWN</div>
-            <div class="p18-bar-row">
-              <span class="p18-bar-lbl">30% Cap</span>
-              <div class="p18-bar-track"><div class="p18-bar-fill" style="width:100%"></div></div>
-              <span class="p18-bar-val">0.89%</span>
+          <div class="p18-viz-box">
+            <div class="p18-viz-head">
+              <span class="p18-chart-k">B · TWEAK RULE (SINGLE-STOCK CAP)</span>
+              <span class="p18-viz-tag">0 LLM CALLS · LOG REPLAY</span>
             </div>
-            <div class="p18-bar-row">
-              <span class="p18-bar-lbl">20% Cap</span>
-              <div class="p18-bar-track"><div class="p18-bar-fill is-mid" style="width:49%"></div></div>
-              <span class="p18-bar-val">0.44%</span>
+
+            <div class="p18-bullet-list">
+              <div class="p18-bullet-row">
+                <span class="p18-bar-lbl">30% Cap</span>
+                <div class="p18-bullet-track">
+                  <div class="p18-bar-fill" style="width:84.4%"></div>
+                  <span class="p18-bullet-cap" style="left:85.7%"></span>
+                </div>
+                <span class="p18-bar-val">29.6%</span>
+                <span class="p18-block-pill">0 blocked</span>
+              </div>
+              <div class="p18-bullet-row">
+                <span class="p18-bar-lbl">20% Cap</span>
+                <div class="p18-bullet-track">
+                  <div class="p18-bar-fill is-mid" style="width:57.2%"></div>
+                  <span class="p18-bullet-cap" style="left:57.1%"></span>
+                </div>
+                <span class="p18-bar-val">20.0%</span>
+                <span class="p18-block-pill is-hit">2 blocked</span>
+              </div>
+              <div class="p18-bullet-row">
+                <span class="p18-bar-lbl is-accent">15% Cap</span>
+                <div class="p18-bullet-track">
+                  <div class="p18-bar-fill is-accent" style="width:28.7%"></div>
+                  <span class="p18-bullet-cap" style="left:42.9%"></span>
+                </div>
+                <span class="p18-bar-val is-accent">10.0%</span>
+                <span class="p18-block-pill is-hit">3 blocked</span>
+              </div>
             </div>
-            <div class="p18-bar-row">
-              <span class="p18-bar-lbl">15% Cap</span>
-              <div class="p18-bar-track"><div class="p18-bar-fill is-accent" style="width:20%"></div></div>
-              <span class="p18-bar-val is-accent">0.18%</span>
+
+            <div class="p18-bullet-axis">
+              <div class="p18-bullet-ticks">
+                <span>0%</span>
+                <span style="left:28.6%">10%</span>
+                <span style="left:57.1%">20%</span>
+                <span style="left:85.7%">30%</span>
+              </div>
+              <div class="p18-cap-legend"><span class="p18-cap-swatch"></span>Cap limit</div>
             </div>
           </div>
         </div>
       </article>
     </div>
 
-    <div class="p18-foot"><strong>SCOPE</strong>10d pilot (6 stocks, 30 filings) · Mechanisms only.</div>
+    <div class="p18-foot"><strong>SCOPE</strong>10d pilot (5 A-shares, 30 filings) · Platform mechanisms only, not profitability.</div>
   </div>
 </section>
 
@@ -6682,11 +7344,11 @@ const SPEAKER_NOTES = [
     "title": "User Research: Two Groups, Same Gap",
     "section": "02 User Pain Points & Requirements",
     "minutes": 1.17,
-    "purpose": "Present everyday retail investors (with Vanguard 2026) and technical users converging on one gap",
+    "purpose": "Present retail investor evidence (Vanguard 2026, n=6,686) and developer validation pain points (TradingAgents GitHub issues) converging on one gap",
     "talk": [
-      "To answer that, based on my A-share trading and CS background, I interviewed two groups around me and cross-checked public surveys. First, everyday retail investors: they ask Alipay or iWencai AI daily, yet still hesitate to follow their suggestions. A Vanguard 2026 survey matches this: 44% admit they cannot tell the correctness of AI's answer.",
-      "Second, technical users and developers, like myself and many open-source project developers: we tune prompts, swap models, and add financial skills, yet we cannot measure real gain—there is simply no ready-made tool on the market to separate skill from luck, and building one from scratch costs too much.",
-      "Both groups hit the exact same shared gap: a low-cost, transparent testbed for repeatable verification."
+      "Look at real-world evidence from two groups. First, retail investors. In Vanguard's 2026 survey of 6,686 personal investors, about one-third already use AI for financial guidance—yet 37% received incorrect or misleading answers, and another 44% admitted they were unsure whether the advice was accurate. That leaves only 19% confident in accuracy, and just 4% willing to let AI make real investment decisions.",
+      "Second, technical users and developers. Look at the GitHub issues of TradingAgents, the 122K-star project we just saw: over a hundred issues hit the same validation wall. Developers ask 'Where is the backtesting?' in Issue #119, report non-reproducible, random results in #168 and #178, and struggle with look-ahead data leaks and model-memory contamination in #33, #203, and #805.",
+      "Both groups hit the exact same shared gap: a low-cost, transparent, repeatable testbed."
     ],
     "transition": "Bridge into existing services comparison",
     "cue": "Left column for everyday investors, right column for technical builders, bottom strip for convergence",
@@ -6765,25 +7427,28 @@ const SPEAKER_NOTES = [
       "Watch my cash at the top when I click Approve: nothing moves, because approving only submits the order. When I step forward to the 09:30 open, the mask lifts, the trade fills at ¥20.36, and cash and holdings update together—then we close out the day at 15:00. You can also open the 20-day timeline anytime to inspect earlier days. Let's fast-forward the remaining days and see how it did.\"",
       "3:05–3:55 | Step 4: 04 Review & Compare / 04 复盘与对照 (/review)",
       "\"The 20-day test is done—here is how the agent performed against the CSI 300. Now suppose I wonder: what if I tighten its stop-loss or tweak its prompt? I click Clone & Rerun. The platform freezes the exact same 20 days, stocks, and cash, lets me change just one setting, and plots the new curve right on top of the old one—so I immediately see whether my tweak actually helped or was just luck. Clicking any trade also opens the exact evidence behind that call. Once an agent earns my trust, I bring it to live trading.\"",
-      "3:55–4:40 | Step 5: 05 Live Workbench / 05 实战工作台 (/live)",
-      "\"Finally, the Live Workbench uses the exact same screen, but look at the green banner: advice only—no broker connection and no auto-orders. You still place trades in your own brokerage app, then log what you actually did here so you can compare what the AI suggested against what you executed. And if any live call looks off, one click on Replay in Arena sends that stock right back into historical testing. Now let's switch back to the slides to see how we built this under the hood.\""
+      "3:55–4:15 | Step 5: 05 Live Workbench / 05 实战工作台 (/live)",
+      "\"Finally, here is the Live Workbench—strictly advice only, with no auto-orders. You simply log your real holdings and chat with the AI here, while the agent and rule-based code help watch your positions and flag alerts. Now let's switch back to the slides to see how we built this under the hood.\""
     ],
     "transition": "Switch back from browser to Slide 13 architecture",
-    "cue": "Single browser switch: 01 → 02 → 03 → 04 → 05 (~4m45s)",
+    "cue": "Title (flight simulator) → 01–04 Simulator + top loop → ONLY WHEN TRUSTED → 05 Live Workbench + bottom loop → Note 01 & Note 02 → Click Launch Live Prototype (01→05, ~4m40s)",
     "advance": "Launch live prototype (01→05), then switch back to Slide 13",
     "fallback": "URL: https://mortisqaq.github.io/stock-ai-compete/#/connect?lang=en&theme=light&tour=1&dock=1&demo=reset (5 static English screenshots ready as backup)."
   },
   {
     "id": "agent-decides-platform-owns-facts",
-    "title": "System Architecture & Term 1 Scope",
+    "title": "System Architecture",
     "section": "04 Architecture & Pilot Validation",
-    "minutes": 0.67,
-    "purpose": "Introduce the left-right decoupled architecture and clearly state the Term 1 two-track scope",
+    "minutes": 0.80,
+    "purpose": "Walk through the trust-boundary architecture diagram in four visual beats: center wall, top data flow, bottom trade flow with user approval, and shared event log",
     "talk": [
-      "Behind that five-step workflow is one simple rule: agents decide; the platform owns facts. If an agent fetches its own market data or edits its own account, you can never trust the test. So we place a Controlled Gateway right in the middle: the Agent Harness on the left handles reasoning, while the Arena Engine on the right owns historical data, exchange rules, and the account records."
+      "Behind that five-step demo is one simple rule: agents decide; the platform owns facts. If an agent fetches its own data or edits its own account, you can never trust the test. So we place a Controlled Gateway right in the middle as a hard wall.",
+      "Follow the top blue path to the left: market data goes through our Data Layer first—where we lock the clock and optionally hide stock names—so only clean, time-locked data reaches the Agent Side.",
+      "Follow the bottom path back right: an agent never touches the account directly. It only sends a Trade Proposal to the Arena Engine, where you can still approve or edit it from the User Console before market rules and the account record the trade.",
+      "Every step lands in one Shared Event Log at the bottom, so you can replay, compare, and check the account down to the cent. Let's look at the left side first: how we plug in external agents cleanly."
     ],
-    "transition": "Zoom into Module 1A (ACP + MCP)",
-    "cue": "Sweep left-to-right across the three-node architecture diagram",
+    "transition": "Zoom into Module 1A (ACP + MCP) on Slide 14",
+    "cue": "Center blue wall → top blue arrow right-to-left → bottom black arrow left-to-right + User Console → bottom Shared Event Log bar",
     "advance": "Click directly to next slide when finished"
   },
   {
@@ -6818,16 +7483,19 @@ const SPEAKER_NOTES = [
   },
   {
     "id": "arena-data-and-anti-contamination",
-    "title": "Module 02 · Arena Engine: Data & Anti-Contamination",
+    "title": "Module 02 · Arena Engine: Data & Anti-Cheat",
     "section": "04 Architecture & Pilot Validation",
     "minutes": 1.5,
-    "purpose": "Explain local PIT data storage, the two anti-cheating lines (time lock + double-blind masking), and the A-share rule audit",
+    "purpose": "Explain the two exam-hall risks (unreliable data + AI cheating) by walking through all three visuals on the slide: left latency bar chart, right time-lock wall, and double-blind swap",
     "talk": [
-      "Moving to the arena side: historical evaluation is a closed-book exam, and language models can cheat in two ways—peeking at the future, or recalling old markets from pretraining. For data, we use open-source market libraries BaoStock and AKShare to store unadjusted A-share prices, historical index members, and actual filing dates locally, while news feeds and search tools like Zhipu are wrapped on our server with strict date filtering—no raw keys or URLs exposed.",
-      "For anti-cheat, we use two lines of defense. Line 1 locks Day D to the previous night at 23:59; crucially, blocked future items return the exact same empty response as genuine misses, closing even side-channel leaks. Line 2 adds optional double-blind masking, replacing stock names and dates with \"Company-017 / D+0\". In Term 1, our 3.57-millisecond local store passed both defenses with zero leaks, and together with our A-share rule engine audited every pilot fill at ¥0.00 error; Term 2 expands past 60 days with production search, filing-date audits, and a Node.js rules engine."
+      "Moving to the arena side on the right. Think of our simulation arena as a closed-book exam hall—and a historical exam fears two things: unreliable data, and cheating.",
+      "First, look at the bar chart on the left. If a test calls free public market APIs live, it breaks: 5 out of 14 endpoints failed in our check, and the working ones took 2 to 13 seconds each. So we download clean history ahead of time—unadjusted A-share prices from BaoStock and AKShare, real filing dates, and date-filtered Zhipu news—into our own Local Store, bringing reads down to 3.57 milliseconds so every rerun stays fast, offline, and identical.",
+      "Second, look at the right column: AI models can cheat in two ways—searching for future news, or already knowing how past stocks moved from their training data. For Line 1, unlike open setups like TradingAgents, the agent cannot browse the web—it only uses our filtered search and data tools. The blue bar shows what it can see: records up to 23:59 the night before. Anything on or after Day D hits the wall and returns the same empty reply as a true miss, leaving no clues.",
+      "For Line 2—memorized outcomes—our default is to test recent market dates after the AI finished training, which it has never seen. That prevents cheating from memory while keeping real company names and industry knowledge. If you test older history the model was already trained on, look at the swap box below: optional blind mode turns sh.601899 on April 8 into Company-017 on Day D+0 to check whether it is truly reasoning or just repeating the answer.",
+      "In Term 1, our 3.57-millisecond local store passed both checks with zero leaks and ¥0.00 account error; Term 2 scales past 60 days with filing-date audits and a Node.js rules engine."
     ],
     "transition": "Present the standalone backend pilot validation on Slide 17",
-    "cue": "Left column for data pipeline, right column for two anti-cheat lines",
+    "cue": "Left bar chart (5/14 fail vs 3.57ms) → Left data specs → Right top time-lock wall → Right bottom ticker swap → Bottom status strip",
     "advance": "Click directly to next slide when finished"
   },
   {
@@ -6837,13 +7505,14 @@ const SPEAKER_NOTES = [
     "minutes": 1.5,
     "purpose": "Highlight the two highest-signal pilot findings (external CLI boundary interception & single-variable comparison) and state the 10-day scope",
     "talk": [
-      "So what actually happened when we tested this backend pilot across 10 real A-share trading days, 6 stocks, and 30 filings? Two concrete findings stood out:",
-      "- Catching real agent misbehavior (3 CLIs · 4 Blocked): we plugged in three real-world coding-agent CLIs—Codex, Claude Code, and the Antigravity CLI—without modifying a line of their code. All three finished the 10 days with 18 fills, and mid-run, one agent tried to bypass our sandbox with 4 unauthorized local shell and file calls plus 1 timeout. Every attempt was blocked on the spot, leaving the account completely clean.",
-      "- Measuring strategy changes cleanly (16.3% → 11.5%): across 45 controlled trials on the exact same window, simply adding a read-only risk role cut average position size from 16.3% to 11.5%, and tightening the single-stock cap from 30% to 15% cut max drawdown from 0.89% to 0.18%.",
-      "As noted at the bottom, this 10-day pilot validates platform mechanisms, not profitability."
+      "So what happened when we ran this backend pilot on 10 real A-share trading days, 5 stocks, and 30 filings? Two concrete findings stood out.",
+      "First, look at the blue card on the left: catching real agent misbehavior. We plugged in three real coding agents—Codex, Claude Code, and Antigravity—without changing a line of their code. All three finished the 10 days with 18 fills, citing platform evidence on 90 to 100 percent of decisions. Mid-run, Antigravity actually tried to break out of the sandbox with 4 unauthorized local shell and file calls plus 1 timeout. Our gateway blocked every attempt on the spot, leaving the account completely clean at ¥0.00 error.",
+      "Second, look at the two charts on the right: testing changes cleanly. Because AI outputs vary from run to run, Chart A locks the same trading day and repeats each test 5 times to separate real impact from model noise. Simply adding a read-only risk role cut average order size from 16.3% to 11.5%, changed the stock or direction 60% of the time, and pulled bids from above yesterday's close to nearly 1% below it.",
+      "And when you tweak a platform rule instead of the agent, Chart B replays the saved log with zero new AI calls: tightening the single-stock cap from 30% to 15% blocked 3 oversized buys and locked peak exposure down from 29.6% to 10.0%.",
+      "As noted at the bottom, this 10-day pilot proves our platform mechanisms, not trading profit."
     ],
     "transition": "Move into Act 05 summary and Term 2 roadmap on Slide 18",
-    "cue": "Left blue card for live rogue-call interception; right card for risk-role sizing shift",
+    "cue": "Left blue card (3 CLIs · 4 blocked) → Right Chart A (16.3%→11.5%, 40% match, +0.25%→−0.92% bid) → Right Chart B (30%→15% cap bullet chart, 0 LLM calls) → Bottom scope line",
     "advance": "Click directly to next slide when finished",
     "fallback": "Q&A backup from Report §4.3: E1 local SQLite PIT median 3.57 ms vs 14 public endpoints (5 failed, 2.2–14.5 s); E2 24/24 boundary tests passed & 114 archived logs audited at ¥0.00 error."
   },
